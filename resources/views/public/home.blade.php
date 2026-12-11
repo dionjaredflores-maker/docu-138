@@ -6,7 +6,6 @@
 <section class="hero">
     <div class="wrap hero-grid">
         <div class="hero-copy">
-            <p class="eyebrow">Barangay 138 · Zone 12, District 1 · Balut, Tondo, Manila</p>
             <h1>Get your barangay papers <b>online.</b></h1>
             <p class="lead">
                 Ask for a certificate, clearance, or permit from your phone or computer — completely free. No need to line up at the barangay hall.
@@ -16,6 +15,32 @@
                 <a class="btn alt" href="#track">Check my request</a>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="how" id="how">
+    <div class="wrap">
+        <div class="sec-head">
+            <h2>How it works</h2>
+            <p>Request, get it prepared, and check on it any time.</p>
+        </div>
+        <ol class="flow">
+            <li>
+                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-request.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
+                <h3>1. Request</h3>
+                <p>Choose your document and answer a few questions.</p>
+            </li>
+            <li>
+                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-generate.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
+                <h3>2. Generate</h3>
+                <p>Your document is prepared and checked by barangay staff.</p>
+            </li>
+            <li>
+                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-track.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
+                <h3>3. Track</h3>
+                <p>See if it's ready, then pick it up at the Barangay Hall with your valid ID.</p>
+            </li>
+        </ol>
     </div>
 </section>
 
@@ -52,32 +77,6 @@
                 </div>
             </form>
         </div>
-    </div>
-</section>
-
-<section class="how" id="how">
-    <div class="wrap">
-        <div class="sec-head">
-            <h2>How it works</h2>
-            <p>Request, get it prepared, and check on it any time.</p>
-        </div>
-        <ol class="flow">
-            <li>
-                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-request.svg') }}" alt="" width="24" height="24" loading="lazy" decoding="async" aria-hidden="true"></span>
-                <h3>1. Request</h3>
-                <p>Choose your document and answer a few questions.</p>
-            </li>
-            <li>
-                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-generate.svg') }}" alt="" width="24" height="24" loading="lazy" decoding="async" aria-hidden="true"></span>
-                <h3>2. Generate</h3>
-                <p>Your document is prepared and checked by barangay staff.</p>
-            </li>
-            <li>
-                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-track.svg') }}" alt="" width="24" height="24" loading="lazy" decoding="async" aria-hidden="true"></span>
-                <h3>3. Track</h3>
-                <p>See if it's ready, then pick it up at the Barangay Hall with your valid ID.</p>
-            </li>
-        </ol>
     </div>
 </section>
 @endsection
