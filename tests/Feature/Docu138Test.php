@@ -58,7 +58,7 @@ class Docu138Test extends TestCase
         ], $overrides);
     }
 
-    public function test_home_page_displays_all_six_free_documents_citizens_charter_and_hamburger_nav(): void
+    public function test_home_page_displays_all_six_free_documents_and_hamburger_nav(): void
     {
         $response = $this->get('/');
 
@@ -68,10 +68,10 @@ class Docu138Test extends TestCase
         $response->assertSee('Inter', false);
         $response->assertSee('class="burger"', false);
         $response->assertSee('id="wizardProgress"', false);
-        $response->assertSee('class="charter-table"', false);
         $response->assertSee('Skip to main content');
-        $response->assertSee("Citizen's Charter", false);
-        $response->assertSee('All documents are FREE');
+        $response->assertSee('All documents are free');
+        $response->assertDontSee('id="charter"', false);
+        $response->assertDontSee("Citizen's Charter", false);
         $response->assertDontSee('class="free-tag"', false);
         $response->assertDontSee('name="files[]"', false);
 

@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=5">
 </head>
 <body @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -123,7 +123,6 @@
                 <ul>
                     <li><a href="{{ route('home') }}#apply">Request a document</a></li>
                     <li><a href="{{ route('track') }}">Check my request</a></li>
-                    <li><a href="{{ route('home') }}#charter">Citizen's Charter</a></li>
                     <li><a href="{{ route('home') }}#how">How it works</a></li>
                 </ul>
             </nav>

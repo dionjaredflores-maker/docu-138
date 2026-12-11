@@ -54,42 +54,6 @@
     </div>
 </section>
 
-<section id="charter" style="padding-top:20px">
-    <div class="wrap">
-        <div class="sec-head">
-            <h2>Barangay 138 Citizen's Charter</h2>
-            <p>Barangay 138 Hall, Zone 12, District 1, Balut, Tondo, Manila · Mon–Fri, 8:00 AM – 5:00 PM · All documents are FREE.</p>
-        </div>
-
-        <table class="charter-table">
-            <thead>
-                <tr>
-                    <th>Document</th>
-                    <th>What to bring upon pickup</th>
-                    <th>Fee</th>
-                    <th>Processing</th>
-                    <th>Validity</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($types as $doc)
-                    <tr>
-                        <td data-label="Document"><b>{{ $doc->name }}</b></td>
-                        <td data-label="What to bring">{{ $doc->requirements }}</td>
-                        <td data-label="Fee"><span class="charter-free">Free</span></td>
-                        <td data-label="Processing">{{ $doc->processing_days }} day(s)</td>
-                        <td data-label="Validity">{{ $doc->validity_text }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-
-        <p class="charter-note">
-            Signatories: Punong Barangay <b>Victor R. Gepte Jr.</b> &amp; Barangay Secretary <b>Ann Jealou V. Cruz</b> · Legal basis: RA 11032 (ARTA), RA 11261, RA 7160, and RA 10173.
-        </p>
-    </div>
-</section>
-
 <section class="how" id="how">
     <div class="wrap">
         <div class="sec-head">
