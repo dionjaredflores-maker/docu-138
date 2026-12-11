@@ -56,7 +56,7 @@
             <label for="date_to">To Date</label>
             <input type="date" id="date_to" name="date_to" value="{{ request('date_to') }}">
         </div>
-        <div style="display:flex;gap:8px;align-items:end">
+        <div class="filter-actions audit-filter-actions">
             <button type="submit" class="btn sm">Filter</button>
             @if(request()->hasAny(['search', 'status', 'actor', 'document_type_id', 'date_from', 'date_to']))
                 <a href="{{ route('admin.audit') }}" class="btn alt sm">Reset</a>

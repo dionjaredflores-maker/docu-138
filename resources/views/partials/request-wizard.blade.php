@@ -195,18 +195,20 @@
                     </div>
 
                     <div class="f {{ $errors->has('phone') ? 'bad' : '' }}" id="f-phone">
-                        <label for="ph">Mobile number <small class="field-rule">(Numbers only · Max 11 digits)</small></label>
-                        <p class="sub">11-digit Philippine mobile number starting with <code>09</code>.</p>
-                        <input id="ph" name="phone" type="tel" value="{{ old('phone') }}" inputmode="numeric" maxlength="11" pattern="09\d{9}" data-digits-only="11" data-counter-target="phoneCounter" autocomplete="tel" placeholder="09171234567">
-                        <div class="input-hint-row">
+                        <div class="field-label-row">
+                            <label for="ph">Mobile number <small class="field-rule">(Numbers only · Max 11)</small></label>
                             <small id="phoneCounter" class="digit-counter">{{ strlen(preg_replace('/\D/', '', (string) old('phone', ''))) }} / 11 digits</small>
                         </div>
+                        <p class="sub">11-digit Philippine mobile number starting with <code>09</code>.</p>
+                        <input id="ph" name="phone" type="tel" value="{{ old('phone') }}" inputmode="numeric" maxlength="11" pattern="09\d{9}" data-digits-only="11" data-counter-target="phoneCounter" autocomplete="tel" placeholder="09171234567">
                         <p class="msg" {{ $errors->has('phone') ? '' : 'hidden' }}>{{ $errors->first('phone') ?: 'Mobile number must be exactly 11 digits (e.g., 09171234567).' }}</p>
                     </div>
 
                     <div class="f {{ $errors->has('email') ? 'bad' : '' }}" id="f-email">
-                        <label for="em">Email address <small class="field-rule">(Required if no mobile)</small></label>
-                        <p class="sub">Optional if you entered a mobile number above.</p>
+                        <div class="field-label-row">
+                            <label for="em">Email address <small class="field-rule">(Required if no mobile)</small></label>
+                        </div>
+                        <p class="sub">Optional if you entered a mobile number.</p>
                         <input id="em" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="150" placeholder="e.g. juan@email.com">
                         <p class="msg" {{ $errors->has('email') ? '' : 'hidden' }}>{{ $errors->first('email') ?: 'Please enter a valid email address or mobile number.' }}</p>
                     </div>
@@ -219,7 +221,7 @@
                     <span>Purpose &amp; Document Details · Layunin ng Request</span>
                 </div>
 
-                <div class="f {{ $errors->has('purpose') ? 'bad' : '' }}" id="f-purpose">
+                <div class="f {{ $errors->has('purpose') ? 'bad' : '' }}" id="f-purpose" style="margin-bottom:0">
                     <label for="pur">What is this document for? *</label>
                     <p class="sub">Tap a quick choice or type your purpose.</p>
                     <div class="purpose-chips" role="group" aria-label="Common purposes">

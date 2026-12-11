@@ -59,10 +59,12 @@
             </select>
         </div>
         @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
-        <button type="submit" class="btn sm">Filter</button>
-        @if(request()->hasAny(['search', 'type', 'status', 'flagged']))
-            <a href="{{ route('admin.index') }}" class="btn alt sm">Reset</a>
-        @endif
+        <div class="filter-actions">
+            <button type="submit" class="btn sm">Filter</button>
+            @if(request()->hasAny(['search', 'type', 'status', 'flagged']))
+                <a href="{{ route('admin.index') }}" class="btn alt sm">Reset</a>
+            @endif
+        </div>
     </form>
 </div>
 

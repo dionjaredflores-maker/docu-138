@@ -38,10 +38,12 @@
                 <option value="confirmed_malicious" @selected(request('status') === 'confirmed_malicious')>Confirmed Malicious</option>
             </select>
         </div>
-        <button type="submit" class="btn sm">Filter</button>
-        @if(request()->hasAny(['severity', 'status', 'event_type']))
-            <a href="{{ route('admin.security') }}" class="btn alt sm">Reset</a>
-        @endif
+        <div class="filter-actions">
+            <button type="submit" class="btn sm">Filter</button>
+            @if(request()->hasAny(['severity', 'status', 'event_type']))
+                <a href="{{ route('admin.security') }}" class="btn alt sm">Reset</a>
+            @endif
+        </div>
     </form>
 </div>
 
