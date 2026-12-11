@@ -1,0 +1,652 @@
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Offline / Online availability notice
+  const offlineBar = document.getElementById('offlineBar');
+  const syncOnlineState = () => {
+    if (offlineBar) {
+      offlineBar.hidden = navigator.onLine !== false;
+    }
+  };
+  window.addEventListener('offline', syncOnlineState);
+  window.addEventListener('online', syncOnlineState);
+  syncOnlineState();
+
+  // 2. Responsive Hamburger Menu & Breakpoint Fit Engine (matches HTML template)
+  const burger = document.getElementById('burger');
+  const menu = document.getElementById('menu');
+  const burgerText = document.getElementById('burgerText');
+
+  const setMenu = (open) => {
+    if (!menu || !burger) return;
+    menu.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (burgerText) burgerText.textContent = open ? 'Close' : 'Menu';
+  };
+
+  if (burger && menu) {
+    burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+    menu.addEventListener('click', (e) => {
+      if (e.target && e.target.tagName === 'A') setMenu(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setMenu(false);
+    });
+  }
+
+  // Staff sidebar hamburger toggle
+  const staffBurger = document.getElementById('staffBurger');
+  const staffSide = document.getElementById('staffSide');
+  const staffBurgerText = document.getElementById('staffBurgerText');
+  if (staffBurger && staffSide) {
+    staffBurger.addEventListener('click', () => {
+      const open = staffSide.classList.toggle('open');
+      staffBurger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (staffBurgerText) staffBurgerText.textContent = open ? 'Close' : 'Menu';
+    });
+  }
+
+  const fit = () => {
+    const h = document.documentElement;
+    const fs = parseFloat(getComputedStyle(h).fontSize) || 19;
+    const w = h.clientWidth / fs;
+
+    h.classList.toggle('w47', w < 47);
+    h.classList.remove('compact');
+
+    const bar = document.querySelector('.bar');
+    const brand = document.querySelector('.brand');
+    const ul = menu ? menu.querySelector('ul') : null;
+    if (bar && brand && ul) {
+      const need = brand.offsetWidth + ul.offsetWidth + 28;
+      if (need > bar.clientWidth) {
+        h.classList.add('compact');
+      } else {
+        setMenu(false);
+      }
+    }
+
+    const hd = document.querySelector('.dtop') || document.querySelector('header');
+    const hh = hd ? hd.offsetHeight : 0;
+    h.style.setProperty('--hh', hh + 'px');
+  };
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  fit();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fit);
+  }
+
+  // 3. Secret 5-tap shortcut on footer "DOCU - 138" to open Staff Portal
+  const secretEl = document.getElementById('secret');
+  if (secretEl) {
+    let taps = 0;
+    let timer = null;
+    secretEl.addEventListener('click', () => {
+      taps += 1;
+      clearTimeout(timer);
+      timer = setTimeout(() => { taps = 0; }, 3000);
+      if (taps >= 5) {
+        taps = 0;
+        window.location.href = '/admin/login';
+      }
+    });
+  }
+
+  // 4. AJAX CAPTCHA Refresh
+  document.querySelectorAll('[data-captcha-refresh]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const targetId = btn.getAttribute('data-captcha-refresh');
+      const frame = document.getElementById(targetId);
+      if (!frame) return;
+
+      btn.disabled = true;
+      const originalText = btn.textContent;
+      btn.textContent = 'Loading...';
+
+      try {
+        const res = await fetch('/captcha/refresh', {
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.data_uri) {
+            frame.innerHTML = `<img src="${data.data_uri}" width="210" height="64" alt="Security verification code" style="border-radius:8px;display:block">`;
+          }
+        }
+      } catch (e) {
+        console.error('CAPTCHA refresh failed', e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    });
+  });
+
+  // 5. Copy to clipboard & downloadable .txt receipt
+  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.getAttribute('data-copy-target'));
+      if (!el) return;
+      try {
+        await navigator.clipboard.writeText(el.textContent.trim());
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = old; }, 1800);
+      } catch (_) {}
+    });
+  });
+
+  document.querySelectorAll('[data-download-receipt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ref = btn.getAttribute('data-ref') || 'B138';
+      const pin = btn.getAttribute('data-pin') || '';
+      const docName = btn.getAttribute('data-doc') || 'Barangay Document';
+      const name = btn.getAttribute('data-name') || '';
+      const reqs = btn.getAttribute('data-reqs') || '';
+
+      const lines = [
+        'DOCU - 138 · BARANGAY 138 DOCUMENT REQUEST RECEIPT',
+        'Barangay 138, Zone 12, District 1, Balut, Tondo, Manila',
+        '======================================================',
+        `Document Requested : ${docName} (Free of Charge)`,
+        `Applicant Name     : ${name}`,
+        `Reference Number   : ${ref}`,
+        `Secret 6-Digit PIN : ${pin}`,
+        '======================================================',
+        `Bring upon pickup  : ${reqs}`,
+        'Check your status  : Visit DOCU-138 -> Check my request',
+      ].join('\r\n');
+
+      const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `DOCU-138-${ref}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  });
+
+  // 6. Clear draft on confirmation screen
+  const DRAFT_KEY = 'docu138_draft_v1';
+  if (document.body.dataset.clearDraft === '1') {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  }
+
+  // 7. 3-Step Request Wizard (#docuRequestForm) matching uploaded HTML template
+  const form = document.getElementById('docuRequestForm');
+  if (form) {
+    const steps = Array.from(form.querySelectorAll('.step'));
+    const bars = Array.from(document.querySelectorAll('#wizardProgress i'));
+    const stepNameEl = document.getElementById('stepName');
+    const reviewEl = document.getElementById('review');
+    const purposeInput = document.getElementById('purpose');
+    const purposeChipsWrap = document.getElementById('purposeChips');
+    const bm = document.getElementById('bm');
+    const bd = document.getElementById('bd');
+    const by = document.getElementById('by');
+    const hiddenBirthdate = document.getElementById('birthdateHidden');
+    const draftNotice = document.getElementById('draftNotice');
+    const clearDraftBtn = document.getElementById('clearDraftBtn');
+
+    const stepLabels = [
+      'Step 1 of 3: Choose your document',
+      'Step 2 of 3: Your details',
+      'Step 3 of 3: Check and send',
+    ];
+
+    const chipsByTemplate = {
+      indigency: ['DSWD Medical Assistance', 'Financial Assistance', 'Hospital / PhilHealth', 'Scholarship Requirement'],
+      jobseeker: ['First Time Job Application (RA 11261)', 'Local Employment Requirement'],
+      business: ['Business Permit Renewal', 'New Business Permit'],
+      building: ['House Renovation / Repair', 'Secure Zoning & Building Permit', 'New Construction'],
+      clearance: ['Employment Requirement', 'Valid ID / Postal ID Application', 'Bank Account / Loan', 'School Requirement'],
+      certificate: ['Employment Requirement', 'Residency Verification', 'School / Scholarship Requirement', 'Any Legal Purpose'],
+    };
+
+    const getSelectedDoc = () => form.querySelector('input[name="document_slug"]:checked');
+
+    const syncDocumentFields = () => {
+      const checked = getSelectedDoc();
+      const tpl = checked ? (checked.dataset.template || '') : '';
+      const slug = checked ? checked.value : '';
+
+      if (slug && form.dataset.baseAction) {
+        form.action = form.dataset.baseAction.replace('__SLUG__', slug);
+      }
+
+      form.querySelectorAll('.extra-doc-box').forEach((box) => {
+        const match = box.dataset.forTemplate === tpl;
+        box.hidden = !match;
+        box.querySelectorAll('input, select, textarea').forEach((inp) => {
+          if (inp.dataset.req === '1') {
+            inp.required = match;
+          }
+          inp.disabled = !match;
+        });
+      });
+
+      if (purposeChipsWrap) {
+        const list = chipsByTemplate[tpl] || chipsByTemplate.clearance;
+        purposeChipsWrap.innerHTML = list.map((txt) =>
+          `<button type="button" class="purpose-chip" data-purpose-fill="${escapeHtml(txt)}">${escapeHtml(txt)}</button>`
+        ).join('');
+        purposeChipsWrap.querySelectorAll('[data-purpose-fill]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            if (!purposeInput) return;
+            purposeInput.value = chip.getAttribute('data-purpose-fill') || '';
+            purposeChipsWrap.querySelectorAll('.purpose-chip').forEach((c) => c.classList.remove('is-selected'));
+            chip.classList.add('is-selected');
+            setBad('f-purpose', false);
+            saveDraft();
+          });
+        });
+      }
+    };
+
+    const syncBirthdate = () => {
+      if (!bm || !bd || !by || !hiddenBirthdate) return;
+      if (bm.value && bd.value && by.value) {
+        const m = String(bm.value).padStart(2, '0');
+        const d = String(bd.value).padStart(2, '0');
+        hiddenBirthdate.value = `${by.value}-${m}-${d}`;
+      } else {
+        hiddenBirthdate.value = '';
+      }
+    };
+    [bm, bd, by].forEach((sel) => sel && sel.addEventListener('change', syncBirthdate));
+
+    const setBad = (fieldId, on, customMsg) => {
+      const f = document.getElementById(fieldId);
+      if (!f) return on;
+      const m = f.querySelector('.msg');
+      f.classList.toggle('bad', on);
+      if (m) {
+        if (customMsg) m.textContent = customMsg;
+        m.hidden = !on;
+      }
+      f.querySelectorAll('input:not([type=radio]):not([type=checkbox]), select, textarea').forEach((el) => {
+        if (on) el.setAttribute('aria-invalid', 'true');
+        else el.removeAttribute('aria-invalid');
+      });
+      return on;
+    };
+
+    const draftFields = [
+      'first_name', 'middle_name', 'last_name', 'suffix', 'sex',
+      'birth_month', 'birth_day', 'birth_year', 'address', 'phone', 'email',
+      'purpose', 'years_of_residency', 'business_name', 'owner_or_entity',
+      'business_address', 'building_description', 'building_location',
+    ];
+
+    const saveDraft = () => {
+      try {
+        const data = {};
+        const doc = getSelectedDoc();
+        if (doc && form.dataset.preselected !== '1') {
+          data.document_slug = doc.value;
+        }
+        draftFields.forEach((name) => {
+          const el = form.querySelector(`[name="${name}"]`);
+          if (el && el.value.trim() !== '') {
+            data[name] = el.value;
+          }
+        });
+        if (Object.keys(data).length > 0) {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+        }
+      } catch (_) {}
+    };
+
+    const restoreDraftIfEmpty = () => {
+      if (form.dataset.hasErrors === '1') return;
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        let restored = false;
+
+        if (data.document_slug && form.dataset.preselected !== '1' && !getSelectedDoc()) {
+          const radio = form.querySelector(`input[name="document_slug"][value="${CSS.escape(data.document_slug)}"]`);
+          if (radio) {
+            radio.checked = true;
+            restored = true;
+          }
+        }
+        draftFields.forEach((name) => {
+          if (!data[name]) return;
+          const el = form.querySelector(`[name="${name}"]`);
+          if (el && !el.value) {
+            el.value = data[name];
+            restored = true;
+          }
+        });
+
+        if (restored && draftNotice) {
+          draftNotice.hidden = false;
+        }
+      } catch (_) {}
+    };
+
+    if (clearDraftBtn) {
+      clearDraftBtn.addEventListener('click', () => {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+        form.reset();
+        if (hiddenBirthdate) hiddenBirthdate.value = '';
+        if (draftNotice) draftNotice.hidden = true;
+        form.querySelectorAll('.bad').forEach((f) => setBad(f.id, false));
+        syncDocumentFields();
+        go(1);
+      });
+    }
+
+    form.querySelectorAll('input[name="document_slug"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        setBad('f-doc', false);
+        syncDocumentFields();
+        saveDraft();
+      });
+    });
+
+    form.querySelectorAll('input, select, textarea').forEach((el) => {
+      const eventName = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
+      el.addEventListener(eventName, () => {
+        const parentField = el.closest('.f');
+        if (parentField && parentField.id && parentField.classList.contains('bad')) {
+          setBad(parentField.id, false);
+        }
+        el.classList.remove('e', 'is-invalid');
+        if (el.name && el.name !== 'captcha_code' && el.name !== 'website_hp') {
+          saveDraft();
+        }
+      });
+    });
+
+    let currentStep = 1;
+    const go = (n, scroll = true) => {
+      currentStep = n;
+      steps.forEach((s) => { s.hidden = Number(s.dataset.step) !== n; });
+      bars.forEach((b, i) => b.classList.toggle('on', i < n));
+      if (stepNameEl) {
+        stepNameEl.textContent = stepLabels[n - 1] || '';
+        if (scroll) {
+          stepNameEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          stepNameEl.focus({ preventScroll: true });
+        }
+      }
+    };
+
+    const fullName = () => {
+      const fn = (document.getElementById('fn')?.value || '').trim();
+      const mn = (document.getElementById('mn')?.value || '').trim();
+      const ln = (document.getElementById('ln')?.value || '').trim();
+      const sx = document.getElementById('sx')?.value || '';
+      return [fn, mn, ln, sx].filter(Boolean).join(' ');
+    };
+
+    const normalizePhoneInput = (raw) => {
+      let digits = String(raw || '').replace(/[\s\-\(\)\.]+/g, '');
+      if (digits.startsWith('+639')) digits = '0' + digits.slice(3);
+      else if (digits.startsWith('639') && digits.length === 12) digits = '0' + digits.slice(2);
+      return digits;
+    };
+
+    const validateStep = (n) => {
+      let ok = true;
+      let firstBad = null;
+      const fail = (id, sel, msg) => {
+        ok = false;
+        setBad(id, true, msg);
+        if (!firstBad) firstBad = document.querySelector(sel);
+      };
+
+      if (n === 1) {
+        if (!getSelectedDoc()) {
+          fail('f-doc', 'input[name="document_slug"]', 'Please choose one document.');
+        } else {
+          setBad('f-doc', false);
+        }
+      }
+
+      if (n === 2) {
+        const fnEl = document.getElementById('fn');
+        const lnEl = document.getElementById('ln');
+        const nf = !fnEl.value.trim();
+        const nl = !lnEl.value.trim();
+        fnEl.classList.toggle('e', nf);
+        lnEl.classList.toggle('e', nl);
+        if (nf || nl) {
+          const msg = (nf && nl)
+            ? 'Please type your first name and last name.'
+            : (nf ? 'Please type your first name.' : 'Please type your last name.');
+          fail('f-name', nf ? '#fn' : '#ln', msg);
+        } else {
+          setBad('f-name', false);
+        }
+
+        const bv = bm.value && bd.value && by.value;
+        let bok = false;
+        if (bv) {
+          const dt = new Date(Number(by.value), Number(bm.value) - 1, Number(bd.value));
+          bok = dt.getFullYear() === Number(by.value)
+            && dt.getMonth() === Number(bm.value) - 1
+            && dt.getDate() === Number(bd.value)
+            && dt < new Date();
+        }
+        const sexEl = document.getElementById('sex');
+        if (!bok || !sexEl.value) {
+          const msg = !bok
+            ? (bv ? 'That date does not exist. Please check the day.' : 'Please choose your month, day, year of birth and sex.')
+            : 'Please select Male or Female.';
+          fail('f-bday', !bok ? (bv ? '#bd' : '#bm') : '#sex', msg);
+        } else {
+          setBad('f-bday', false);
+          syncBirthdate();
+        }
+
+        const addrEl = document.getElementById('addr');
+        if (addrEl.value.trim().length < 6) fail('f-addr', '#addr', 'Please type your full Barangay 138 address.');
+        else setBad('f-addr', false);
+
+        const phoneEl = document.getElementById('phone');
+        const emailEl = document.getElementById('email');
+        const ph = normalizePhoneInput(phoneEl.value);
+        const em = emailEl.value.trim();
+
+        if (!ph && !em) {
+          fail('f-phone', '#phone', 'Please enter your mobile number (or email address).');
+        } else if (ph && !/^09\d{9}$/.test(ph)) {
+          fail('f-phone', '#phone', 'Mobile number must be 11 digits starting with 09 (example: 0917 123 4567).');
+        } else {
+          setBad('f-phone', false);
+        }
+
+        if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+          fail('f-email', '#email', 'That email address does not look right. Check it or leave it empty.');
+        } else {
+          setBad('f-email', false);
+        }
+
+        if (purposeInput.value.trim().length < 3) {
+          fail('f-purpose', '#purpose', 'Please tap a choice above or type why you need this document.');
+        } else {
+          setBad('f-purpose', false);
+        }
+
+        const checked = getSelectedDoc();
+        const tpl = checked ? checked.dataset.template : '';
+        if (tpl === 'jobseeker') {
+          const yrs = document.getElementById('years_of_residency');
+          const oath = document.getElementById('oath_accepted');
+          if (!yrs.value || Number(yrs.value) < 1) fail('f-years', '#years_of_residency', 'Please enter how many years you have lived in Barangay 138.');
+          else setBad('f-years', false);
+          if (!oath.checked) fail('f-oath', '#oath_accepted', 'Please confirm the Oath of Undertaking.');
+          else setBad('f-oath', false);
+        } else if (tpl === 'business') {
+          const bn = document.getElementById('business_name');
+          const ba = document.getElementById('business_address');
+          if (bn.value.trim().length < 2) fail('f-bname', '#business_name', 'Please type your business or store name.');
+          else setBad('f-bname', false);
+          if (ba.value.trim().length < 6) fail('f-baddr', '#business_address', 'Please type your business address in Barangay 138.');
+          else setBad('f-baddr', false);
+        } else if (tpl === 'building') {
+          const bdesc = document.getElementById('building_description');
+          const bloc = document.getElementById('building_location');
+          if (bdesc.value.trim().length < 3) fail('f-bdesc', '#building_description', 'Please describe what is being built or repaired.');
+          else setBad('f-bdesc', false);
+          if (bloc.value.trim().length < 6) fail('f-bloc', '#building_location', 'Please type the construction site address.');
+          else setBad('f-bloc', false);
+        }
+      }
+
+      if (n === 3) {
+        const cap = document.getElementById('captcha_code');
+        if (cap && cap.value.trim().length !== 6) {
+          fail('f-captcha', '#captcha_code', 'Please type the 6 characters shown in the security box.');
+        } else {
+          setBad('f-captcha', false);
+        }
+
+        const consent = document.getElementById('consent');
+        if (consent && !consent.checked) {
+          fail('f-consent', '#consent', 'Please check the Data Privacy agreement box.');
+        } else {
+          setBad('f-consent', false);
+        }
+      }
+
+      if (firstBad) firstBad.focus();
+      return ok;
+    };
+
+    const populateReview = () => {
+      if (!reviewEl) return;
+      const docOpt = getSelectedDoc();
+      const docName = docOpt ? (docOpt.dataset.name || docOpt.value) : 'None';
+      const monthName = bm.options[bm.selectedIndex]?.text || '';
+      const rows = [
+        ['Document', docName + ' (Free)'],
+        ['Full name', fullName()],
+        ['Sex', document.getElementById('sex')?.value || ''],
+        ['Birthdate', `${monthName} ${bd.value}, ${by.value}`],
+        ['Home address', document.getElementById('addr')?.value || ''],
+        ['Mobile number', document.getElementById('phone')?.value || 'None'],
+        ['Email', document.getElementById('email')?.value || 'None'],
+        ['Purpose', purposeInput?.value || ''],
+      ];
+
+      const tpl = docOpt ? docOpt.dataset.template : '';
+      if (tpl === 'jobseeker') {
+        rows.push(['Years in Barangay 138', (document.getElementById('years_of_residency')?.value || '') + ' year(s)']);
+      } else if (tpl === 'business') {
+        rows.push(['Business name', document.getElementById('business_name')?.value || '']);
+        rows.push(['Business address', document.getElementById('business_address')?.value || '']);
+      } else if (tpl === 'building') {
+        rows.push(['Building / project', document.getElementById('building_description')?.value || '']);
+        rows.push(['Site address', document.getElementById('building_location')?.value || '']);
+      }
+
+      reviewEl.innerHTML = rows.map(([k, v]) =>
+        `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`
+      ).join('');
+    };
+
+    form.querySelectorAll('[data-next]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (validateStep(currentStep)) {
+          if (currentStep === 2) populateReview();
+          go(currentStep + 1);
+        }
+      });
+    });
+
+    form.querySelectorAll('[data-back]').forEach((btn) => {
+      btn.addEventListener('click', () => go(currentStep - 1));
+    });
+
+    form.addEventListener('submit', (e) => {
+      if (currentStep !== 3) {
+        e.preventDefault();
+        const nb = form.querySelector(`.step[data-step="${currentStep}"] [data-next]`);
+        if (nb) nb.click();
+        return;
+      }
+      if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
+        e.preventDefault();
+        if (!validateStep(1)) go(1);
+        else if (!validateStep(2)) go(2);
+        else go(3);
+        return;
+      }
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.classList.add('is-busy');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+      }
+    });
+
+    restoreDraftIfEmpty();
+    syncDocumentFields();
+    syncBirthdate();
+
+    const errStep = steps.find((s) => s.querySelector('.bad, .is-invalid, .msg:not([hidden])'));
+    if (errStep) {
+      const n = Number(errStep.dataset.step);
+      if (n === 3) populateReview();
+      go(n, false);
+    } else if (form.dataset.startStep) {
+      go(Number(form.dataset.startStep), false);
+    }
+  }
+
+  // 8. Double-submit prevention & confirmation prompt for irreversible staff actions
+  document.querySelectorAll('button[data-confirm]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const msg = btn.getAttribute('data-confirm');
+      if (msg && !window.confirm(msg)) {
+        e.preventDefault();
+      }
+    });
+  });
+
+  document.querySelectorAll('form[data-busy-submit]').forEach((f) => {
+    f.addEventListener('submit', () => {
+      const btn = f.querySelector('button[type="submit"]');
+      if (btn) {
+        btn.classList.add('is-busy');
+        btn.disabled = true;
+        const lbl = btn.getAttribute('data-busy-label');
+        if (lbl) btn.textContent = lbl;
+      }
+    });
+  });
+
+  // 9. Admin verify decision helper
+  const verifyForm = document.getElementById('adminVerifyForm');
+  if (verifyForm) {
+    const proofSel = verifyForm.querySelector('[name="proof_type"]');
+    const noteBox = verifyForm.querySelector('[name="note"]');
+    verifyForm.querySelectorAll('button[name="decision"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dec = btn.value;
+        if (proofSel) proofSel.required = (dec === 'approve');
+        if (noteBox) noteBox.required = (dec !== 'approve');
+      });
+    });
+  }
+});
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[m]));
+}
