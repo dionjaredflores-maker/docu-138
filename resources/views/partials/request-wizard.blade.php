@@ -76,7 +76,6 @@
                                     <span class="opt-icon">
                                         <img src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}" alt="" width="22" height="22" decoding="async" aria-hidden="true">
                                     </span>
-                                    <span class="opt-badge">Free · {{ $doc->processing_days }}d</span>
                                 </span>
                                 <b>{{ $doc->name }}</b>
                                 <small>{{ $doc->description }}</small>

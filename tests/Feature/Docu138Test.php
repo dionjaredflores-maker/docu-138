@@ -109,6 +109,8 @@ class Docu138Test extends TestCase
         $response->assertSee('Piliin ang dokumentong ito');
         $response->assertSee('Napili na');
         $response->assertSee('class="opt-btn"', false);
+        $response->assertDontSee('class="opt-badge"', false);
+        $response->assertDontSee('Free ·');
     }
 
     public function test_captcha_endpoint_returns_svg_and_refresh_json(): void
