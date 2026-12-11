@@ -6,6 +6,7 @@
 <section class="hero">
     <div class="wrap hero-grid">
         <div class="hero-copy">
+            <p class="eyebrow">Barangay 138 · Zone 12, District 1 · Balut, Tondo, Manila</p>
             <h1>Get your barangay papers <b>online.</b></h1>
             <p class="lead">
                 Ask for a certificate, clearance, or permit from your phone or computer — completely free. No need to line up at the barangay hall.
@@ -18,7 +19,7 @@
     </div>
 </section>
 
-<section id="apply" style="padding-top:20px">
+<section id="apply">
     <div class="wrap">
         <div class="sec-head">
             <h2>Request a document</h2>
@@ -29,7 +30,7 @@
     </div>
 </section>
 
-<section id="track" style="padding-top:20px">
+<section id="track" class="band-soft">
     <div class="wrap">
         <div class="sec-head">
             <h2>Check my request</h2>

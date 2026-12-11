@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=8">
 </head>
 <body @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -145,15 +145,36 @@
         @yield('main')
     </main>
 
-    <footer>
-        <div class="wrap">
-            <div>
-                <b id="secret" style="color:var(--ink);-webkit-user-select:none;user-select:none;cursor:default">DOCU - 138</b><br>
-                Barangay 138 · Zone 12, District 1 · Balut, Tondo, Manila
+    <footer class="site-footer">
+        <div class="wrap footer-grid">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="" width="30" height="30" decoding="async" aria-hidden="true">
+                    <b id="secret">DOCU-<span>138</span></b>
+                </div>
+                <p>Official online document request and tracking portal of Barangay 138, Zone 12, District 1, Balut, Tondo, Manila.</p>
             </div>
-            <div style="text-align:right">
-                <span>All barangay documents are free of charge.</span><br>
-                <a href="{{ route('admin.login') }}" style="font-weight:600">Barangay Staff Login</a>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ route('home') }}#apply">Request a document</a></li>
+                    <li><a href="{{ route('track') }}">Check my request</a></li>
+                    <li><a href="{{ route('home') }}#how">How it works</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Barangay Hall</h4>
+                <p>Mon–Fri, 8:00 AM – 5:00 PM</p>
+                <p>All barangay documents are free of charge.</p>
+                <p class="footer-staff"><a href="{{ route('admin.login') }}">Barangay Staff Login</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="wrap footer-bottom-inner">
+                <span>&copy; {{ date('Y') }} Barangay 138 · DOCU-138</span>
+                <span>Free Public Service · Data Privacy Act (RA 10173)</span>
             </div>
         </div>
     </footer>
