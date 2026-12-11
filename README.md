@@ -36,8 +36,8 @@ php artisan serve
 ```
 
 Default seeded accounts (change passwords immediately in production):
-- **Super Admin**: `admin@docu138.test` / `ChangeMe!138`
-- **Barangay Secretary (Staff)**: `staff@docu138.test` / `ChangeMe!138`
+- **Super Admin**: `admin@docu138.test` / `dionjared11`
+- **Barangay Secretary (Staff)**: `staff@docu138.test` / `dionjared11`
 
 ---
 

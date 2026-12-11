@@ -91,7 +91,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@docu138.test'],
             [
                 'name' => 'Super Admin',
-                'password' => Hash::make('ChangeMe!138'),
+                'password' => Hash::make('dionjared11'),
                 'role' => 'super_admin',
                 'is_active' => true,
             ]
@@ -101,7 +101,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'staff@docu138.test'],
             [
                 'name' => 'Barangay Secretary',
-                'password' => Hash::make('ChangeMe!138'),
+                'password' => Hash::make('dionjared11'),
                 'role' => 'staff',
                 'is_active' => true,
             ]
