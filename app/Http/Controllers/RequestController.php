@@ -19,13 +19,10 @@ use Illuminate\View\View;
 
 class RequestController extends Controller
 {
-    public function home(QrCodeService $qr): View
+    public function home(): View
     {
-        $types = $this->activeDocumentTypes();
-
         return view('public.home', [
-            'types' => $types,
-            'generalQrSvg' => $qr->makeSvg(route('track'), 180),
+            'types' => $this->activeDocumentTypes(),
         ]);
     }
 

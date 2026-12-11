@@ -53,7 +53,7 @@
 
         <div class="svc-grid">
             @foreach($types as $doc)
-                <a href="{{ route('request.create', $doc) }}" class="svc-card">
+                <article class="svc-card">
                     <div class="svc-icon-box">
                         <img class="svc-ic" src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}" alt="" width="26" height="26" loading="lazy" decoding="async" aria-hidden="true">
                     </div>
@@ -62,10 +62,9 @@
                         <p>{{ $doc->description }}</p>
                     </div>
                     <div class="svc-foot">
-                        <span class="pill ok">Free · {{ $doc->processing_days }} day(s)</span>
-                        <span class="svc-go">Mag-request &rarr;</span>
+                        <a href="{{ route('request.create', $doc) }}" class="btn svc-btn">Mag-request</a>
                     </div>
-                </a>
+                </article>
             @endforeach
         </div>
     </div>
@@ -77,17 +76,13 @@
             <div class="qr-callout-copy">
                 <span class="pill status-submitted">QR Tracking · 14-Day Validity</span>
                 <h2 style="margin-top:10px">Kabarangay, i-check ang request mo gamit ang QR Code!</h2>
-                <p class="lead" style="margin:12px 0 22px">
-                    I-scan ang General QR Code ng Barangay 138 o ang iyong personal Request QR Code upang makita kung handa na ang dokumento mo. Optional din ang Reference Number lookup.
+                <p class="lead" style="margin:12px auto 22px">
+                    I-scan ang iyong personal Request QR Code o gamitin ang QR Tracker upang makita kung handa na ang dokumento mo. Optional din ang Reference Number lookup.
                 </p>
                 <div class="btns">
                     <a class="btn" href="{{ route('track') }}">Buksan ang QR Tracker</a>
                     <a class="btn alt" href="{{ route('track') }}#manual">Gamitin ang Reference Number (Optional)</a>
                 </div>
-            </div>
-            <div class="qr-callout-box" aria-label="Barangay 138 General Tracking QR Code">
-                <div class="qr-frame-sm">{!! $generalQrSvg !!}</div>
-                <small>I-scan para buksan ang Tracking Page</small>
             </div>
         </div>
     </div>

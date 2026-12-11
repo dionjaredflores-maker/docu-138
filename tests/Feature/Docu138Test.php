@@ -59,7 +59,7 @@ class Docu138Test extends TestCase
         ], $overrides);
     }
 
-    public function test_home_page_has_kabarangay_hooks_general_qr_and_links_to_separate_request_page(): void
+    public function test_home_page_has_kabarangay_hooks_and_links_to_separate_request_page(): void
     {
         $response = $this->get('/');
 
@@ -73,7 +73,9 @@ class Docu138Test extends TestCase
         $response->assertSee('docu138-icon.svg', false);
         $response->assertSee('icons/step-request.svg', false);
         $response->assertSee('icons/doc-clearance.svg', false);
-        $response->assertSee('<svg', false);
+        $response->assertSee('class="btn svc-btn"', false);
+        $response->assertDontSee('I-scan para buksan ang Tracking Page');
+        $response->assertDontSee('Free ·');
         // Wizard now lives on dedicated /request page, not inline on homepage
         $response->assertDontSee('id="docuRequestForm"', false);
         $response->assertDontSee('id="charter"', false);
