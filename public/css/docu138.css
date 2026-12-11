@@ -605,20 +605,6 @@ textarea.is-invalid {
   border: 3px solid var(--muted-soft);
 }
 
-.opt-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-}
-
-.doc-ic {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  display: block;
-}
-
 .opt b {
   display: block;
   font-size: 1.05rem;

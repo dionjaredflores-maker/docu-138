@@ -9,8 +9,8 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/docu138-icon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=6">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=7">
 </head>
 <body @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -46,19 +46,19 @@
         <nav id="staffSide" class="dside" aria-label="Staff menu">
             <a href="{{ route('admin.index') }}" aria-current="{{ request()->routeIs('admin.index', 'admin.show') ? 'page' : 'false' }}">
                 <span class="dnav-lbl">
-                    <img class="ic" src="{{ asset('images/icons/nav-requests.svg') }}" alt="" aria-hidden="true">
+                    <img class="ic" src="{{ asset('images/icons/nav-requests.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
                     <span>Requests</span>
                 </span>
             </a>
             <a href="{{ route('admin.walkin') }}" aria-current="{{ request()->routeIs('admin.walkin*') ? 'page' : 'false' }}">
                 <span class="dnav-lbl">
-                    <img class="ic" src="{{ asset('images/icons/nav-walkin.svg') }}" alt="" aria-hidden="true">
+                    <img class="ic" src="{{ asset('images/icons/nav-walkin.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
                     <span>Walk-In</span>
                 </span>
             </a>
             <a href="{{ route('admin.security') }}" aria-current="{{ request()->routeIs('admin.security*') ? 'page' : 'false' }}">
                 <span class="dnav-lbl">
-                    <img class="ic" src="{{ asset('images/icons/nav-security.svg') }}" alt="" aria-hidden="true">
+                    <img class="ic" src="{{ asset('images/icons/nav-security.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
                     <span>Security</span>
                 </span>
                 @php
@@ -79,19 +79,19 @@
             @if(auth()->user()->isSuperAdmin())
                 <a href="{{ route('admin.documents') }}" aria-current="{{ request()->routeIs('admin.documents*') ? 'page' : 'false' }}">
                     <span class="dnav-lbl">
-                        <img class="ic" src="{{ asset('images/icons/nav-documents.svg') }}" alt="" aria-hidden="true">
+                        <img class="ic" src="{{ asset('images/icons/nav-documents.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
                         <span>Documents</span>
                     </span>
                 </a>
                 <a href="{{ route('admin.users') }}" aria-current="{{ request()->routeIs('admin.users*') ? 'page' : 'false' }}">
                     <span class="dnav-lbl">
-                        <img class="ic" src="{{ asset('images/icons/nav-staff.svg') }}" alt="" aria-hidden="true">
+                        <img class="ic" src="{{ asset('images/icons/nav-staff.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
                         <span>Staff</span>
                     </span>
                 </a>
                 <a href="{{ route('admin.audit') }}" aria-current="{{ request()->routeIs('admin.audit*') ? 'page' : 'false' }}">
                     <span class="dnav-lbl">
-                        <img class="ic" src="{{ asset('images/icons/nav-reports.svg') }}" alt="" aria-hidden="true">
+                        <img class="ic" src="{{ asset('images/icons/nav-reports.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
                         <span>Reports &amp; Audit</span>
                     </span>
                 </a>
@@ -110,7 +110,7 @@
     <header>
         <div class="wrap bar">
             <a class="brand" href="{{ route('home') }}" aria-label="DOCU-138 home">
-                <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="DOCU-138">
+                <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="DOCU-138" width="38" height="38" decoding="async">
                 <span>DOCU-<b>138</b></span>
             </a>
 
@@ -159,7 +159,7 @@
     </footer>
 @endauth
 
-<script src="{{ asset('js/docu138.js') }}?v=3"></script>
+<script src="{{ asset('js/docu138.js') }}?v=3" defer></script>
 @stack('scripts')
 </body>
 </html>

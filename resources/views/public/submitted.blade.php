@@ -8,7 +8,7 @@
 <section class="band-soft" style="min-height:70vh">
     <div class="wrap" style="max-width:780px">
         <div class="card big">
-            <div class="tick" aria-hidden="true"><img class="tick-ic" src="{{ asset('images/icons/check.svg') }}" alt=""></div>
+            <div class="tick" aria-hidden="true"><img class="tick-ic" src="{{ asset('images/icons/check.svg') }}" alt="" width="32" height="32" decoding="async"></div>
             <h2>Your request was sent!</h2>
             <p class="sub" style="margin-top:6px;font-size:0.96rem">
                 Document: <strong>{{ $req->type->name }} (Free of Charge)</strong> · Applicant: <strong>{{ $req->resident->fullName() }}</strong>

@@ -71,8 +71,8 @@ class Docu138Test extends TestCase
         $response->assertSee('Skip to main content');
         $response->assertSee('All documents are free');
         $response->assertSee('docu138-icon.svg', false);
-        $response->assertSee('icons/doc-clearance.svg', false);
         $response->assertSee('icons/step-request.svg', false);
+        $response->assertDontSee('icons/doc-', false);
         $response->assertDontSee('id="charter"', false);
         $response->assertDontSee("Citizen's Charter", false);
         $response->assertDontSee('class="free-tag"', false);

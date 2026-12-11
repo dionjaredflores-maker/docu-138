@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-if (getenv('VERCEL')) {
+if (getenv('VERCEL') && ! is_dir('/tmp/storage/framework/views')) {
     foreach ([
         '/tmp/storage/app/private',
         '/tmp/storage/framework/cache/data',
