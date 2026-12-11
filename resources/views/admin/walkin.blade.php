@@ -42,10 +42,10 @@
         </div>
 
         <div class="namegrid" style="margin-bottom:18px">
-            <div><label>First name *</label><input name="first_name" value="{{ old('first_name') }}" required></div>
-            <div><label>Middle name</label><input name="middle_name" value="{{ old('middle_name') }}"></div>
-            <div><label>Last name *</label><input name="last_name" value="{{ old('last_name') }}" required></div>
-            <div><label>Suffix</label><input name="suffix" value="{{ old('suffix') }}"></div>
+            <div><label>First name * (letters only)</label><input name="first_name" value="{{ old('first_name') }}" maxlength="50" data-alpha-only="1" required></div>
+            <div><label>Middle name (letters only)</label><input name="middle_name" value="{{ old('middle_name') }}" maxlength="50" data-alpha-only="1"></div>
+            <div><label>Last name * (letters only)</label><input name="last_name" value="{{ old('last_name') }}" maxlength="50" data-alpha-only="1" required></div>
+            <div><label>Suffix</label><input name="suffix" value="{{ old('suffix') }}" maxlength="15"></div>
         </div>
 
         <div class="form-grid-2">
@@ -63,13 +63,13 @@
         <div class="f"><label>Purpose *</label><input name="purpose" value="{{ old('purpose') }}" required></div>
 
         <div class="form-grid-2">
-            <div class="f"><label>Mobile (09XXXXXXXXX)</label><input name="phone" value="{{ old('phone') }}"></div>
+            <div class="f"><label>Mobile (11 digits · 09XXXXXXXXX)</label><input name="phone" value="{{ old('phone') }}" inputmode="numeric" maxlength="11" data-digits-only="11" placeholder="09171234567"></div>
             <div class="f"><label>Email</label><input type="email" name="email" value="{{ old('email') }}"></div>
         </div>
 
         <div id="walkinExtraJob" class="f" style="display:none">
-            <label>Years of residency (First Time Job Seeker) *</label>
-            <input type="number" name="years_of_residency" min="1" max="120" value="{{ old('years_of_residency', 1) }}" style="max-width:240px">
+            <label>Years of residency (numbers only, 1–120) *</label>
+            <input type="text" inputmode="numeric" maxlength="3" data-digits-only="3" name="years_of_residency" value="{{ old('years_of_residency', 1) }}" style="max-width:240px">
         </div>
         <div id="walkinExtraBiz" class="f" style="display:none">
             <div class="form-grid-2">

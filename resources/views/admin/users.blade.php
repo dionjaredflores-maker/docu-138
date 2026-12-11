@@ -4,7 +4,7 @@
 
 @section('main')
 <h2 style="margin-bottom:4px">Staff</h2>
-<p class="sub" style="margin-bottom:18px">People who can log in to this dashboard.</p>
+<p class="sub" style="margin-bottom:18px">People who can log in to this dashboard and manage Google Authenticator 2FA.</p>
 
 @if($errors->any())
     <div class="alert alert-err">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
@@ -19,7 +19,14 @@
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                 <span class="role {{ $u->isSuperAdmin() ? 'sa' : '' }}">{{ $u->isSuperAdmin() ? 'Super Admin' : 'Admin' }}</span>
+                <span class="pill {{ $u->hasTotpEnabled() ? 'ok' : 'no' }}">{{ $u->hasTotpEnabled() ? '2FA On' : '2FA Off' }}</span>
                 <span class="pill {{ $u->is_active ? 'ok' : 'no' }}">{{ $u->is_active ? 'Can log in' : 'Turned off' }}</span>
+                @if($u->hasTotpEnabled())
+                    <form method="post" action="{{ route('admin.users.reset2fa', $u) }}" style="margin:0">
+                        @csrf
+                        <button type="submit" class="btn alt sm" data-confirm="Reset Google Authenticator 2FA for {{ $u->name }}?">Reset 2FA</button>
+                    </form>
+                @endif
                 @if($u->id !== auth()->id())
                     <form method="post" action="{{ route('admin.users.toggle', $u) }}" style="margin:0">
                         @csrf
@@ -36,7 +43,7 @@
     <form method="post" action="{{ route('admin.users.store') }}">
         @csrf
         <div class="form-grid-2">
-            <div class="f"><label>Full name</label><input name="name" required></div>
+            <div class="f"><label>Full name (alphabetical letters only)</label><input name="name" maxlength="100" data-alpha-only="1" required></div>
             <div class="f"><label>Email address</label><input type="email" name="email" required></div>
             <div class="f"><label>Password (at least 8 characters)</label><input type="password" name="password" minlength="8" required></div>
             <div class="f">

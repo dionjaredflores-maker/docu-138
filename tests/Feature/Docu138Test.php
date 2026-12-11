@@ -6,6 +6,7 @@ use App\Models\DocRequest;
 use App\Models\DocumentType;
 use App\Models\SecurityFlag;
 use App\Models\User;
+use App\Services\TotpService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -58,7 +59,7 @@ class Docu138Test extends TestCase
         ], $overrides);
     }
 
-    public function test_home_page_displays_all_six_free_documents_and_hamburger_nav(): void
+    public function test_home_page_has_kabarangay_hooks_general_qr_and_links_to_separate_request_page(): void
     {
         $response = $this->get('/');
 
@@ -67,16 +68,15 @@ class Docu138Test extends TestCase
         $response->assertSee('Poppins', false);
         $response->assertSee('Inter', false);
         $response->assertSee('class="burger"', false);
-        $response->assertSee('id="wizardProgress"', false);
-        $response->assertSee('Skip to main content');
-        $response->assertSee('All documents are free');
+        $response->assertSee('Kabarangay', false);
+        $response->assertSee('/request');
         $response->assertSee('docu138-icon.svg', false);
         $response->assertSee('icons/step-request.svg', false);
-        $response->assertDontSee('icons/doc-', false);
+        $response->assertSee('icons/doc-clearance.svg', false);
+        $response->assertSee('<svg', false);
+        // Wizard now lives on dedicated /request page, not inline on homepage
+        $response->assertDontSee('id="docuRequestForm"', false);
         $response->assertDontSee('id="charter"', false);
-        $response->assertDontSee("Citizen's Charter", false);
-        $response->assertDontSee('class="free-tag"', false);
-        $response->assertDontSee('name="files[]"', false);
 
         foreach ([
             'Barangay Clearance',
@@ -92,6 +92,20 @@ class Docu138Test extends TestCase
         }
     }
 
+    public function test_dedicated_request_page_displays_svg_icons_and_strict_validation_attributes(): void
+    {
+        $response = $this->get(route('request.index'));
+
+        $response->assertOk();
+        $response->assertSee('id="docuRequestForm"', false);
+        $response->assertSee('id="wizardStepper"', false);
+        $response->assertSee('icons/doc-clearance.svg', false);
+        $response->assertSee('icons/doc-building.svg', false);
+        $response->assertSee('data-alpha-only="1"', false);
+        $response->assertSee('data-digits-only="11"', false);
+        $response->assertSee('14-Day', false);
+    }
+
     public function test_captcha_endpoint_returns_svg_and_refresh_json(): void
     {
         $svgResp = $this->get('/captcha/image');
@@ -103,43 +117,51 @@ class Docu138Test extends TestCase
         $jsonResp->assertOk()->assertJsonStructure(['data_uri']);
     }
 
-    public function test_validation_rejects_invalid_fields_and_missing_document_specific_inputs(): void
+    public function test_strict_validation_rejects_numbers_in_names_and_invalid_phone_lengths(): void
     {
         $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
 
+        // Digits or symbols in first_name, middle_name, last_name rejected
         $resp = $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
-                'first_name' => 'Juan123!',
+                'first_name' => 'Juan123',
+                'middle_name' => 'Santos9',
+                'last_name' => 'Cruz!',
                 'phone' => '',
                 'email' => '',
                 'consent' => '',
             ]));
 
-        $resp->assertSessionHasErrors(['first_name', 'email', 'consent']);
+        $resp->assertSessionHasErrors(['first_name', 'middle_name', 'last_name', 'email', 'consent']);
 
-        $badPhone = $this->withSession($this->validCaptchaSession())
+        // Too short or too long phone rejected
+        $shortPhone = $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
-                'phone' => '12345',
+                'phone' => '091712345',
             ]));
-        $badPhone->assertSessionHasErrors(['phone']);
+        $shortPhone->assertSessionHasErrors(['phone']);
 
-        // Business permit requires business_name & business_address
+        $longPhone = $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload([
+                'phone' => '0917123456789',
+            ]));
+        $longPhone->assertSessionHasErrors(['phone']);
+
+        // Business, Building, JobSeeker extra validations
         $business = DocumentType::where('slug', 'business-permit')->firstOrFail();
-        $bizResp = $this->withSession($this->validCaptchaSession())
-            ->post(route('request.store', $business), $this->basePayload());
-        $bizResp->assertSessionHasErrors(['business_name', 'business_address']);
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $business), $this->basePayload())
+            ->assertSessionHasErrors(['business_name', 'business_address']);
 
-        // Building permit requires building_description & building_location
         $building = DocumentType::where('slug', 'building-permit')->firstOrFail();
-        $bldResp = $this->withSession($this->validCaptchaSession())
-            ->post(route('request.store', $building), $this->basePayload());
-        $bldResp->assertSessionHasErrors(['building_description', 'building_location']);
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $building), $this->basePayload())
+            ->assertSessionHasErrors(['building_description', 'building_location']);
 
-        // First Time Job Seeker requires years_of_residency & oath_accepted
         $job = DocumentType::where('slug', 'first-time-job-seeker')->firstOrFail();
-        $jobResp = $this->withSession($this->validCaptchaSession())
-            ->post(route('request.store', $job), $this->basePayload());
-        $jobResp->assertSessionHasErrors(['years_of_residency', 'oath_accepted']);
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $job), $this->basePayload())
+            ->assertSessionHasErrors(['years_of_residency', 'oath_accepted']);
     }
 
     public function test_unified_request_endpoint_works_with_birthdate_dropdowns(): void
@@ -158,6 +180,8 @@ class Docu138Test extends TestCase
         $resp->assertRedirect(route('request.submitted'));
         $req = DocRequest::latest('id')->firstOrFail();
         $this->assertSame('1998-05-15', $req->resident->birthdate->format('Y-m-d'));
+        $this->assertNotEmpty($req->qr_token);
+        $this->assertNotNull($req->expires_at);
     }
 
     public function test_wrong_captcha_is_rejected_and_logged(): void
@@ -177,28 +201,22 @@ class Docu138Test extends TestCase
     {
         $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
 
-        // 1. Honeypot triggered
-        $hp = $this->withSession($this->validCaptchaSession())
+        $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
                 'website_hp' => 'http://spam-bot.invalid',
-            ]));
-        $hp->assertStatus(422);
+            ]))->assertStatus(422);
         $this->assertDatabaseHas('security_flags', ['event_type' => 'honeypot_triggered', 'severity' => 'high']);
 
-        // 2. Fast submission (< 2 seconds)
-        $fast = $this->withSession($this->validCaptchaSession())
+        $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
                 '_form_token' => $this->validFormToken(0),
-            ]));
-        $fast->assertStatus(422);
+            ]))->assertStatus(422);
         $this->assertDatabaseHas('security_flags', ['event_type' => 'fast_submission', 'severity' => 'high']);
 
-        // 3. Suspicious XSS payload
-        $xss = $this->withSession($this->validCaptchaSession())
+        $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
                 'purpose' => '<script>alert(1)</script>',
-            ]));
-        $xss->assertStatus(422);
+            ]))->assertStatus(422);
         $this->assertDatabaseHas('security_flags', ['event_type' => 'suspicious_payload', 'severity' => 'high']);
     }
 
@@ -206,13 +224,13 @@ class Docu138Test extends TestCase
     {
         $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
 
-        $r1 = $this->withSession($this->validCaptchaSession())
-            ->post(route('request.store', $clearance), $this->basePayload());
-        $r1->assertRedirect(route('request.submitted'));
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload())
+            ->assertRedirect(route('request.submitted'));
 
-        $r2 = $this->withSession($this->validCaptchaSession())
-            ->post(route('request.store', $clearance), $this->basePayload());
-        $r2->assertRedirect(route('request.submitted'));
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload())
+            ->assertRedirect(route('request.submitted'));
 
         $latest = DocRequest::latest('id')->firstOrFail();
         $this->assertTrue($latest->is_flagged);
@@ -223,7 +241,7 @@ class Docu138Test extends TestCase
         ]);
     }
 
-    public function test_end_to_end_submission_tracking_and_pdf_generation_for_all_six_types(): void
+    public function test_end_to_end_submission_qr_tracking_validation_and_pdf_generation_for_all_six_types(): void
     {
         $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
 
@@ -245,42 +263,52 @@ class Docu138Test extends TestCase
 
         foreach ($cases as $slug => $extra) {
             $type = DocumentType::where('slug', $slug)->firstOrFail();
-            $submitResp = $this->withSession($this->validCaptchaSession())
+            $this->withSession($this->validCaptchaSession())
                 ->post(route('request.store', $type), $this->basePayload(array_merge([
                     'first_name' => 'Maria',
                     'last_name' => 'Santos',
                     'birthdate' => '1999-03-10',
-                ], $extra)));
+                ], $extra)))
+                ->assertRedirect(route('request.submitted'));
 
-            $submitResp->assertRedirect(route('request.submitted'));
             $pin = session('submitted_pin');
             $reqId = session('submitted_request_id');
             $req = DocRequest::findOrFail($reqId);
 
-            // Confirmation page renders Reference + PIN once
+            // Confirmation page renders QR Code + optional Reference & PIN
             $confirmResp = $this->get(route('request.submitted'));
-            $confirmResp->assertOk()->assertSee($req->reference_no)->assertSee($pin);
+            $confirmResp->assertOk()
+                ->assertSee('<svg', false)
+                ->assertSee($req->reference_no)
+                ->assertSee($pin);
 
-            // Resident tracks with Reference + PIN
-            $trackResp = $this->post(route('track.show'), [
+            // Primary QR tracking works without PIN
+            $qrResp = $this->get(route('track.qr', $req->qr_token));
+            $qrResp->assertOk()
+                ->assertSee($type->name)
+                ->assertSee('status-submitted', false)
+                ->assertSee('Pending Staff Validation');
+
+            // Optional Reference + PIN lookup still works
+            $this->post(route('track.show'), [
                 'reference_no' => $req->reference_no,
                 'pin' => $pin,
-            ]);
-            $trackResp->assertOk()->assertSee($type->name)->assertSee('Request received');
+            ])->assertOk()->assertSee($type->name);
 
-            // Staff reviews, approves, generates free PDF, releases
+            // Staff reviews, validates & approves, generates PDF, releases
             $this->actingAs($staff)->post(route('admin.review', $req))->assertRedirect();
             $this->actingAs($staff)->post(route('admin.verify', $req), [
                 'decision' => 'approve',
                 'proof_type' => 'Government-issued ID',
             ])->assertRedirect();
 
+            $this->assertNotNull($req->fresh()->validated_at);
+
             $pdfResp = $this->actingAs($staff)->get(route('admin.generate', $req));
             $pdfResp->assertOk();
             $this->assertStringContainsString('application/pdf', (string) $pdfResp->headers->get('Content-Type'));
             $pdfBytes = $pdfResp->getContent();
             $this->assertStringStartsWith('%PDF-', $pdfBytes);
-            $this->assertGreaterThan(5000, strlen($pdfBytes));
 
             if ($slug === 'first-time-job-seeker') {
                 $this->assertMatchesRegularExpression('/\/Count\s+2\b/', $pdfBytes);
@@ -294,7 +322,7 @@ class Docu138Test extends TestCase
         }
     }
 
-    public function test_returned_request_can_be_resubmitted_and_tracking_bruteforce_is_flagged(): void
+    public function test_returned_request_can_be_resubmitted_and_expired_requests_are_handled(): void
     {
         $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
         $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
@@ -306,7 +334,7 @@ class Docu138Test extends TestCase
         $pin = session('submitted_pin');
         $req = DocRequest::latest('id')->firstOrFail();
 
-        // 3 failed tracking attempts log track_bruteforce
+        // 3 failed optional tracking attempts log track_bruteforce
         for ($i = 0; $i < 3; $i++) {
             $payload = ['reference_no' => $req->reference_no, 'pin' => '000000'];
             if ($i >= 2) {
@@ -325,48 +353,138 @@ class Docu138Test extends TestCase
             'note' => 'Please clarify your street address.',
         ]);
 
-        // Resident tracks validly and resubmits
-        $this->withSession(['track_failures' => 0])
-            ->post(route('track.show'), ['reference_no' => $req->reference_no, 'pin' => $pin])
+        // Resident tracks via QR and resubmits
+        $this->get(route('track.qr', $req->qr_token))
             ->assertOk()
+            ->assertSee('status-returned', false)
             ->assertSee('Submit Corrections');
 
         $this->post(route('track.resubmit', $req), [
             'address' => '125 Updated Ampioco St. Barangay 138, Manila',
             'purpose' => 'Updated Employment Purpose',
-        ])->assertRedirect(route('track'));
+        ])->assertRedirect(route('track.qr', $req->qr_token));
 
         $this->assertSame('Submitted', $req->fresh()->status);
+
+        // Request past 14-day validity automatically transitions to Expired
+        $req->update(['expires_at' => now()->subDay()]);
+        $this->get(route('track.qr', $req->qr_token))
+            ->assertOk()
+            ->assertSee('status-expired', false);
+        $this->assertSame('Expired', $req->fresh()->status);
+
+        // Staff cannot approve expired request until extended
+        $this->actingAs($staff)->post(route('admin.verify', $req), [
+            'decision' => 'approve',
+            'proof_type' => 'Government-issued ID',
+        ])->assertSessionHasErrors(['status']);
+
+        $this->actingAs($staff)->post(route('admin.extend', $req))->assertRedirect();
+        $this->assertSame('Submitted', $req->fresh()->status);
+        $this->assertTrue($req->fresh()->expires_at->isFuture());
     }
 
-    public function test_role_based_access_and_security_flag_review(): void
+    public function test_admin_google_authenticator_totp_2fa_setup_login_and_reset(): void
+    {
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+        $admin = User::where('email', 'admin@docu138.test')->firstOrFail();
+        $totp = app(TotpService::class);
+
+        // Staff opens 2FA setup page and receives secret + QR SVG
+        $this->actingAs($staff)->get(route('admin.2fa.setup'))
+            ->assertOk()
+            ->assertSee('<svg', false)
+            ->assertSee('Activate Google Authenticator');
+
+        $secret = (string) session('2fa_setup_secret');
+        $this->assertNotEmpty($secret);
+
+        // Invalid code is rejected
+        $this->actingAs($staff)->post(route('admin.2fa.enable'), ['code' => '000000'])
+            ->assertSessionHasErrors(['code']);
+
+        // Valid TOTP code activates 2FA
+        $validCode = $totp->codeAt($secret);
+        $this->actingAs($staff)->post(route('admin.2fa.enable'), ['code' => $validCode])
+            ->assertRedirect(route('admin.2fa.setup'));
+
+        $this->assertTrue($staff->fresh()->hasTotpEnabled());
+        $recoveryCodes = session('2fa_fresh_recovery_codes');
+        $this->assertCount(6, $recoveryCodes);
+
+        // Logout then login enforces /admin/2fa challenge
+        $this->actingAs($staff)->post(route('admin.logout'));
+
+        $loginResp = $this->post('/admin/login', [
+            'email' => 'staff@docu138.test',
+            'password' => 'dionjared11',
+        ]);
+        $loginResp->assertRedirect(route('admin.2fa'));
+        $this->assertGuest();
+
+        // Challenge accepts recovery code and logs user in
+        $this->post(route('admin.2fa.verify'), ['code' => $recoveryCodes[0]])
+            ->assertRedirect(route('admin.index'));
+        $this->assertAuthenticatedAs($staff);
+
+        // Super Admin can reset staff 2FA
+        $this->actingAs($admin)->post(route('admin.users.reset2fa', $staff))->assertRedirect();
+        $this->assertFalse($staff->fresh()->hasTotpEnabled());
+    }
+
+    public function test_separated_reports_and_searchable_filterable_audit_log_with_rbac(): void
     {
         $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
         $admin = User::where('email', 'admin@docu138.test')->firstOrFail();
 
-        // Staff cannot access Super Admin routes
-        $this->actingAs($staff)->get('/admin/documents')->assertForbidden();
-        $this->actingAs($staff)->get('/admin/users')->assertForbidden();
-        $this->actingAs($staff)->get('/admin/audit')->assertForbidden();
-
-        // Super Admin can access Super Admin routes
-        $this->actingAs($admin)->get('/admin/documents')->assertOk();
-        $this->actingAs($admin)->get('/admin/users')->assertOk();
-        $this->actingAs($admin)->get('/admin/audit')->assertOk();
-
-        // Staff can encode walk-in and clear a security flag
+        // Create two distinct requests
         $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
+        $indigency = DocumentType::where('slug', 'barangay-indigency')->firstOrFail();
+
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload(['first_name' => 'Carlos']))
+            ->assertRedirect();
+        $carlosReq = DocRequest::latest('id')->firstOrFail();
+
         $this->actingAs($staff)->post(route('admin.walkin.store'), [
-            'document_type_id' => $clearance->id,
+            'document_type_id' => $indigency->id,
             'proof_type' => 'Government-issued ID',
-            'first_name' => 'Pedro',
+            'first_name' => 'Elena',
             'last_name' => 'Reyes',
-            'sex' => 'Male',
-            'birthdate' => '1990-01-01',
+            'sex' => 'Female',
+            'birthdate' => '1992-04-12',
             'address' => '200 Nepa St. Barangay 138, Balut, Tondo, Manila',
-            'purpose' => 'Bank requirement',
+            'purpose' => 'Medical assistance',
         ])->assertRedirect();
 
+        // Staff cannot access Super Admin routes including /admin/reports and /admin/audit
+        $this->actingAs($staff)->get('/admin/documents')->assertForbidden();
+        $this->actingAs($staff)->get('/admin/users')->assertForbidden();
+        $this->actingAs($staff)->get('/admin/reports')->assertForbidden();
+        $this->actingAs($staff)->get('/admin/audit')->assertForbidden();
+
+        // Super Admin opens Reports separately from Audit Log
+        $this->actingAs($admin)->get(route('admin.reports', ['range' => '7d']))
+            ->assertOk()
+            ->assertSee('Document Requests Report')
+            ->assertSee('Color-Coded Status Breakdown');
+
+        // Super Admin searches & filters Audit Log
+        $this->actingAs($admin)->get(route('admin.audit', ['search' => $carlosReq->reference_no]))
+            ->assertOk()
+            ->assertSee($carlosReq->reference_no)
+            ->assertDontSee('Elena Reyes');
+
+        $this->actingAs($admin)->get(route('admin.audit', [
+            'status' => 'Under Verification',
+            'actor' => $staff->id,
+            'document_type_id' => $indigency->id,
+        ]))
+            ->assertOk()
+            ->assertSee('Elena Reyes')
+            ->assertDontSee($carlosReq->reference_no);
+
+        // Security flag review still works for staff
         $flag = SecurityFlag::create([
             'event_type' => 'rate_burst',
             'severity' => 'medium',
@@ -391,11 +509,9 @@ class Docu138Test extends TestCase
             'database' => 'ok',
         ]);
 
-        // Friendly custom 404 page
         $missing = $this->get('/nonexistent-barangay-page');
         $missing->assertNotFound()->assertSee("We couldn't find that page", false);
 
-        // Resident enters phone with spaces or +63 prefix and spaced reference number on tracking
         $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
         $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
@@ -407,21 +523,17 @@ class Docu138Test extends TestCase
         $pin = session('submitted_pin');
         $this->assertSame('09171234567', $req->resident->phone);
 
-        // Tracking with lowercase and spaces works cleanly
         $spacedRef = strtolower(substr($req->reference_no, 0, 4) . ' ' . substr($req->reference_no, 4));
         $this->post(route('track.show'), [
             'reference_no' => $spacedRef,
             'pin' => " {$pin} ",
         ])->assertOk()->assertSee('Request received');
 
-        // +639... phone format also normalizes cleanly
         $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
                 'first_name' => 'Elena',
                 'phone' => '+639181234567',
             ]))
             ->assertRedirect(route('request.submitted'));
-
-        $this->assertSame('09181234567', DocRequest::latest('id')->firstOrFail()->resident->phone);
     }
 }

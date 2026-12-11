@@ -8,13 +8,17 @@ use App\Models\DocRequest;
 use App\Models\DocumentType;
 use App\Models\Resident;
 use App\Models\SecurityFlag;
+use App\Models\User;
 use App\Services\DocumentGenerator;
 use App\Services\FileStorageService;
+use App\Services\QrCodeService;
 use App\Services\SecurityGuardService;
+use App\Services\TotpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -39,15 +43,206 @@ class AdminController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials + ['is_active' => true], $r->boolean('remember'))) {
-            $r->session()->regenerate();
-
-            return redirect()->intended(route('admin.index'));
+        if (! Auth::attempt($credentials + ['is_active' => true], $r->boolean('remember'))) {
+            return back()
+                ->withErrors(['email' => 'Invalid credentials or deactivated account.'])
+                ->onlyInput('email');
         }
 
-        return back()
-            ->withErrors(['email' => 'Invalid credentials or deactivated account.'])
-            ->onlyInput('email');
+        /** @var User $user */
+        $user = Auth::user();
+
+        if ($user->hasTotpEnabled()) {
+            $remember = $r->boolean('remember');
+            Auth::logout();
+            $r->session()->regenerate(true);
+            session([
+                '2fa_pending_user_id' => $user->id,
+                '2fa_pending_remember' => $remember,
+                '2fa_pending_expires' => now()->addMinutes(10)->timestamp,
+                '2fa_attempts' => 0,
+            ]);
+
+            return redirect()->route('admin.2fa');
+        }
+
+        $r->session()->regenerate();
+
+        return redirect()->intended(route('admin.index'));
+    }
+
+    public function twoFactorForm(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route('admin.index');
+        }
+
+        $userId = session('2fa_pending_user_id');
+        $expires = (int) session('2fa_pending_expires', 0);
+
+        if (! $userId || time() > $expires) {
+            session()->forget(['2fa_pending_user_id', '2fa_pending_remember', '2fa_pending_expires', '2fa_attempts']);
+
+            return redirect()->route('admin.login')
+                ->withErrors(['email' => 'Your 2FA session expired. Please sign in again.']);
+        }
+
+        $user = User::find($userId);
+        if (! $user || ! $user->is_active || ! $user->hasTotpEnabled()) {
+            session()->forget(['2fa_pending_user_id', '2fa_pending_remember', '2fa_pending_expires', '2fa_attempts']);
+
+            return redirect()->route('admin.login');
+        }
+
+        return view('admin.two-factor-challenge', [
+            'pendingEmail' => $user->email,
+        ]);
+    }
+
+    public function twoFactorVerify(Request $r, TotpService $totp, SecurityGuardService $guard): RedirectResponse
+    {
+        $userId = session('2fa_pending_user_id');
+        $expires = (int) session('2fa_pending_expires', 0);
+
+        if (! $userId || time() > $expires) {
+            session()->forget(['2fa_pending_user_id', '2fa_pending_remember', '2fa_pending_expires', '2fa_attempts']);
+
+            return redirect()->route('admin.login')
+                ->withErrors(['email' => 'Your 2FA session expired. Please sign in again.']);
+        }
+
+        $r->validate([
+            'code' => ['required', 'string', 'max:20'],
+        ]);
+
+        /** @var User|null $user */
+        $user = User::find($userId);
+        if (! $user || ! $user->is_active || ! $user->hasTotpEnabled()) {
+            return redirect()->route('admin.login');
+        }
+
+        $input = trim((string) $r->input('code'));
+        $secret = $user->decryptedTotpSecret();
+        $verified = $secret !== null && $totp->verifyCode($secret, $input);
+
+        if (! $verified && is_array($user->totp_recovery_codes)) {
+            $codes = $user->totp_recovery_codes;
+            if ($totp->consumeRecoveryCode($codes, $input)) {
+                $user->update(['totp_recovery_codes' => $codes]);
+                $verified = true;
+            }
+        }
+
+        if (! $verified) {
+            $attempts = (int) session('2fa_attempts', 0) + 1;
+            session(['2fa_attempts' => $attempts]);
+
+            if ($attempts >= 5) {
+                $guard->logSecurityEvent(
+                    'admin_2fa_failed',
+                    'high',
+                    "Repeated failed Google Authenticator verification attempts for {$user->email}.",
+                    ['email' => $user->email, 'attempts' => $attempts],
+                    $r->ip(),
+                    $r->userAgent()
+                );
+                session()->forget(['2fa_pending_user_id', '2fa_pending_remember', '2fa_pending_expires', '2fa_attempts']);
+
+                return redirect()->route('admin.login')
+                    ->withErrors(['email' => 'Too many invalid authenticator codes. Please sign in again.']);
+            }
+
+            return back()->withErrors(['code' => 'Invalid Google Authenticator or recovery code.']);
+        }
+
+        $remember = (bool) session('2fa_pending_remember', false);
+        session()->forget(['2fa_pending_user_id', '2fa_pending_remember', '2fa_pending_expires', '2fa_attempts']);
+
+        Auth::login($user, $remember);
+        $r->session()->regenerate();
+
+        return redirect()->intended(route('admin.index'));
+    }
+
+    public function twoFactorSetup(TotpService $totp, QrCodeService $qr): View
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $pendingSecret = session('2fa_setup_secret');
+
+        if (! $user->hasTotpEnabled()) {
+            if (! $pendingSecret) {
+                $pendingSecret = $totp->generateSecret();
+                session(['2fa_setup_secret' => $pendingSecret]);
+            }
+            $uri = $totp->provisioningUri($user->email, $pendingSecret, 'DOCU-138');
+            $setupQrSvg = $qr->makeSvg($uri, 210);
+        } else {
+            $setupQrSvg = null;
+        }
+
+        return view('admin.two-factor-setup', [
+            'user' => $user,
+            'secret' => $pendingSecret,
+            'setupQrSvg' => $setupQrSvg,
+            'recoveryCodes' => session('2fa_fresh_recovery_codes'),
+        ]);
+    }
+
+    public function twoFactorEnable(Request $r, TotpService $totp): RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+        $secret = (string) session('2fa_setup_secret', '');
+
+        if ($secret === '') {
+            return back()->withErrors(['code' => 'Setup session expired. Reload the page to generate a new QR code.']);
+        }
+
+        $d = $r->validate([
+            'code' => ['required', 'digits:6'],
+        ]);
+
+        if (! $totp->verifyCode($secret, $d['code'])) {
+            return back()->withErrors(['code' => 'The 6-digit Google Authenticator code does not match. Check your phone clock and try again.']);
+        }
+
+        $plainRecovery = $totp->generateRecoveryCodes(6);
+        $hashedRecovery = $totp->hashRecoveryCodes($plainRecovery);
+
+        $user->update([
+            'totp_secret' => Crypt::encryptString($secret),
+            'totp_enabled_at' => now(),
+            'totp_recovery_codes' => $hashedRecovery,
+        ]);
+
+        session()->forget('2fa_setup_secret');
+
+        return redirect()->route('admin.2fa.setup')
+            ->with('ok', 'Google Authenticator 2FA is now active on your account.')
+            ->with('2fa_fresh_recovery_codes', $plainRecovery);
+    }
+
+    public function twoFactorDisable(Request $r): RedirectResponse
+    {
+        /** @var User $user */
+        $user = auth()->user();
+
+        $r->validate([
+            'current_password' => ['required', 'string'],
+        ]);
+
+        if (! Hash::check((string) $r->input('current_password'), $user->password)) {
+            return back()->withErrors(['current_password' => 'Current password is incorrect.']);
+        }
+
+        $user->update([
+            'totp_secret' => null,
+            'totp_enabled_at' => null,
+            'totp_recovery_codes' => null,
+        ]);
+
+        return redirect()->route('admin.2fa.setup')->with('ok', 'Google Authenticator 2FA has been turned off.');
     }
 
     public function logout(Request $r): RedirectResponse
@@ -61,6 +256,8 @@ class AdminController extends Controller
 
     public function index(Request $r): View
     {
+        DocRequest::expireOverdueRequests();
+
         $q = DocRequest::with(['resident', 'type'])->latest('id');
 
         if ($r->filled('status')) {
@@ -102,11 +299,13 @@ class AdminController extends Controller
         ]);
     }
 
-    public function show(DocRequest $req): View
+    public function show(DocRequest $req, QrCodeService $qr): View
     {
+        $req->syncExpiration();
         $req->load(['resident', 'type', 'attachments', 'logs.user', 'verifier', 'flagReviewer', 'securityFlags.reviewer']);
+        $requestQrSvg = $req->qr_token ? $qr->makeSvg(route('track.qr', $req->qr_token), 150) : null;
 
-        return view('admin.show', compact('req'));
+        return view('admin.show', compact('req', 'requestQrSvg'));
     }
 
     public function attachment(Attachment $att, FileStorageService $storage): Response
@@ -123,6 +322,10 @@ class AdminController extends Controller
     public function review(DocRequest $req): RedirectResponse
     {
         abort_unless($req->status === 'Submitted', 422);
+        if ($req->syncExpiration()) {
+            return back()->withErrors(['status' => 'Request has expired and cannot be reviewed unless extended.']);
+        }
+
         $req->setStatus('Under Verification', 'Review started by staff');
 
         return back()->with('ok', 'Request moved to Under Verification.');
@@ -130,6 +333,10 @@ class AdminController extends Controller
 
     public function verify(Request $r, DocRequest $req): RedirectResponse
     {
+        if ($req->syncExpiration() || $req->isExpired()) {
+            return back()->withErrors(['status' => 'Request has expired after its 14-day time frame. Extend validity first before acting.']);
+        }
+
         abort_unless(in_array($req->status, ['Submitted', 'Under Verification'], true), 422);
 
         $d = $r->validate([
@@ -138,14 +345,21 @@ class AdminController extends Controller
             'note' => ['required_unless:decision,approve', 'nullable', 'string', 'max:500'],
         ]);
 
-        $req->update([
+        $updates = [
             'proof_type' => $d['proof_type'] ?? $req->proof_type,
             'verified_by' => auth()->id(),
             'remarks' => $d['note'] ?? null,
-        ]);
+        ];
+
+        if ($d['decision'] === 'approve') {
+            $updates['validated_at'] = now();
+            $updates['expires_at'] = now()->addDays(DocRequest::VALIDITY_DAYS);
+        }
+
+        $req->update($updates);
 
         [$status, $action] = match ($d['decision']) {
-            'approve' => ['Approved', "Identity and residency verified ({$d['proof_type']})"],
+            'approve' => ['Approved', "Request validated & approved ({$d['proof_type']})"],
             'return' => ['Returned for Correction', 'Returned to resident for correction'],
             'reject' => ['Rejected', 'Request rejected'],
         };
@@ -153,6 +367,26 @@ class AdminController extends Controller
         $req->setStatus($status, $action, $d['note'] ?? null);
 
         return back()->with('ok', "Status updated to {$status}.");
+    }
+
+    public function extendValidity(DocRequest $req): RedirectResponse
+    {
+        abort_if(in_array($req->status, ['Released', 'Rejected'], true), 422, 'Final requests cannot be extended.');
+
+        $newExpiry = now()->addDays(DocRequest::VALIDITY_DAYS);
+        $req->update(['expires_at' => $newExpiry]);
+
+        $targetStatus = $req->status;
+        if ($req->status === 'Expired') {
+            $targetStatus = $req->generated_pdf ? 'Ready for Release' : ($req->validated_at ? 'Approved' : 'Submitted');
+        }
+
+        $req->setStatus(
+            $targetStatus,
+            'Request validity extended by ' . DocRequest::VALIDITY_DAYS . ' days (valid until ' . $newExpiry->format('M j, Y') . ')'
+        );
+
+        return back()->with('ok', 'Validity extended until ' . $newExpiry->format('M j, Y') . '.');
     }
 
     public function payment(Request $r, DocRequest $req): RedirectResponse
@@ -182,6 +416,7 @@ class AdminController extends Controller
         $req->update([
             'generated_pdf' => $stored['path'],
             'generated_disk' => $stored['disk'],
+            'expires_at' => now()->addDays(DocRequest::VALIDITY_DAYS),
         ]);
 
         if ($req->status === 'Approved') {
@@ -202,7 +437,7 @@ class AdminController extends Controller
         abort_unless($req->status === 'Ready for Release', 422);
 
         $d = $r->validate([
-            'released_to' => ['required', 'string', 'max:150'],
+            'released_to' => ['required', 'string', 'min:2', 'max:150'],
         ]);
 
         $req->update([
@@ -227,16 +462,16 @@ class AdminController extends Controller
 
         $rules = [
             'document_type_id' => ['required', 'exists:document_types,id'],
-            'first_name' => ['required', 'string', 'max:60'],
-            'middle_name' => ['nullable', 'string', 'max:60'],
-            'last_name' => ['required', 'string', 'max:60'],
-            'suffix' => ['nullable', 'string', 'max:20'],
+            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
+            'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\s\.\-\']*$/u'],
+            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
+            'suffix' => ['nullable', 'string', 'max:15', 'regex:/^[\pL\s\.\-IVX]*$/ui'],
             'sex' => ['required', 'in:Male,Female'],
-            'birthdate' => ['required', 'date', 'before:today'],
+            'birthdate' => ['required', 'date', 'after:1900-01-01', 'before:today'],
             'address' => ['required', 'string', 'min:6', 'max:255'],
             'purpose' => ['required', 'string', 'min:3', 'max:200'],
             'email' => ['nullable', 'email', 'max:150'],
-            'phone' => ['nullable', 'regex:/^09\d{9}$/'],
+            'phone' => ['nullable', 'digits:11', 'regex:/^09\d{9}$/'],
             'proof_type' => ['required', 'string', 'max:100'],
         ];
 
@@ -290,6 +525,7 @@ class AdminController extends Controller
 
             $req = DocRequest::create([
                 'reference_no' => 'B138-' . now()->format('ymd') . '-' . Str::upper(Str::random(5)),
+                'qr_token' => bin2hex(random_bytes(24)),
                 'control_no' => $controlNo,
                 'pin_hash' => Hash::make($pin),
                 'resident_id' => $res->id,
@@ -299,6 +535,8 @@ class AdminController extends Controller
                 'status' => 'Under Verification',
                 'proof_type' => $d['proof_type'],
                 'verified_by' => auth()->id(),
+                'validated_at' => now(),
+                'expires_at' => now()->addDays(DocRequest::VALIDITY_DAYS),
                 'walk_in' => true,
                 'ip_hash' => $guard->hashIp($r->ip()),
             ]);
@@ -347,38 +585,29 @@ class AdminController extends Controller
     {
         $d = $r->validate([
             'decision' => ['required', 'in:cleared,confirmed_malicious'],
-            'review_note' => ['nullable', 'string', 'max:400'],
+            'review_note' => ['nullable', 'string', 'max:300'],
         ]);
 
         $flag->update([
             'status' => $d['decision'],
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
-            'review_note' => $d['review_note'] ?? null,
+            'review_note' => filled($d['review_note'] ?? null) ? trim($d['review_note']) : null,
         ]);
 
-        Cache::forget('docu138:open_flags_count');
-
         if ($flag->docRequest) {
-            $req = $flag->docRequest;
-            $req->update([
-                'flag_status' => $d['decision'],
+            $stillPending = $flag->docRequest->securityFlags()->where('status', 'pending_review')->exists();
+            $hasConfirmed = $flag->docRequest->securityFlags()->where('status', 'confirmed_malicious')->exists();
+
+            $flag->docRequest->update([
+                'flag_status' => $hasConfirmed ? 'confirmed_malicious' : ($stillPending ? 'pending_review' : 'cleared'),
                 'flag_reviewed_by' => auth()->id(),
                 'flag_reviewed_at' => now(),
             ]);
-
-            $label = $d['decision'] === 'cleared'
-                ? 'Security flag cleared after staff review'
-                : 'Security flag confirmed as malicious/abusive';
-
-            $req->logs()->create([
-                'status' => $req->status,
-                'action' => $label,
-                'note' => $d['review_note'] ?? null,
-                'user_id' => auth()->id(),
-            ]);
         }
 
-        return back()->with('ok', 'Security flag review saved.');
+        Cache::forget('docu138:open_flags_count');
+
+        return back()->with('ok', 'Security flag updated.');
     }
 }

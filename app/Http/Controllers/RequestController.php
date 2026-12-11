@@ -6,6 +6,7 @@ use App\Models\DocRequest;
 use App\Models\DocumentType;
 use App\Models\Resident;
 use App\Services\CaptchaService;
+use App\Services\QrCodeService;
 use App\Services\SecurityGuardService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,13 +19,29 @@ use Illuminate\View\View;
 
 class RequestController extends Controller
 {
-    public function home(CaptchaService $captcha, SecurityGuardService $guard): View
+    public function home(QrCodeService $qr): View
     {
         $types = $this->activeDocumentTypes();
 
         return view('public.home', [
             'types' => $types,
-            'selectedType' => null,
+            'generalQrSvg' => $qr->makeSvg(route('track'), 180),
+        ]);
+    }
+
+    public function requestPage(Request $r, CaptchaService $captcha, SecurityGuardService $guard): View
+    {
+        $types = $this->activeDocumentTypes();
+        $selectedType = null;
+
+        if ($r->filled('doc')) {
+            $selectedType = $types->firstWhere('slug', (string) $r->query('doc'));
+        }
+
+        return view('public.request', [
+            'type' => $selectedType,
+            'selectedType' => $selectedType,
+            'types' => $types,
             'captchaSvg' => $captcha->usesTurnstile() ? null : $captcha->generateSvg(),
             'usesTurnstile' => $captcha->usesTurnstile(),
             'formToken' => $guard->formTimestampToken(),
@@ -55,7 +72,7 @@ class RequestController extends Controller
 
         if (! $type) {
             return back()
-                ->withErrors(['document_slug' => 'Please choose one document to request.'])
+                ->withErrors(['document_slug' => 'Pumili ng isang dokumento bago magpatuloy (Please choose one document to request).'])
                 ->withInput($r->except(['captcha_code']));
         }
 
@@ -73,7 +90,6 @@ class RequestController extends Controller
         $ip = $r->ip();
         $ua = $r->userAgent();
 
-        // Normalize common resident formatting variations (spaces/hyphens/+63) before validation
         $this->normalizeInputs($r);
 
         // Assemble birthdate from Month/Day/Year dropdowns if direct birthdate wasn't sent
@@ -131,7 +147,7 @@ class RequestController extends Controller
             return $this->blockedResponse($type, $captcha, $guard, 'Invalid or potentially unsafe characters were detected in your input. Please remove special scripts or SQL characters.');
         }
 
-        // 4. Verify CAPTCHA (Turnstile if configured, otherwise cryptographic SVG CAPTCHA)
+        // 4. Verify CAPTCHA
         if (! $captcha->verify($r->input('captcha_code'), $r->input('cf-turnstile-response'), $ip)) {
             $guard->logSecurityEvent(
                 'captcha_failed',
@@ -143,22 +159,22 @@ class RequestController extends Controller
             );
 
             return back()
-                ->withErrors(['captcha_code' => 'The security verification code is incorrect or expired. Please try again.'])
+                ->withErrors(['captcha_code' => 'Mali o nag-expire ang security verification code. Subukan muli.'])
                 ->withInput($r->except(['captcha_code']));
         }
 
-        // 5. Strict server-side field validation (no file uploads required)
+        // 5. Strict server-side field validation (alphabetical names, exact 11-digit mobile numbers)
         $rules = [
-            'first_name' => ['required', 'string', 'max:60', 'regex:/^[\pL\s\.\-\']+$/u'],
-            'middle_name' => ['nullable', 'string', 'max:60', 'regex:/^[\pL\s\.\-\']*$/u'],
-            'last_name' => ['required', 'string', 'max:60', 'regex:/^[\pL\s\.\-\']+$/u'],
-            'suffix' => ['nullable', 'string', 'max:20', 'regex:/^[\pL\d\s\.\-]*$/u'],
+            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
+            'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\s\.\-\']*$/u'],
+            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
+            'suffix' => ['nullable', 'string', 'max:15', 'regex:/^[\pL\s\.\-IVX]*$/ui'],
             'sex' => ['required', 'in:Male,Female'],
             'birthdate' => ['required', 'date', 'after:1900-01-01', 'before:today'],
             'address' => ['required', 'string', 'min:6', 'max:255'],
             'purpose' => ['required', 'string', 'min:3', 'max:200'],
             'email' => ['nullable', 'email', 'max:150', 'required_without:phone'],
-            'phone' => ['nullable', 'regex:/^09\d{9}$/'],
+            'phone' => ['nullable', 'digits:11', 'regex:/^09\d{9}$/'],
             'consent' => ['accepted'],
         ];
 
@@ -175,9 +191,15 @@ class RequestController extends Controller
         }
 
         $d = $r->validate($rules, [
+            'first_name.regex' => 'First name must contain alphabetical letters only (no numbers or symbols).',
+            'middle_name.regex' => 'Middle name must contain alphabetical letters only (no numbers or symbols).',
+            'last_name.regex' => 'Last name must contain alphabetical letters only (no numbers or symbols).',
+            'suffix.regex' => 'Suffix contains invalid characters.',
+            'phone.digits' => 'Mobile number must be exactly 11 digits (e.g., 09171234567).',
             'phone.regex' => 'Mobile number must be an 11-digit Philippine number starting with 09 (e.g., 09171234567).',
-            'email.required_without' => 'Please provide either a mobile number or an email address.',
+            'email.required_without' => 'Maglagay ng mobile number o email address upang ma-contact ka.',
             'birthdate.date' => 'Please choose a valid month, day, and year of birth.',
+            'years_of_residency.integer' => 'Years of residency must be numbers only (1 to 120).',
             'oath_accepted.accepted' => 'You must confirm the RA 11261 Oath of Undertaking.',
             'consent.accepted' => 'You must agree to the Data Privacy Act of 2012 notice.',
         ]);
@@ -217,6 +239,7 @@ class RequestController extends Controller
             ]);
 
             $refNo = 'B138-' . now()->format('ymd') . '-' . Str::upper(Str::random(5));
+            $qrToken = bin2hex(random_bytes(24));
             $controlNo = null;
             if ($type->template === 'business') {
                 $seq = str_pad((string) (DocRequest::whereNotNull('control_no')->count() + 1), 4, '0', STR_PAD_LEFT);
@@ -225,6 +248,7 @@ class RequestController extends Controller
 
             $req = DocRequest::create([
                 'reference_no' => $refNo,
+                'qr_token' => $qrToken,
                 'control_no' => $controlNo,
                 'pin_hash' => Hash::make($pin),
                 'resident_id' => $res->id,
@@ -232,20 +256,20 @@ class RequestController extends Controller
                 'purpose' => trim($d['purpose']),
                 'extra_data' => $extraData,
                 'status' => 'Submitted',
+                'expires_at' => now()->addDays(DocRequest::VALIDITY_DAYS),
                 'ip_hash' => $ipHash,
                 'user_agent' => $ua ? substr($ua, 0, 250) : null,
             ]);
 
             $req->logs()->create([
                 'status' => 'Submitted',
-                'action' => 'Request submitted online',
+                'action' => 'Request submitted online (Valid for ' . DocRequest::VALIDITY_DAYS . ' days)',
                 'ip_hash' => $ipHash,
             ]);
 
             return $req;
         });
 
-        // Non-blocking anomaly risk flagging (never auto-rejects legitimate households)
         $guard->evaluateRequestRisk($req, $ipHash, $ua);
 
         session()->flash('submitted_request_id', $req->id);
@@ -254,7 +278,7 @@ class RequestController extends Controller
         return redirect()->route('request.submitted');
     }
 
-    public function submitted(): View|RedirectResponse
+    public function submitted(QrCodeService $qr): View|RedirectResponse
     {
         $reqId = session('submitted_request_id');
         $pin = session('submitted_pin');
@@ -264,10 +288,13 @@ class RequestController extends Controller
         }
 
         $req = DocRequest::with(['type', 'resident'])->findOrFail($reqId);
+        $trackQrUrl = $req->qr_token ? route('track.qr', $req->qr_token) : route('track');
 
         return view('public.submitted', [
             'req' => $req,
             'pin' => $pin,
+            'trackQrUrl' => $trackQrUrl,
+            'requestQrSvg' => $qr->makeSvg($trackQrUrl, 220),
         ]);
     }
 

@@ -10,12 +10,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=9">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=10">
 </head>
 <body @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div id="offlineBar" class="offline-bar" role="alert" hidden>
-    You appear to be offline. Your answers are saved on this device until your connection returns.
+    Kabarangay, mukhang nawalan ka ng internet. Naka-save sa device mo ang sagot mo hanggang bumalik ang connection.
 </div>
 
 @auth
@@ -76,6 +76,15 @@
                     <span class="pill new">{{ $openFlags }}</span>
                 @endif
             </a>
+            <a href="{{ route('admin.2fa.setup') }}" aria-current="{{ request()->routeIs('admin.2fa.*') ? 'page' : 'false' }}">
+                <span class="dnav-lbl">
+                    <img class="ic" src="{{ asset('images/icons/nav-2fa.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
+                    <span>Authenticator 2FA</span>
+                </span>
+                @if(auth()->user()->hasTotpEnabled())
+                    <span class="pill ok">On</span>
+                @endif
+            </a>
             @if(auth()->user()->isSuperAdmin())
                 <a href="{{ route('admin.documents') }}" aria-current="{{ request()->routeIs('admin.documents*') ? 'page' : 'false' }}">
                     <span class="dnav-lbl">
@@ -89,10 +98,16 @@
                         <span>Staff</span>
                     </span>
                 </a>
-                <a href="{{ route('admin.audit') }}" aria-current="{{ request()->routeIs('admin.audit*') ? 'page' : 'false' }}">
+                <a href="{{ route('admin.reports') }}" aria-current="{{ request()->routeIs('admin.reports*') ? 'page' : 'false' }}">
                     <span class="dnav-lbl">
                         <img class="ic" src="{{ asset('images/icons/nav-reports.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
-                        <span>Reports &amp; Audit</span>
+                        <span>Reports</span>
+                    </span>
+                </a>
+                <a href="{{ route('admin.audit') }}" aria-current="{{ request()->routeIs('admin.audit*') ? 'page' : 'false' }}">
+                    <span class="dnav-lbl">
+                        <img class="ic" src="{{ asset('images/icons/nav-audit.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
+                        <span>Audit Log</span>
                     </span>
                 </a>
             @endif
@@ -121,8 +136,8 @@
 
             <nav id="menu" aria-label="Main menu">
                 <ul>
-                    <li><a href="{{ route('home') }}#apply">Request a document</a></li>
-                    <li><a href="{{ route('track') }}">Check my request</a></li>
+                    <li><a href="{{ route('request.index') }}" class="{{ request()->routeIs('request.*') ? 'active' : '' }}">Request a document</a></li>
+                    <li><a href="{{ route('track') }}" class="{{ request()->routeIs('track*') ? 'active' : '' }}">Check my request</a></li>
                     <li><a href="{{ route('home') }}#how">How it works</a></li>
                 </ul>
             </nav>
@@ -152,14 +167,14 @@
                     <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="" width="30" height="30" decoding="async" aria-hidden="true">
                     <b id="secret">DOCU-<span>138</span></b>
                 </div>
-                <p>Official online document request and tracking portal of Barangay 138, Zone 12, District 1, Balut, Tondo, Manila.</p>
+                <p>Official online document request and QR tracking portal of Barangay 138, Zone 12, District 1, Balut, Tondo, Manila.</p>
             </div>
 
             <div class="footer-col">
                 <h4>Quick Links</h4>
                 <ul>
-                    <li><a href="{{ route('home') }}#apply">Request a document</a></li>
-                    <li><a href="{{ route('track') }}">Check my request</a></li>
+                    <li><a href="{{ route('request.index') }}">Request a document</a></li>
+                    <li><a href="{{ route('track') }}">Check my request (QR / Ref No.)</a></li>
                     <li><a href="{{ route('home') }}#how">How it works</a></li>
                 </ul>
             </div>
@@ -180,7 +195,7 @@
     </footer>
 @endauth
 
-<script src="{{ asset('js/docu138.js') }}?v=3" defer></script>
+<script src="{{ asset('js/docu138.js') }}?v=4" defer></script>
 @stack('scripts')
 </body>
 </html>

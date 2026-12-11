@@ -55,10 +55,12 @@ class SuperAdminController extends Controller
     public function storeUser(Request $r): RedirectResponse
     {
         $d = $r->validate([
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\.\-\']+$/u'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', 'in:staff,super_admin'],
+        ], [
+            'name.regex' => 'Full name must contain alphabetical letters only.',
         ]);
 
         User::create([
@@ -83,17 +85,117 @@ class SuperAdminController extends Controller
         return back()->with('ok', "Account {$user->email} status updated.");
     }
 
-    public function audit(): View
+    public function resetUserTwoFactor(User $user): RedirectResponse
     {
-        $logs = StatusLog::with(['user', 'docRequest.type'])
-            ->latest('id')
-            ->paginate(30);
+        $user->update([
+            'totp_secret' => null,
+            'totp_enabled_at' => null,
+            'totp_recovery_codes' => null,
+        ]);
 
-        $byType = DocumentType::withCount('requests')->orderBy('id')->get();
-        $totalRequests = DocRequest::count();
-        $releasedCount = DocRequest::where('status', 'Released')->count();
+        return back()->with('ok', "Google Authenticator 2FA has been reset for {$user->email}.");
+    }
 
-        return view('admin.audit', compact('logs', 'byType', 'totalRequests', 'releasedCount'));
+    public function reports(Request $r): View
+    {
+        DocRequest::expireOverdueRequests();
+
+        $range = (string) $r->input('range', 'all');
+        $since = match ($range) {
+            'today' => now()->startOfDay(),
+            '7d' => now()->subDays(7),
+            '30d' => now()->subDays(30),
+            default => null,
+        };
+
+        $baseQuery = DocRequest::query();
+        if ($since) {
+            $baseQuery->where('created_at', '>=', $since);
+        }
+
+        $totalRequests = (clone $baseQuery)->count();
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('status, count(*) as c')
+            ->groupBy('status')
+            ->pluck('c', 'status');
+
+        $releasedCount = (int) ($statusCounts['Released'] ?? 0);
+        $readyCount = (int) ($statusCounts['Ready for Release'] ?? 0);
+        $expiredCount = (int) ($statusCounts['Expired'] ?? 0);
+        $rejectedCount = (int) ($statusCounts['Rejected'] ?? 0);
+        $activeCount = max(0, $totalRequests - $releasedCount - $rejectedCount - $expiredCount);
+        $flaggedCount = (clone $baseQuery)->where('is_flagged', true)->count();
+
+        $byType = DocumentType::withCount(['requests' => function ($q) use ($since) {
+            if ($since) {
+                $q->where('created_at', '>=', $since);
+            }
+        }])->orderBy('id')->get();
+
+        return view('admin.reports', compact(
+            'range',
+            'totalRequests',
+            'activeCount',
+            'readyCount',
+            'releasedCount',
+            'expiredCount',
+            'rejectedCount',
+            'flaggedCount',
+            'statusCounts',
+            'byType'
+        ));
+    }
+
+    public function audit(Request $r): View
+    {
+        $q = StatusLog::with(['user', 'docRequest.type', 'docRequest.resident'])->latest('id');
+
+        if ($r->filled('status')) {
+            $q->where('status', $r->input('status'));
+        }
+
+        if ($r->filled('actor')) {
+            if ($r->input('actor') === 'resident') {
+                $q->whereNull('user_id');
+            } else {
+                $q->where('user_id', (int) $r->input('actor'));
+            }
+        }
+
+        if ($r->filled('document_type_id')) {
+            $typeId = (int) $r->input('document_type_id');
+            $q->whereHas('docRequest', fn ($rq) => $rq->where('document_type_id', $typeId));
+        }
+
+        if ($r->filled('date_from')) {
+            $q->whereDate('created_at', '>=', $r->input('date_from'));
+        }
+
+        if ($r->filled('date_to')) {
+            $q->whereDate('created_at', '<=', $r->input('date_to'));
+        }
+
+        if ($r->filled('search')) {
+            $term = '%' . strtolower(trim((string) $r->input('search'))) . '%';
+            $q->where(function ($sub) use ($term) {
+                $sub->whereRaw('LOWER(action) LIKE ?', [$term])
+                    ->orWhereRaw("LOWER(COALESCE(note, '')) LIKE ?", [$term])
+                    ->orWhereHas('user', fn ($uq) => $uq->whereRaw('LOWER(name) LIKE ?', [$term]))
+                    ->orWhereHas('docRequest', function ($dq) use ($term) {
+                        $dq->whereRaw('LOWER(reference_no) LIKE ?', [$term])
+                            ->orWhereHas('resident', function ($rq) use ($term) {
+                                $rq->whereRaw('LOWER(first_name) LIKE ?', [$term])
+                                    ->orWhereRaw('LOWER(last_name) LIKE ?', [$term]);
+                            });
+                    });
+            });
+        }
+
+        $logs = $q->paginate(25)->withQueryString();
+        $staffUsers = User::orderBy('name')->get(['id', 'name', 'role']);
+        $documentTypes = DocumentType::orderBy('id')->get(['id', 'name']);
+
+        return view('admin.audit', compact('logs', 'staffUsers', 'documentTypes'));
     }
 
     public function exportCsv(): StreamedResponse
@@ -102,7 +204,7 @@ class SuperAdminController extends Controller
 
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Reference No', 'Control No', 'Document Type', 'Resident', 'Status', 'Fee', 'Flagged', 'Walk-In', 'Filed At', 'Released At']);
+            fputcsv($out, ['Reference No', 'Control No', 'Document Type', 'Resident', 'Status', 'Validated At', 'Expires At', 'Fee', 'Flagged', 'Walk-In', 'Filed At', 'Released At']);
 
             DocRequest::with(['type', 'resident'])->orderBy('id')->chunk(200, function ($rows) use ($out) {
                 foreach ($rows as $row) {
@@ -112,6 +214,8 @@ class SuperAdminController extends Controller
                         $row->type?->name ?? '',
                         $row->resident?->fullName() ?? '',
                         $row->status,
+                        $row->validated_at?->toDateTimeString() ?? '',
+                        $row->expires_at?->toDateTimeString() ?? '',
                         'Free of Charge',
                         $row->is_flagged ? 'Yes' : 'No',
                         $row->walk_in ? 'Yes' : 'No',

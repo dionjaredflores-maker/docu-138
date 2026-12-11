@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('online', syncOnlineState);
   syncOnlineState();
 
-  // 2. Responsive Hamburger Menu & Breakpoint Fit Engine (matches HTML template)
+  // 2. Responsive Hamburger Menu & Breakpoint Fit Engine
   const burger = document.getElementById('burger');
   const menu = document.getElementById('menu');
   const burgerText = document.getElementById('burgerText');
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const fit = () => {
     const h = document.documentElement;
-    const fs = parseFloat(getComputedStyle(h).fontSize) || 19;
+    const fs = parseFloat(getComputedStyle(h).fontSize) || 17;
     const w = h.clientWidth / fs;
 
     h.classList.toggle('w47', w < 47);
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.fonts.ready.then(fit);
   }
 
-  // 3. Secret 5-tap shortcut on footer "DOCU - 138" to open Staff Portal
+  // 3. Secret 5-tap shortcut on footer "DOCU-138" to open Staff Portal
   const secretEl = document.getElementById('secret');
   if (secretEl) {
     let taps = 0;
@@ -92,7 +92,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. AJAX CAPTCHA Refresh
+  // 4. Real-Time Strict Field Guards (Alphabetical Names & Exact Numeric Counts)
+  document.querySelectorAll('[data-alpha-only]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const cleaned = inp.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\s.\-']/g, '');
+      if (cleaned !== inp.value) {
+        inp.value = cleaned;
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-digits-only]').forEach((inp) => {
+    const maxLen = parseInt(inp.getAttribute('data-digits-only') || '0', 10);
+    const counterId = inp.getAttribute('data-counter-target');
+    const counterEl = counterId ? document.getElementById(counterId) : null;
+
+    const syncDigits = () => {
+      let digits = inp.value.replace(/\D/g, '');
+      if (maxLen > 0 && digits.length > maxLen) {
+        digits = digits.slice(0, maxLen);
+      }
+      if (digits !== inp.value) {
+        inp.value = digits;
+      }
+      if (counterEl && maxLen > 0) {
+        counterEl.textContent = `${digits.length} / ${maxLen} digits`;
+        counterEl.classList.toggle('is-full', digits.length === maxLen);
+      }
+    };
+
+    inp.addEventListener('input', syncDigits);
+    syncDigits();
+  });
+
+  // 5. AJAX CAPTCHA Refresh
   document.querySelectorAll('[data-captcha-refresh]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const targetId = btn.getAttribute('data-captcha-refresh');
@@ -123,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 5. Copy to clipboard & downloadable .txt receipt
+  // 6. Copy to clipboard, QR SVG Download & .txt Receipt Download
   document.querySelectorAll('[data-copy-target]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const el = document.getElementById(btn.getAttribute('data-copy-target'));
@@ -137,6 +170,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  document.querySelectorAll('[data-download-qr]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = document.getElementById(btn.getAttribute('data-download-qr'));
+      const svg = box ? box.querySelector('svg') : null;
+      if (!svg) return;
+      const serializer = new XMLSerializer();
+      const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(svg);
+      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = btn.getAttribute('data-filename') || 'DOCU138-QR.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  });
+
   document.querySelectorAll('[data-download-receipt]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const ref = btn.getAttribute('data-ref') || 'B138';
@@ -144,6 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const docName = btn.getAttribute('data-doc') || 'Barangay Document';
       const name = btn.getAttribute('data-name') || '';
       const reqs = btn.getAttribute('data-reqs') || '';
+      const qrUrl = btn.getAttribute('data-qr-url') || '';
 
       const lines = [
         'DOCU - 138 · BARANGAY 138 DOCUMENT REQUEST RECEIPT',
@@ -151,11 +204,13 @@ document.addEventListener('DOMContentLoaded', () => {
         '======================================================',
         `Document Requested : ${docName} (Free of Charge)`,
         `Applicant Name     : ${name}`,
-        `Reference Number   : ${ref}`,
+        `QR Tracking Link   : ${qrUrl}`,
+        `Reference Number   : ${ref} (Optional)`,
         `Secret 6-Digit PIN : ${pin}`,
+        'Request Validity   : 14 days from submission',
         '======================================================',
         `Bring upon pickup  : ${reqs}`,
-        'Check your status  : Visit DOCU-138 -> Check my request',
+        'Check your status  : Scan your QR Code or visit /track',
       ].join('\r\n');
 
       const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
@@ -170,21 +225,200 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 6. Clear draft on confirmation screen
+  // 7. Tracking Page Segmented Tabs & QR Code Scanner (Camera + Image Upload)
+  const trackTabBtns = Array.from(document.querySelectorAll('[data-track-tab]'));
+  const trackPanels = Array.from(document.querySelectorAll('[data-track-panel]'));
+  if (trackTabBtns.length > 0) {
+    const switchTrackTab = (name) => {
+      trackTabBtns.forEach((b) => {
+        const active = b.dataset.trackTab === name;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      trackPanels.forEach((p) => {
+        p.hidden = p.dataset.trackPanel !== name;
+      });
+    };
+
+    trackTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => switchTrackTab(btn.dataset.trackTab));
+    });
+
+    if (window.location.hash === '#manual') {
+      switchTrackTab('manual');
+    }
+  }
+
+  const startQrBtn = document.getElementById('startQrScanBtn');
+  const qrVideoWrap = document.getElementById('qrVideoWrap');
+  const qrVideo = document.getElementById('qrVideo');
+  const qrUpload = document.getElementById('qrImageUpload');
+  const qrStatus = document.getElementById('qrScanStatus');
+
+  const navigateFromQrPayload = (raw) => {
+    const val = String(raw || '').trim();
+    if (!val) return false;
+
+    const m = val.match(/\/track\/qr\/([a-fA-F0-9]{16,64})/);
+    if (m) {
+      window.location.href = `/track/qr/${m[1]}`;
+      return true;
+    }
+
+    if (/^[a-fA-F0-9]{24,64}$/.test(val)) {
+      window.location.href = `/track/qr/${val}`;
+      return true;
+    }
+
+    if (val.startsWith(window.location.origin + '/track')) {
+      window.location.href = val;
+      return true;
+    }
+
+    return false;
+  };
+
+  let jsQrPromise = null;
+  const loadJsQr = () => {
+    if (window.jsQR) return Promise.resolve(window.jsQR);
+    if (!jsQrPromise) {
+      jsQrPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+        s.async = true;
+        s.onload = () => resolve(window.jsQR);
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    return jsQrPromise;
+  };
+
+  const decodeImageData = async (source, width, height) => {
+    if ('BarcodeDetector' in window) {
+      try {
+        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        const codes = await detector.detect(source);
+        if (codes && codes.length > 0 && codes[0].rawValue) {
+          return codes[0].rawValue;
+        }
+      } catch (_) {}
+    }
+
+    try {
+      const jsQR = await loadJsQr();
+      if (jsQR) {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(source, 0, 0, width, height);
+        const imgData = ctx.getImageData(0, 0, width, height);
+        const code = jsQR(imgData.data, width, height);
+        if (code && code.data) return code.data;
+      }
+    } catch (_) {}
+
+    return null;
+  };
+
+  if (qrUpload) {
+    qrUpload.addEventListener('change', async () => {
+      const file = qrUpload.files && qrUpload.files[0];
+      if (!file) return;
+      if (qrStatus) qrStatus.textContent = 'Binabasa ang QR Code image...';
+
+      try {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = async () => {
+          const decoded = await decodeImageData(img, img.naturalWidth || 400, img.naturalHeight || 400);
+          URL.revokeObjectURL(objectUrl);
+          if (decoded && navigateFromQrPayload(decoded)) {
+            if (qrStatus) qrStatus.textContent = 'QR Code nabasa! Binubuksan ang iyong status...';
+          } else if (qrStatus) {
+            qrStatus.textContent = 'Hindi nakita ang valid DOCU-138 QR Code sa larawan. Subukan muli o gamitin ang Reference Number.';
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          if (qrStatus) qrStatus.textContent = 'Hindi mabasa ang file na napili.';
+        };
+        img.src = objectUrl;
+      } catch (_) {
+        if (qrStatus) qrStatus.textContent = 'Nagkaroon ng error sa pagbasa ng QR Code image.';
+      }
+    });
+  }
+
+  if (startQrBtn && qrVideo && qrVideoWrap) {
+    let mediaStream = null;
+    let scanTimer = null;
+
+    const stopScanner = () => {
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+      qrVideoWrap.hidden = true;
+      const lbl = startQrBtn.querySelector('span');
+      if (lbl) lbl.textContent = 'Buksan ang Camera';
+    };
+
+    startQrBtn.addEventListener('click', async () => {
+      if (mediaStream) {
+        stopScanner();
+        if (qrStatus) qrStatus.textContent = 'Isinara ang camera scanner.';
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (qrStatus) qrStatus.textContent = 'Hindi supported ang live camera sa browser na ito. I-upload na lang ang QR screenshot.';
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        qrVideo.srcObject = mediaStream;
+        await qrVideo.play();
+        qrVideoWrap.hidden = false;
+        const lbl = startQrBtn.querySelector('span');
+        if (lbl) lbl.textContent = 'Isara ang Camera';
+        if (qrStatus) qrStatus.textContent = 'Itapat ang iyong QR Code sa gitna ng camera...';
+
+        scanTimer = setInterval(async () => {
+          if (qrVideo.readyState < 2) return;
+          const decoded = await decodeImageData(qrVideo, qrVideo.videoWidth || 640, qrVideo.videoHeight || 480);
+          if (decoded && navigateFromQrPayload(decoded)) {
+            stopScanner();
+          }
+        }, 450);
+      } catch (_) {
+        stopScanner();
+        if (qrStatus) qrStatus.textContent = 'Walang pahintulot sa camera. Puwede mong i-upload ang screenshot ng QR Code.';
+      }
+    });
+  }
+
+  // 8. Clear draft on confirmation screen
   const DRAFT_KEY = 'docu138_draft_v1';
   if (document.body.dataset.clearDraft === '1') {
     try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
   }
 
-  // 7. 3-Step Request Wizard (#docuRequestForm) matching uploaded HTML template
+  // 9. 3-Step Request Wizard (#docuRequestForm)
   const form = document.getElementById('docuRequestForm');
   if (form) {
     const steps = Array.from(form.querySelectorAll('.step'));
     const bars = Array.from(document.querySelectorAll('#wizardProgress i'));
+    const stepperItems = Array.from(document.querySelectorAll('#wizardStepper .st'));
     const stepNameEl = document.getElementById('stepName');
-    const reviewEl = document.getElementById('review');
-    const purposeInput = document.getElementById('purpose');
-    const purposeChipsWrap = document.getElementById('purposeChips');
+    const reviewEl = document.getElementById('reviewBox');
+    const purposeInput = document.getElementById('pur');
     const bm = document.getElementById('bm');
     const bd = document.getElementById('bd');
     const by = document.getElementById('by');
@@ -195,17 +429,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const stepLabels = [
       'Step 1 of 3: Choose your document',
       'Step 2 of 3: Your details',
-      'Step 3 of 3: Check and send',
+      'Step 3 of 3: Review and submit',
     ];
-
-    const chipsByTemplate = {
-      indigency: ['DSWD Medical Assistance', 'Financial Assistance', 'Hospital / PhilHealth', 'Scholarship Requirement'],
-      jobseeker: ['First Time Job Application (RA 11261)', 'Local Employment Requirement'],
-      business: ['Business Permit Renewal', 'New Business Permit'],
-      building: ['House Renovation / Repair', 'Secure Zoning & Building Permit', 'New Construction'],
-      clearance: ['Employment Requirement', 'Valid ID / Postal ID Application', 'Bank Account / Loan', 'School Requirement'],
-      certificate: ['Employment Requirement', 'Residency Verification', 'School / Scholarship Requirement', 'Any Legal Purpose'],
-    };
 
     const getSelectedDoc = () => form.querySelector('input[name="document_slug"]:checked');
 
@@ -218,34 +443,27 @@ document.addEventListener('DOMContentLoaded', () => {
         form.action = form.dataset.baseAction.replace('__SLUG__', slug);
       }
 
-      form.querySelectorAll('.extra-doc-box').forEach((box) => {
-        const match = box.dataset.forTemplate === tpl;
+      ['jobseeker', 'business', 'building'].forEach((name) => {
+        const box = document.getElementById(`extra-${name}`);
+        if (!box) return;
+        const match = tpl === name;
         box.hidden = !match;
         box.querySelectorAll('input, select, textarea').forEach((inp) => {
-          if (inp.dataset.req === '1') {
-            inp.required = match;
-          }
           inp.disabled = !match;
         });
       });
-
-      if (purposeChipsWrap) {
-        const list = chipsByTemplate[tpl] || chipsByTemplate.clearance;
-        purposeChipsWrap.innerHTML = list.map((txt) =>
-          `<button type="button" class="purpose-chip" data-purpose-fill="${escapeHtml(txt)}">${escapeHtml(txt)}</button>`
-        ).join('');
-        purposeChipsWrap.querySelectorAll('[data-purpose-fill]').forEach((chip) => {
-          chip.addEventListener('click', () => {
-            if (!purposeInput) return;
-            purposeInput.value = chip.getAttribute('data-purpose-fill') || '';
-            purposeChipsWrap.querySelectorAll('.purpose-chip').forEach((c) => c.classList.remove('is-selected'));
-            chip.classList.add('is-selected');
-            setBad('f-purpose', false);
-            saveDraft();
-          });
-        });
-      }
     };
+
+    document.querySelectorAll('.purpose-chip[data-purpose]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (!purposeInput) return;
+        purposeInput.value = chip.getAttribute('data-purpose') || '';
+        document.querySelectorAll('.purpose-chip').forEach((c) => c.classList.remove('is-selected'));
+        chip.classList.add('is-selected');
+        setBad('f-purpose', false);
+        saveDraft();
+      });
+    });
 
     const syncBirthdate = () => {
       if (!bm || !bd || !by || !hiddenBirthdate) return;
@@ -321,6 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const el = form.querySelector(`[name="${name}"]`);
           if (el && !el.value) {
             el.value = data[name];
+            el.dispatchEvent(new Event('input', { bubbles: true }));
             restored = true;
           }
         });
@@ -370,6 +589,11 @@ document.addEventListener('DOMContentLoaded', () => {
       currentStep = n;
       steps.forEach((s) => { s.hidden = Number(s.dataset.step) !== n; });
       bars.forEach((b, i) => b.classList.toggle('on', i < n));
+      stepperItems.forEach((st) => {
+        const idx = Number(st.dataset.st);
+        st.classList.toggle('on', idx === n);
+        st.classList.toggle('done', idx < n);
+      });
       if (stepNameEl) {
         stepNameEl.textContent = stepLabels[n - 1] || '';
         if (scroll) {
@@ -388,24 +612,32 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const normalizePhoneInput = (raw) => {
-      let digits = String(raw || '').replace(/[\s\-\(\)\.]+/g, '');
-      if (digits.startsWith('+639')) digits = '0' + digits.slice(3);
-      else if (digits.startsWith('639') && digits.length === 12) digits = '0' + digits.slice(2);
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('639') && digits.length === 12) digits = '0' + digits.slice(2);
       return digits;
     };
+
+    const alphaRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s.\-']+$/;
 
     const validateStep = (n) => {
       let ok = true;
       let firstBad = null;
-      const fail = (id, sel, msg) => {
+      const fail = (id, sel, msg, msgId) => {
         ok = false;
         setBad(id, true, msg);
+        if (msgId) {
+          const m = document.getElementById(msgId);
+          if (m) {
+            m.textContent = msg;
+            m.hidden = false;
+          }
+        }
         if (!firstBad) firstBad = document.querySelector(sel);
       };
 
       if (n === 1) {
         if (!getSelectedDoc()) {
-          fail('f-doc', 'input[name="document_slug"]', 'Please choose one document.');
+          fail('f-doc', 'input[name="document_slug"]', 'Pumili ng isang dokumento bago magpatuloy.');
         } else {
           setBad('f-doc', false);
         }
@@ -413,16 +645,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (n === 2) {
         const fnEl = document.getElementById('fn');
+        const mnEl = document.getElementById('mn');
         const lnEl = document.getElementById('ln');
-        const nf = !fnEl.value.trim();
-        const nl = !lnEl.value.trim();
-        fnEl.classList.toggle('e', nf);
-        lnEl.classList.toggle('e', nl);
-        if (nf || nl) {
-          const msg = (nf && nl)
-            ? 'Please type your first name and last name.'
-            : (nf ? 'Please type your first name.' : 'Please type your last name.');
-          fail('f-name', nf ? '#fn' : '#ln', msg);
+        const fnVal = fnEl.value.trim();
+        const mnVal = mnEl ? mnEl.value.trim() : '';
+        const lnVal = lnEl.value.trim();
+
+        const fnBad = fnVal.length < 2 || !alphaRegex.test(fnVal);
+        const mnBad = mnVal !== '' && !alphaRegex.test(mnVal);
+        const lnBad = lnVal.length < 2 || !alphaRegex.test(lnVal);
+        fnEl.classList.toggle('e', fnBad);
+        if (mnEl) mnEl.classList.toggle('e', mnBad);
+        lnEl.classList.toggle('e', lnBad);
+
+        if (fnBad || mnBad || lnBad) {
+          fail('f-name', fnBad ? '#fn' : (mnBad ? '#mn' : '#ln'), 'Mga letra lamang ang gamitin sa pangalan (minimum 2 letters for First & Last name).');
         } else {
           setBad('f-name', false);
         }
@@ -451,27 +688,27 @@ document.addEventListener('DOMContentLoaded', () => {
         if (addrEl.value.trim().length < 6) fail('f-addr', '#addr', 'Please type your full Barangay 138 address.');
         else setBad('f-addr', false);
 
-        const phoneEl = document.getElementById('phone');
-        const emailEl = document.getElementById('email');
+        const phoneEl = document.getElementById('ph');
+        const emailEl = document.getElementById('em');
         const ph = normalizePhoneInput(phoneEl.value);
         const em = emailEl.value.trim();
 
         if (!ph && !em) {
-          fail('f-phone', '#phone', 'Please enter your mobile number (or email address).');
+          fail('f-phone', '#ph', 'Maglagay ng 11-digit mobile number o email address.');
         } else if (ph && !/^09\d{9}$/.test(ph)) {
-          fail('f-phone', '#phone', 'Mobile number must be 11 digits starting with 09 (example: 0917 123 4567).');
+          fail('f-phone', '#ph', 'Mobile number must be exactly 11 digits starting with 09 (e.g., 09171234567).');
         } else {
           setBad('f-phone', false);
         }
 
         if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-          fail('f-email', '#email', 'That email address does not look right. Check it or leave it empty.');
+          fail('f-email', '#em', 'That email address does not look right. Check it or leave it empty.');
         } else {
           setBad('f-email', false);
         }
 
         if (purposeInput.value.trim().length < 3) {
-          fail('f-purpose', '#purpose', 'Please tap a choice above or type why you need this document.');
+          fail('f-purpose', '#pur', 'Please tap a choice above or type why you need this document.');
         } else {
           setBad('f-purpose', false);
         }
@@ -481,24 +718,32 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tpl === 'jobseeker') {
           const yrs = document.getElementById('years_of_residency');
           const oath = document.getElementById('oath_accepted');
-          if (!yrs.value || Number(yrs.value) < 1) fail('f-years', '#years_of_residency', 'Please enter how many years you have lived in Barangay 138.');
-          else setBad('f-years', false);
-          if (!oath.checked) fail('f-oath', '#oath_accepted', 'Please confirm the Oath of Undertaking.');
-          else setBad('f-oath', false);
+          const yVal = Number(yrs.value);
+          if (!/^\d+$/.test(yrs.value) || yVal < 1 || yVal > 120) {
+            fail('f-years', '#years_of_residency', 'Enter 1 to 120 years (numbers only).');
+          } else {
+            setBad('f-years', false);
+          }
+          if (!oath.checked) {
+            fail('f-oath', '#oath_accepted', 'Please confirm the Oath of Undertaking.', 'oathMsg');
+          } else {
+            const om = document.getElementById('oathMsg');
+            if (om) om.hidden = true;
+          }
         } else if (tpl === 'business') {
           const bn = document.getElementById('business_name');
           const ba = document.getElementById('business_address');
-          if (bn.value.trim().length < 2) fail('f-bname', '#business_name', 'Please type your business or store name.');
-          else setBad('f-bname', false);
-          if (ba.value.trim().length < 6) fail('f-baddr', '#business_address', 'Please type your business address in Barangay 138.');
-          else setBad('f-baddr', false);
+          if (bn.value.trim().length < 2) fail('f-bizname', '#business_name', 'Please type your business or store name.');
+          else setBad('f-bizname', false);
+          if (ba.value.trim().length < 6) fail('f-bizaddr', '#business_address', 'Please type your business address in Barangay 138.');
+          else setBad('f-bizaddr', false);
         } else if (tpl === 'building') {
           const bdesc = document.getElementById('building_description');
           const bloc = document.getElementById('building_location');
-          if (bdesc.value.trim().length < 3) fail('f-bdesc', '#building_description', 'Please describe what is being built or repaired.');
-          else setBad('f-bdesc', false);
-          if (bloc.value.trim().length < 6) fail('f-bloc', '#building_location', 'Please type the construction site address.');
-          else setBad('f-bloc', false);
+          if (bdesc.value.trim().length < 3) fail('f-blddesc', '#building_description', 'Please describe what is being built or repaired.');
+          else setBad('f-blddesc', false);
+          if (bloc.value.trim().length < 6) fail('f-bldloc', '#building_location', 'Please type the construction site address.');
+          else setBad('f-bldloc', false);
         }
       }
 
@@ -511,10 +756,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const consent = document.getElementById('consent');
+        const cm = document.getElementById('consentMsg');
         if (consent && !consent.checked) {
-          fail('f-consent', '#consent', 'Please check the Data Privacy agreement box.');
-        } else {
-          setBad('f-consent', false);
+          ok = false;
+          if (cm) {
+            cm.textContent = 'Please check the Data Privacy agreement box.';
+            cm.hidden = false;
+          }
+          if (!firstBad) firstBad = consent;
+        } else if (cm) {
+          cm.hidden = true;
         }
       }
 
@@ -533,8 +784,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ['Sex', document.getElementById('sex')?.value || ''],
         ['Birthdate', `${monthName} ${bd.value}, ${by.value}`],
         ['Home address', document.getElementById('addr')?.value || ''],
-        ['Mobile number', document.getElementById('phone')?.value || 'None'],
-        ['Email', document.getElementById('email')?.value || 'None'],
+        ['Mobile number', document.getElementById('ph')?.value || 'None'],
+        ['Email', document.getElementById('em')?.value || 'None'],
         ['Purpose', purposeInput?.value || ''],
       ];
 
@@ -563,7 +814,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    form.querySelectorAll('[data-back]').forEach((btn) => {
+    form.querySelectorAll('[data-prev]').forEach((btn) => {
       btn.addEventListener('click', () => go(currentStep - 1));
     });
 
@@ -604,7 +855,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 8. Double-submit prevention & confirmation prompt for irreversible staff actions
+  // 10. Double-submit prevention & confirmation prompt for irreversible staff actions
   document.querySelectorAll('button[data-confirm]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       const msg = btn.getAttribute('data-confirm');
@@ -626,7 +877,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 9. Admin verify decision helper
+  // 11. Admin verify decision helper
   const verifyForm = document.getElementById('adminVerifyForm');
   if (verifyForm) {
     const proofSel = verifyForm.querySelector('[name="proof_type"]');

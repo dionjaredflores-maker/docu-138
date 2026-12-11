@@ -6,13 +6,13 @@
 <section class="hero">
     <div class="wrap hero-grid">
         <div class="hero-copy">
-            <h1>Get your barangay papers <b>online.</b></h1>
+            <h1>Kabarangay, kunin ang barangay papers mo <b>online!</b></h1>
             <p class="lead">
-                Ask for a certificate, clearance, or permit from your phone or computer — completely free. No need to line up at the barangay hall.
+                Mag-request ng certificate, clearance, o permit gamit ang iyong cellphone o computer — libreng-libre at hindi na kailangang pumila sa Barangay 138 Hall.
             </p>
             <div class="btns">
-                <a class="btn" href="#apply">Request a document</a>
-                <a class="btn alt" href="#track">Check my request</a>
+                <a class="btn" href="{{ route('request.index') }}">Mag-request ng Dokumento</a>
+                <a class="btn alt" href="{{ route('track') }}">Kabarangay, i-check ang request mo!</a>
             </div>
         </div>
     </div>
@@ -21,61 +21,74 @@
 <section class="how" id="how">
     <div class="wrap">
         <div class="sec-head">
-            <h2>How it works</h2>
-            <p>Request, get it prepared, and check on it any time.</p>
+            <h2>Madali lang, Kabarangay! Paano ito gumagana?</h2>
+            <p>Tatlong simpleng hakbang mula sa pag-request hanggang sa pag-claim sa Barangay 138 Hall.</p>
         </div>
         <ol class="flow">
             <li>
                 <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-request.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
-                <h3>1. Request</h3>
-                <p>Choose your document and answer a few questions.</p>
+                <h3>1. Mag-request Online</h3>
+                <p>Piliin ang dokumento at ilagay ang iyong tamang impormasyon sa aming request page.</p>
             </li>
             <li>
                 <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-generate.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
-                <h3>2. Generate</h3>
-                <p>Your document is prepared and checked by barangay staff.</p>
+                <h3>2. I-validate ng Barangay</h3>
+                <p>I-ve-verify at ihahanda ng Barangay 138 staff ang iyong dokumento sa loob ng 1–3 working days.</p>
             </li>
             <li>
                 <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-track.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
-                <h3>3. Track</h3>
-                <p>See if it's ready, then pick it up at the Barangay Hall with your valid ID.</p>
+                <h3>3. I-scan ang QR at Kunin</h3>
+                <p>I-scan ang QR code upang makita ang status. Kunin ito sa Barangay Hall dala ang valid ID.</p>
             </li>
         </ol>
     </div>
 </section>
 
-<section id="apply">
+<section id="services">
     <div class="wrap">
         <div class="sec-head">
-            <h2>Request a document</h2>
-            <p>Three easy steps. Take your time. You can go back at any point.</p>
+            <h2>Anong dokumento ang kailangan mo, Kabarangay?</h2>
+            <p>Lahat ng dokumento ay libreng-libre. Pumili ng serbisyo sa ibaba upang magpatuloy sa request form.</p>
         </div>
 
-        @include('partials.request-wizard')
+        <div class="svc-grid">
+            @foreach($types as $doc)
+                <a href="{{ route('request.create', $doc) }}" class="svc-card">
+                    <div class="svc-icon-box">
+                        <img class="svc-ic" src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}" alt="" width="26" height="26" loading="lazy" decoding="async" aria-hidden="true">
+                    </div>
+                    <div class="svc-body">
+                        <h3>{{ $doc->name }}</h3>
+                        <p>{{ $doc->description }}</p>
+                    </div>
+                    <div class="svc-foot">
+                        <span class="pill ok">Free · {{ $doc->processing_days }} day(s)</span>
+                        <span class="svc-go">Mag-request &rarr;</span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
     </div>
 </section>
 
 <section id="track" class="band-soft">
     <div class="wrap">
-        <div class="sec-head">
-            <h2>Check my request</h2>
-            <p>Type the reference number and PIN you were given, then press the button.</p>
-        </div>
-        <div class="card">
-            <form method="post" action="{{ route('track.show') }}" data-busy-submit data-busy-label="Checking...">
-                @csrf
-                <div class="trackbox">
-                    <div>
-                        <label for="home_ref">Reference number</label>
-                        <input id="home_ref" name="reference_no" placeholder="Example: B138-261210-ABCDE" autocomplete="off" autocapitalize="characters" maxlength="32" required>
-                    </div>
-                    <div>
-                        <label for="home_pin">6-Digit PIN</label>
-                        <input id="home_pin" name="pin" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="e.g. 123456" required>
-                    </div>
-                    <button class="btn" type="submit">Check now</button>
+        <div class="card qr-callout">
+            <div class="qr-callout-copy">
+                <span class="pill status-submitted">QR Tracking · 14-Day Validity</span>
+                <h2 style="margin-top:10px">Kabarangay, i-check ang request mo gamit ang QR Code!</h2>
+                <p class="lead" style="margin:12px 0 22px">
+                    I-scan ang General QR Code ng Barangay 138 o ang iyong personal Request QR Code upang makita kung handa na ang dokumento mo. Optional din ang Reference Number lookup.
+                </p>
+                <div class="btns">
+                    <a class="btn" href="{{ route('track') }}">Buksan ang QR Tracker</a>
+                    <a class="btn alt" href="{{ route('track') }}#manual">Gamitin ang Reference Number (Optional)</a>
                 </div>
-            </form>
+            </div>
+            <div class="qr-callout-box" aria-label="Barangay 138 General Tracking QR Code">
+                <div class="qr-frame-sm">{!! $generalQrSvg !!}</div>
+                <small>I-scan para buksan ang Tracking Page</small>
+            </div>
         </div>
     </div>
 </section>

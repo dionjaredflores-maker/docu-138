@@ -27,6 +27,7 @@ Route::get('/health', function () {
 
 // Public routes
 Route::get('/', [RequestController::class, 'home'])->name('home');
+Route::get('/request', [RequestController::class, 'requestPage'])->name('request.index');
 Route::post('/request', [RequestController::class, 'storeUnified'])
     ->name('request.store.unified')
     ->middleware('throttle:12,1');
@@ -36,7 +37,9 @@ Route::post('/request/{type}', [RequestController::class, 'store'])
     ->middleware('throttle:12,1');
 Route::get('/request-submitted', [RequestController::class, 'submitted'])->name('request.submitted');
 
+// Tracking routes (QR primary + optional Reference No. lookup)
 Route::get('/track', [TrackController::class, 'form'])->name('track');
+Route::get('/track/qr/{token}', [TrackController::class, 'showByQr'])->name('track.qr');
 Route::post('/track', [TrackController::class, 'show'])
     ->name('track.show')
     ->middleware('throttle:10,1');
@@ -54,6 +57,10 @@ Route::get('/captcha/refresh', [CaptchaController::class, 'refresh'])
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [A::class, 'loginForm'])->name('login');
     Route::post('login', [A::class, 'login'])->middleware('throttle:8,1');
+    Route::get('2fa', [A::class, 'twoFactorForm'])->name('2fa');
+    Route::post('2fa', [A::class, 'twoFactorVerify'])
+        ->name('2fa.verify')
+        ->middleware('throttle:8,1');
 
     Route::middleware(['auth', 'role:staff,super_admin'])->group(function () {
         Route::post('logout', [A::class, 'logout'])->name('logout');
@@ -63,10 +70,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('security', [A::class, 'securityIndex'])->name('security');
         Route::post('security/{flag}/review', [A::class, 'reviewFlag'])->name('security.review');
 
+        // Google Authenticator 2FA management for signed-in staff
+        Route::get('security-2fa', [A::class, 'twoFactorSetup'])->name('2fa.setup');
+        Route::post('security-2fa/enable', [A::class, 'twoFactorEnable'])->name('2fa.enable');
+        Route::post('security-2fa/disable', [A::class, 'twoFactorDisable'])->name('2fa.disable');
+
         Route::get('requests/{req}', [A::class, 'show'])->name('show');
         Route::get('attachments/{att}', [A::class, 'attachment'])->name('attachment');
         Route::post('requests/{req}/review', [A::class, 'review'])->name('review');
         Route::post('requests/{req}/verify', [A::class, 'verify'])->name('verify');
+        Route::post('requests/{req}/extend', [A::class, 'extendValidity'])->name('extend');
         Route::post('requests/{req}/payment', [A::class, 'payment'])->name('payment');
         Route::get('requests/{req}/generate', [A::class, 'generate'])->name('generate');
         Route::post('requests/{req}/release', [A::class, 'release'])->name('release');
@@ -78,6 +91,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('users', [S::class, 'users'])->name('users');
             Route::post('users', [S::class, 'storeUser'])->name('users.store');
             Route::post('users/{user}/toggle', [S::class, 'toggleUser'])->name('users.toggle');
+            Route::post('users/{user}/reset-2fa', [S::class, 'resetUserTwoFactor'])->name('users.reset2fa');
+            Route::get('reports', [S::class, 'reports'])->name('reports');
+            Route::get('reports/export', [S::class, 'exportCsv'])->name('reports.export');
             Route::get('audit', [S::class, 'audit'])->name('audit');
             Route::get('audit/export', [S::class, 'exportCsv'])->name('audit.export');
         });

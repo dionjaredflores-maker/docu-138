@@ -3,10 +3,17 @@
 @section('title', 'Requests · DOCU-138 Staff')
 
 @section('main')
+@if(!auth()->user()->hasTotpEnabled())
+    <div class="alert alert-info" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <span><strong>Security tip:</strong> Enable Google Authenticator (2FA) on your staff account.</span>
+        <a href="{{ route('admin.2fa.setup') }}" class="btn sm">Set up 2FA</a>
+    </div>
+@endif
+
 <div class="rt" style="margin-bottom:18px;align-items:center">
     <div>
         <h2>Hello, {{ explode(' ', auth()->user()->name)[0] }}.</h2>
-        <p class="sub" style="margin:4px 0 0">Tap a box or status pill below to filter resident requests.</p>
+        <p class="sub" style="margin:4px 0 0">Tap a box or color-coded status pill below to filter resident requests.</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a href="{{ route('admin.walkin') }}" class="btn sm">+ Walk-In Request</a>
@@ -25,7 +32,7 @@
         <small>Checking or preparing PDF</small>
     </a>
     <a href="{{ route('admin.index', ['status' => 'Ready for Release']) }}" class="card cnt">
-        <span class="num">{{ $counts['Ready for Release'] ?? 0 }}</span>
+        <span class="num" style="color:var(--status-ok-fg)">{{ $counts['Ready for Release'] ?? 0 }}</span>
         <b>Ready for pickup</b>
         <small>Waiting for resident</small>
     </a>
@@ -74,22 +81,22 @@
 </div>
 
 @forelse($requests as $q)
-    @php($pillClass = match($q->status) {
-        'Submitted', 'Returned for Correction' => 'new',
-        'Approved', 'Ready for Release' => 'ok',
-        'Released', 'Rejected' => 'no',
-        default => '',
-    })
+    @php($meta = \App\Models\DocRequest::statusMeta($q->status))
     <article class="card rc">
         <div class="rt">
             <div>
                 <h3>{{ $q->resident->fullName() }}</h3>
                 <p>{{ $q->type->name }} <span class="sub">(Free)</span></p>
-                <p class="sub" style="margin:2px 0 0">{{ $q->reference_no }} · {{ $q->created_at->format('M j, Y') }}@if($q->walk_in) · Walk-in @endif</p>
+                <p class="sub" style="margin:2px 0 0">
+                    {{ $q->reference_no }} · {{ $q->created_at->format('M j, Y') }}
+                    · <b>{{ $q->timeFrameLabel() }}</b>
+                    @if($q->walk_in) · Walk-in @endif
+                </p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <span class="pill {{ $pillClass }}">{{ $q->status }}</span>
-                @if($q->overdue())<span class="pill new">Overdue</span>@endif
+                <span class="pill {{ $meta['class'] }}">{{ $meta['label'] }}</span>
+                @if($q->validated_at)<span class="pill status-ready">Validated</span>@endif
+                @if($q->overdue())<span class="pill status-returned">Overdue</span>@endif
                 @if($q->is_flagged)
                     <span class="pill {{ $q->flag_status === 'cleared' ? 'ok' : 'new' }}">
                         {{ strtoupper($q->flag_severity ?? 'FLAG') }} · {{ str_replace('_', ' ', $q->flag_status ?? 'pending') }}
@@ -98,7 +105,7 @@
             </div>
         </div>
         <div class="ra">
-            <a href="{{ route('admin.show', $q) }}" class="btn sm">See details &amp; act</a>
+            <a href="{{ route('admin.show', $q) }}" class="btn sm">See details &amp; validate</a>
         </div>
     </article>
 @empty

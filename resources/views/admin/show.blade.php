@@ -4,16 +4,18 @@
 
 @section('main')
 @php($res = $req->resident)
-@php($pillClass = match($req->status) {
-    'Submitted', 'Returned for Correction' => 'new',
-    'Approved', 'Ready for Release' => 'ok',
-    'Released', 'Rejected' => 'no',
-    default => '',
-})
+@php($meta = \App\Models\DocRequest::statusMeta($req->status))
 
 <div class="rt" style="margin-bottom:16px;align-items:center">
     <a href="{{ route('admin.index') }}" class="btn alt sm">&larr; Back to requests</a>
-    <span class="pill {{ $pillClass }}">{{ $req->status }}</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill {{ $meta['class'] }}">{{ $meta['label'] }}</span>
+        @if($req->validated_at)
+            <span class="pill status-ready">Validated {{ $req->validated_at->format('M j, Y') }}</span>
+        @else
+            <span class="pill status-verifying">Pending Validation</span>
+        @endif
+    </div>
 </div>
 
 <h2 style="margin-bottom:16px">
@@ -36,6 +38,19 @@
     </div>
 @endif
 
+<div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div>
+        <b>Request Time Frame (14-Day Validity)</b>
+        <p class="sub" style="margin:4px 0 0">{{ $req->timeFrameLabel() }} · Filed {{ $req->created_at->format('M j, Y g:i A') }}</p>
+    </div>
+    @if(!in_array($req->status, ['Released', 'Rejected'], true))
+        <form method="post" action="{{ route('admin.extend', $req) }}" style="margin:0">
+            @csrf
+            <button type="submit" class="btn alt sm">Extend Validity (+14 Days)</button>
+        </form>
+    @endif
+</div>
+
 <div class="admin-detail-grid">
     <div class="card">
         <h3 style="margin-bottom:12px">{{ $req->type->name }} (Free of Charge)</h3>
@@ -45,6 +60,7 @@
             <div><dt>Home Address</dt><dd>{{ $res->address }}</dd></div>
             <div><dt>Contact</dt><dd>{{ $res->phone ?? 'No mobile' }} · {{ $res->email ?? 'No email' }}</dd></div>
             <div><dt>Purpose</dt><dd>{{ $req->purpose }}</dd></div>
+            <div><dt>Validated</dt><dd>{{ $req->validated_at ? $req->validated_at->format('M j, Y g:i A') . ' (' . ($req->verifier->name ?? 'Staff') . ')' : 'Not yet validated' }}</dd></div>
             @if(!empty($req->extra_data))
                 @foreach($req->extra_data as $k => $v)
                     @if(!is_null($v))
@@ -53,26 +69,37 @@
                 @endforeach
             @endif
         </dl>
-        <p class="sub" style="margin:0">
-            <b>In-person ID verification:</b> Resident presents original valid ID &amp; proof ({{ $req->type->requirements }}) at Barangay 138 Hall.
-        </p>
+        @if(!empty($requestQrSvg))
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px">
+                <div class="qr-frame-sm">{!! $requestQrSvg !!}</div>
+                <p class="sub" style="margin:0;flex:1 1 12rem">
+                    <b>Resident QR Tracker:</b> Scanning this QR opens <code>{{ route('track.qr', $req->qr_token) }}</code>. Resident presents original valid ID ({{ $req->type->requirements }}) upon pickup.
+                </p>
+            </div>
+        @endif
     </div>
 
     <div class="card">
-        <h3 style="margin-bottom:12px">Staff Actions</h3>
+        <h3 style="margin-bottom:12px">Staff Validation &amp; Actions</h3>
 
-        @if($req->status === 'Submitted')
+        @if($req->isExpired())
+            <div class="alert alert-err">
+                This request has expired. Click <b>Extend Validity (+14 Days)</b> above if the resident wants to reactivate it.
+            </div>
+        @endif
+
+        @if($req->status === 'Submitted' && !$req->isExpired())
             <form method="post" action="{{ route('admin.review', $req) }}" style="margin-bottom:14px">
                 @csrf
                 <button type="submit" class="btn sm" style="width:100%">Start checking</button>
             </form>
         @endif
 
-        @if(in_array($req->status, ['Submitted', 'Under Verification'], true))
+        @if(in_array($req->status, ['Submitted', 'Under Verification'], true) && !$req->isExpired())
             <form id="adminVerifyForm" method="post" action="{{ route('admin.verify', $req) }}">
                 @csrf
                 <div class="f">
-                    <label for="proof_type">Proof presented / verified</label>
+                    <label for="proof_type">Proof / record verified (required to validate &amp; approve)</label>
                     <select id="proof_type" name="proof_type">
                         <option value="">Select proof type</option>
                         <option value="Government-issued ID">Government-issued ID</option>
@@ -87,20 +114,20 @@
                     <textarea id="note" name="note" rows="2" placeholder="Explain clearly if returning or rejecting...">{{ old('note') }}</textarea>
                 </div>
                 <div class="ra">
-                    <button type="submit" name="decision" value="approve" class="btn sm">Approve</button>
+                    <button type="submit" name="decision" value="approve" class="btn sm">Validate &amp; Approve</button>
                     <button type="submit" name="decision" value="return" class="btn alt sm">Return for correction</button>
                     <button type="submit" name="decision" value="reject" class="btn alt red sm" data-confirm="Reject this request? The resident will be notified that it was not approved.">Reject</button>
                 </div>
             </form>
         @endif
 
-        @if(in_array($req->status, ['Approved', 'Ready for Release'], true))
+        @if(in_array($req->status, ['Approved', 'Ready for Release'], true) && !$req->isExpired())
             <div class="ra" style="margin-top:0;margin-bottom:16px">
                 <a class="btn sm" style="width:100%" target="_blank" href="{{ route('admin.generate', $req) }}">Generate Print-Ready PDF</a>
             </div>
         @endif
 
-        @if($req->status === 'Ready for Release')
+        @if($req->status === 'Ready for Release' && !$req->isExpired())
             <form method="post" action="{{ route('admin.release', $req) }}">
                 @csrf
                 <div class="f">
@@ -150,8 +177,9 @@
     <h3 style="margin-bottom:14px">Request History &amp; Audit Trail</h3>
     <ol class="steps">
         @foreach($req->logs as $l)
+            @php($lMeta = \App\Models\DocRequest::statusMeta($l->status))
             <li class="done">
-                <b>{{ $l->status }}</b> · {{ $l->action }}
+                <span class="pill sm {{ $lMeta['class'] }}">{{ $lMeta['label'] }}</span> · <b>{{ $l->action }}</b>
                 @if($l->note)<div class="sub">Note: {{ $l->note }}</div>@endif
                 <div class="sub">{{ $l->user->name ?? 'Resident' }} · {{ $l->created_at->format('M j, Y g:i A') }}</div>
             </li>

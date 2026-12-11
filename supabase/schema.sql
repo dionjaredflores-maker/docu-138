@@ -61,6 +61,9 @@ CREATE TABLE IF NOT EXISTS doc_requests (
     flag_status VARCHAR(32) NULL,
     flag_reviewed_by BIGINT NULL REFERENCES users(id) ON DELETE SET NULL,
     flag_reviewed_at TIMESTAMP NULL,
+    qr_token VARCHAR(64) NULL UNIQUE,
+    expires_at TIMESTAMP NULL,
+    validated_at TIMESTAMP NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL
 );
@@ -68,6 +71,7 @@ CREATE TABLE IF NOT EXISTS doc_requests (
 CREATE INDEX IF NOT EXISTS idx_doc_requests_status ON doc_requests(status);
 CREATE INDEX IF NOT EXISTS idx_doc_requests_ip_hash ON doc_requests(ip_hash);
 CREATE INDEX IF NOT EXISTS idx_doc_requests_flagged ON doc_requests(is_flagged);
+CREATE INDEX IF NOT EXISTS idx_doc_req_expires_at ON doc_requests(expires_at);
 
 CREATE TABLE IF NOT EXISTS attachments (
     id BIGSERIAL PRIMARY KEY,
