@@ -62,18 +62,18 @@
         </div>
         <ol class="flow">
             <li>
-                <span class="n">1</span>
-                <h3>Request</h3>
+                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-request.svg') }}" alt="" aria-hidden="true"></span>
+                <h3>1. Request</h3>
                 <p>Choose your document and answer a few questions.</p>
             </li>
             <li>
-                <span class="n">2</span>
-                <h3>Generate</h3>
+                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-generate.svg') }}" alt="" aria-hidden="true"></span>
+                <h3>2. Generate</h3>
                 <p>Your document is prepared and checked by barangay staff.</p>
             </li>
             <li>
-                <span class="n">3</span>
-                <h3>Track</h3>
+                <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-track.svg') }}" alt="" aria-hidden="true"></span>
+                <h3>3. Track</h3>
                 <p>See if it's ready, then pick it up at the Barangay Hall with your valid ID.</p>
             </li>
         </ol>

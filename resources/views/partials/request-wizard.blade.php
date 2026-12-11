@@ -65,7 +65,10 @@
                                 @checked($chosenSlug === $doc->slug)
                             >
                             <span>
-                                <b>{{ $doc->name }}</b>
+                                <div class="opt-head">
+                                    <img class="doc-ic" src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}" alt="" aria-hidden="true">
+                                    <b>{{ $doc->name }}</b>
+                                </div>
                                 <small>{{ $doc->description }}</small>
                             </span>
                         </label>

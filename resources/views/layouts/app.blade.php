@@ -6,11 +6,11 @@
     <meta name="color-scheme" content="light">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'DOCU-138 · Barangay 138 document requests')</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/docu138-icon.png') }}?v=2">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/docu138-icon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=5">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=6">
 </head>
 <body @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -46,19 +46,19 @@
         <nav id="staffSide" class="dside" aria-label="Staff menu">
             <a href="{{ route('admin.index') }}" aria-current="{{ request()->routeIs('admin.index', 'admin.show') ? 'page' : 'false' }}">
                 <span class="dnav-lbl">
-                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6M9 15h6"/></svg>
+                    <img class="ic" src="{{ asset('images/icons/nav-requests.svg') }}" alt="" aria-hidden="true">
                     <span>Requests</span>
                 </span>
             </a>
             <a href="{{ route('admin.walkin') }}" aria-current="{{ request()->routeIs('admin.walkin*') ? 'page' : 'false' }}">
                 <span class="dnav-lbl">
-                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    <img class="ic" src="{{ asset('images/icons/nav-walkin.svg') }}" alt="" aria-hidden="true">
                     <span>Walk-In</span>
                 </span>
             </a>
             <a href="{{ route('admin.security') }}" aria-current="{{ request()->routeIs('admin.security*') ? 'page' : 'false' }}">
                 <span class="dnav-lbl">
-                    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <img class="ic" src="{{ asset('images/icons/nav-security.svg') }}" alt="" aria-hidden="true">
                     <span>Security</span>
                 </span>
                 @php
@@ -79,19 +79,19 @@
             @if(auth()->user()->isSuperAdmin())
                 <a href="{{ route('admin.documents') }}" aria-current="{{ request()->routeIs('admin.documents*') ? 'page' : 'false' }}">
                     <span class="dnav-lbl">
-                        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                        <img class="ic" src="{{ asset('images/icons/nav-documents.svg') }}" alt="" aria-hidden="true">
                         <span>Documents</span>
                     </span>
                 </a>
                 <a href="{{ route('admin.users') }}" aria-current="{{ request()->routeIs('admin.users*') ? 'page' : 'false' }}">
                     <span class="dnav-lbl">
-                        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2 .7 3.5 2.6 3.5 5.7"/></svg>
+                        <img class="ic" src="{{ asset('images/icons/nav-staff.svg') }}" alt="" aria-hidden="true">
                         <span>Staff</span>
                     </span>
                 </a>
                 <a href="{{ route('admin.audit') }}" aria-current="{{ request()->routeIs('admin.audit*') ? 'page' : 'false' }}">
                     <span class="dnav-lbl">
-                        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5M12 16V7M16 16v-3"/></svg>
+                        <img class="ic" src="{{ asset('images/icons/nav-reports.svg') }}" alt="" aria-hidden="true">
                         <span>Reports &amp; Audit</span>
                     </span>
                 </a>
@@ -110,7 +110,7 @@
     <header>
         <div class="wrap bar">
             <a class="brand" href="{{ route('home') }}" aria-label="DOCU-138 home">
-                <img class="mark" src="{{ asset('images/docu138-icon.png') }}?v=2" alt="DOCU-138">
+                <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="DOCU-138">
                 <span>DOCU-<b>138</b></span>
             </a>
 

@@ -605,6 +605,20 @@ textarea.is-invalid {
   border: 3px solid var(--muted-soft);
 }
 
+.opt-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.doc-ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: block;
+}
+
 .opt b {
   display: block;
   font-size: 1.05rem;
@@ -803,6 +817,12 @@ dd {
   color: var(--bg);
   font-size: 2rem;
   margin-bottom: 8px;
+}
+
+.tick-ic {
+  width: 32px;
+  height: 32px;
+  display: block;
 }
 
 .cred-grid {
@@ -1006,13 +1026,19 @@ dd {
 .flow .n {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: var(--bg);
   color: var(--blue);
   font: 700 1.15rem "Poppins", sans-serif;
   margin-bottom: 10px;
+}
+
+.flow-ic {
+  width: 24px;
+  height: 24px;
+  display: block;
 }
 
 .flow p {
@@ -1172,6 +1198,10 @@ footer .wrap {
   background: var(--blue);
   border-color: var(--blue);
   color: var(--bg);
+}
+
+.dside a[aria-current="page"] .ic {
+  filter: brightness(0) invert(1);
 }
 
 #dmain {
