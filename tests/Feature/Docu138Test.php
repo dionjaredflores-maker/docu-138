@@ -106,6 +106,9 @@ class Docu138Test extends TestCase
         $response->assertSee('data-alpha-only="1"', false);
         $response->assertSee('data-digits-only="11"', false);
         $response->assertSee('14-Day', false);
+        $response->assertSee('Piliin ang dokumentong ito');
+        $response->assertSee('Napili na');
+        $response->assertSee('class="opt-btn"', false);
     }
 
     public function test_captcha_endpoint_returns_svg_and_refresh_json(): void

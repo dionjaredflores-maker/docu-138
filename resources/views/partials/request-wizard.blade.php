@@ -72,14 +72,18 @@
                                 @checked($chosenSlug === $doc->slug)
                             >
                             <span>
-                                <div class="opt-top">
-                                    <div class="opt-icon">
+                                <span class="opt-top">
+                                    <span class="opt-icon">
                                         <img src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}" alt="" width="22" height="22" decoding="async" aria-hidden="true">
-                                    </div>
-                                    <div class="opt-badge">Free · {{ $doc->processing_days }}d</div>
-                                </div>
+                                    </span>
+                                    <span class="opt-badge">Free · {{ $doc->processing_days }}d</span>
+                                </span>
                                 <b>{{ $doc->name }}</b>
                                 <small>{{ $doc->description }}</small>
+                                <span class="opt-btn" aria-hidden="true">
+                                    <span class="opt-btn-idle">Piliin ang dokumentong ito</span>
+                                    <span class="opt-btn-picked">&#10003; Napili na</span>
+                                </span>
                             </span>
                         </label>
                     @endforeach
