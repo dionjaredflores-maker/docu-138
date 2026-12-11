@@ -8,10 +8,9 @@
 <section class="track-hero">
     <div class="wrap">
         <div class="track-hero-inner">
-            <span class="pill status-submitted">Kabarangay Tracker · QR Code &amp; Optional Ref No.</span>
-            <h1 style="margin-top:10px">Kabarangay, <b>i-check ang request mo!</b></h1>
-            <p class="lead" style="margin:10px auto 0">
-                I-scan o i-upload ang iyong Request QR Code para makita agad ang color-coded status, validation state, at natitirang araw. Maaari ring gamitin ang Reference Number bilang optional na paraan.
+            <h1>Kabarangay, <b>i-check ang request mo</b></h1>
+            <p class="lead" style="margin:8px auto 0">
+                I-scan ang QR Code o ilagay ang Reference Number.
             </p>
         </div>
     </div>
@@ -47,9 +46,9 @@
                         <p class="status-tagalog">{{ $meta['tagalog'] }}</p>
                     </div>
                     <div class="status-timeframe">
-                        <img src="{{ asset('images/icons/clock.svg') }}" alt="" width="20" height="20" aria-hidden="true">
+                        <img src="{{ asset('images/icons/clock.svg') }}" alt="" width="18" height="18" aria-hidden="true">
                         <div>
-                            <small>Request Time Frame (14 Days)</small>
+                            <small>14-Day Time Frame</small>
                             <b>{{ $req->timeFrameLabel() }}</b>
                         </div>
                     </div>
@@ -67,22 +66,22 @@
                         <li class="{{ in_array($req->status, ['Under Verification', 'Returned for Correction'], true) ? 'now' : ($stage > 1 ? 'done' : '') }}">
                             <span class="hst-dot">2</span>
                             <div>
-                                <b>Being checked &amp; validated</b>
+                                <b>Validating</b>
                                 <small>Sinusuri ng staff</small>
                             </div>
                         </li>
                         <li class="{{ $req->status === 'Approved' ? 'now' : ($stage > 2 ? 'done' : '') }}">
                             <span class="hst-dot">3</span>
                             <div>
-                                <b>Document prepared</b>
+                                <b>Preparing</b>
                                 <small>Pirma at dry seal</small>
                             </div>
                         </li>
                         <li class="{{ $req->status === 'Ready for Release' ? 'now' : ($req->status === 'Released' ? 'done' : '') }}">
                             <span class="hst-dot">4</span>
                             <div>
-                                <b>{{ $req->status === 'Released' ? 'Released / Picked up' : 'Ready for pickup' }}</b>
-                                <small>Sa Barangay 138 Hall</small>
+                                <b>{{ $req->status === 'Released' ? 'Released' : 'Ready for pickup' }}</b>
+                                <small>Barangay 138 Hall</small>
                             </div>
                         </li>
                     </ol>
@@ -94,15 +93,14 @@
                             <div><dt>Applicant</dt><dd>{{ $req->resident->fullName() }}</dd></div>
                             <div><dt>Reference No.</dt><dd>{{ $req->reference_no }}</dd></div>
                             <div><dt>Purpose</dt><dd>{{ $req->purpose }}</dd></div>
-                            <div><dt>Date Requested</dt><dd>{{ $req->created_at->format('M j, Y g:i A') }}</dd></div>
-                            <div><dt>Validated At</dt><dd>{{ $req->validated_at ? $req->validated_at->format('M j, Y g:i A') : 'Pending Barangay 138 validation' }}</dd></div>
-                            <div><dt>Fee</dt><dd>Free of Charge (Walang Bayad)</dd></div>
+                            <div><dt>Requested</dt><dd>{{ $req->created_at->format('M j, Y g:i A') }}</dd></div>
+                            <div><dt>Validated</dt><dd>{{ $req->validated_at ? $req->validated_at->format('M j, Y g:i A') : 'Pending' }}</dd></div>
                         </dl>
 
                         @if($req->status === 'Returned for Correction' && !$req->isExpired())
                             <div class="card" style="background:var(--danger-tint);border-color:var(--status-danger-bg);margin-top:16px">
                                 <h3 style="color:var(--status-danger-fg);margin-bottom:6px">Submit Corrections</h3>
-                                <p class="sub">Note from staff: <b>{{ $req->remarks ?: 'Please update your details.' }}</b></p>
+                                <p class="sub">Note: <b>{{ $req->remarks ?: 'Please update your details.' }}</b></p>
                                 <form method="post" action="{{ route('track.resubmit', $req) }}" data-busy-submit data-busy-label="Resubmitting...">
                                     @csrf
                                     <div class="f">
@@ -113,19 +111,19 @@
                                         <label for="resub_purpose">Purpose</label>
                                         <input id="resub_purpose" name="purpose" value="{{ old('purpose', $req->purpose) }}" required>
                                     </div>
-                                    <button type="submit" class="btn">Resubmit Request</button>
+                                    <button type="submit" class="btn">Resubmit</button>
                                 </form>
                             </div>
                         @elseif($req->isExpired())
                             <div class="alert alert-err" style="margin-top:16px">
-                                <strong>Nag-expire na ang request na ito (lumagpas sa 14 days).</strong> Maaari kang magpadala ng panibagong request kung kailangan pa ang dokumento.
+                                <strong>Nag-expire na ang request (14 days).</strong>
                                 <div style="margin-top:10px">
                                     <a href="{{ route('request.index') }}" class="btn sm">Mag-request ng Bago</a>
                                 </div>
                             </div>
                         @elseif($req->status === 'Ready for Release')
                             <div class="alert alert-ok" style="margin-top:16px">
-                                <strong>Handa na para kunin!</strong> Dalhin sa Barangay 138 Hall (Mon–Fri, 8:00 AM – 5:00 PM): {{ $req->type->requirements }}
+                                <strong>Handa na!</strong> Dalhin sa Barangay 138 Hall (Mon–Fri, 8AM–5PM): {{ $req->type->requirements }}
                             </div>
                         @endif
                     </div>
@@ -134,7 +132,7 @@
                         @if(!empty($requestQrSvg))
                             <div class="mini-qr-card" id="trackResultQr">
                                 <div class="qr-frame-sm">{!! $requestQrSvg !!}</div>
-                                <small>Personal Request QR Code</small>
+                                <small>Request QR Code</small>
                                 <button type="button" class="btn alt sm no-print" data-download-qr="trackResultQr" data-filename="DOCU138-QR-{{ $req->reference_no }}.svg">Save QR</button>
                             </div>
                         @endif
@@ -147,7 +145,7 @@
                                     <li class="done">
                                         <span class="pill sm {{ $lMeta['class'] }}">{{ $lMeta['label'] }}</span>
                                         <div style="margin-top:4px"><b>{{ $l->action }}</b></div>
-                                        @if($l->note)<div class="sub">Note: {{ $l->note }}</div>@endif
+                                        @if($l->note)<div class="sub">{{ $l->note }}</div>@endif
                                         <div class="sub">{{ $l->created_at->format('M j, Y g:i A') }}</div>
                                     </li>
                                 @endforeach
@@ -158,16 +156,16 @@
             </div>
         @endif
 
-        <div class="track-hub" @if(isset($req)) style="margin-top:26px" @endif>
-            <div class="card track-lookup-card">
+        <div class="track-hub-clean" @if(isset($req)) style="margin-top:24px" @endif>
+            <div class="card">
                 <div class="seg-tabs" role="tablist" aria-label="Tracking methods">
                     <button type="button" role="tab" class="seg-tab {{ $tab === 'qr' ? 'is-active' : '' }}" aria-selected="{{ $tab === 'qr' ? 'true' : 'false' }}" data-track-tab="qr">
                         <img src="{{ asset('images/icons/qr.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-                        <span>QR Code Scanner (Main)</span>
+                        <span>QR Code</span>
                     </button>
                     <button type="button" role="tab" id="manual" class="seg-tab {{ $tab === 'manual' ? 'is-active' : '' }}" aria-selected="{{ $tab === 'manual' ? 'true' : 'false' }}" data-track-tab="manual">
                         <img src="{{ asset('images/icons/search.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-                        <span>Reference Number (Optional)</span>
+                        <span>Reference No. (Optional)</span>
                     </button>
                 </div>
 
@@ -178,49 +176,44 @@
                 @endif
 
                 <div data-track-panel="qr" {{ $tab === 'qr' ? '' : 'hidden' }}>
-                    <div class="qr-scanner-panel">
-                        <h3>I-scan o i-upload ang iyong QR Code</h3>
-                        <p class="sub">
-                            Gamitin ang camera ng cellphone o i-upload ang screenshot ng QR code na nakuha mo pagkatapos mag-submit.
-                        </p>
+                    <h3>I-scan o i-upload ang QR Code</h3>
+                    <p class="sub">Gamitin ang camera o pumili ng screenshot ng iyong QR code.</p>
 
-                        <div class="qr-scan-actions">
-                            <button type="button" class="btn sm" id="startQrScanBtn">
-                                <img src="{{ asset('images/icons/camera.svg') }}" alt="" width="18" height="18" class="btn-ic-white" aria-hidden="true">
-                                <span>Buksan ang Camera</span>
-                            </button>
-                            <label class="btn alt sm" for="qrImageUpload" style="margin:0;cursor:pointer">
-                                <img src="{{ asset('images/icons/upload.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-                                <span>Upload QR Screenshot</span>
-                            </label>
-                            <input type="file" id="qrImageUpload" accept="image/*,.svg" hidden>
-                        </div>
-
-                        <div id="qrVideoWrap" class="qr-video-wrap" hidden>
-                            <video id="qrVideo" playsinline muted></video>
-                            <div class="qr-reticle" aria-hidden="true"></div>
-                        </div>
-
-                        <p id="qrScanStatus" class="sub" style="margin-top:10px;font-weight:600" aria-live="polite"></p>
+                    <div class="qr-scan-actions">
+                        <button type="button" class="btn sm" id="startQrScanBtn">
+                            <img src="{{ asset('images/icons/camera.svg') }}" alt="" width="18" height="18" class="btn-ic-white" aria-hidden="true">
+                            <span>Open Camera</span>
+                        </button>
+                        <label class="btn alt sm" for="qrImageUpload" style="margin:0;cursor:pointer">
+                            <img src="{{ asset('images/icons/upload.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+                            <span>Upload QR Image</span>
+                        </label>
+                        <input type="file" id="qrImageUpload" accept="image/*,.svg" hidden>
                     </div>
+
+                    <div id="qrVideoWrap" class="qr-video-wrap" hidden>
+                        <video id="qrVideo" playsinline muted></video>
+                        <div class="qr-reticle" aria-hidden="true"></div>
+                    </div>
+
+                    <p id="qrScanStatus" class="sub" style="margin-top:10px;font-weight:600" aria-live="polite"></p>
                 </div>
 
                 <div data-track-panel="manual" {{ $tab === 'manual' ? '' : 'hidden' }}>
-                    <h3 style="margin-bottom:4px">Optional: Reference Number &amp; PIN</h3>
-                    <p class="sub" style="margin-bottom:16px">Gamitin ito kung walang QR code. Ilagay ang Reference Number at 6-digit PIN.</p>
+                    <h3 style="margin-bottom:12px">Reference Number &amp; PIN</h3>
 
                     <form method="post" action="{{ route('track.show') }}" data-busy-submit data-busy-label="Checking...">
                         @csrf
                         <div class="trackbox">
                             <div>
                                 <label for="reference_no">Reference number</label>
-                                <input id="reference_no" name="reference_no" value="{{ old('reference_no', $req->reference_no ?? '') }}" placeholder="e.g. B138-261211-ABCDE" autocomplete="off" autocapitalize="characters" maxlength="32" required>
+                                <input id="reference_no" name="reference_no" value="{{ old('reference_no', $req->reference_no ?? '') }}" placeholder="B138-261211-ABCDE" autocomplete="off" autocapitalize="characters" maxlength="32" required>
                             </div>
                             <div>
-                                <label for="pin">6-Digit PIN <small class="field-rule">(Numbers only)</small></label>
-                                <input id="pin" name="pin" inputmode="numeric" maxlength="6" pattern="\d{6}" data-digits-only="6" placeholder="e.g. 123456" required>
+                                <label for="pin">6-Digit PIN</label>
+                                <input id="pin" name="pin" inputmode="numeric" maxlength="6" pattern="\d{6}" data-digits-only="6" placeholder="123456" required>
                             </div>
-                            <button class="btn" type="submit">I-check Ngayon</button>
+                            <button class="btn" type="submit">I-check</button>
                         </div>
 
                         @if(!empty($requireCaptcha))
@@ -232,27 +225,27 @@
                 </div>
             </div>
 
-            <aside class="card track-guide-card">
-                <div class="general-qr-box">
+            <div class="track-extras">
+                <div class="card general-qr-box" style="padding:18px 22px">
                     <div class="qr-frame-sm">{!! $generalQrSvg !!}</div>
                     <div>
-                        <h3>General Barangay 138 QR Code</h3>
-                        <p class="sub" style="margin:4px 0 0">I-scan ito sa Barangay Hall o poster para mabuksan agad ang tracking page sa cellphone.</p>
+                        <h3 style="font-size:1rem">General Barangay 138 QR Code</h3>
+                        <p class="sub" style="margin:4px 0 0">I-scan para mabuksan agad ang tracking page.</p>
                     </div>
                 </div>
 
-                <hr style="border:0;border-top:1px solid var(--line-soft);margin:18px 0">
-
-                <h4 class="legend-title">Color-Coded Status Guide</h4>
-                <ul class="status-legend">
-                    @foreach(\App\Models\DocRequest::STATUSES as $st)
-                        @php($m = \App\Models\DocRequest::statusMeta($st))
-                        <li>
-                            <span class="pill sm {{ $m['class'] }}">{{ $m['label'] }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </aside>
+                <details class="legend-details">
+                    <summary>Color-Coded Status Guide</summary>
+                    <ul class="status-legend" style="margin-top:12px">
+                        @foreach(\App\Models\DocRequest::STATUSES as $st)
+                            @php($m = \App\Models\DocRequest::statusMeta($st))
+                            <li>
+                                <span class="pill sm {{ $m['class'] }}">{{ $m['label'] }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </details>
+            </div>
         </div>
     </div>
 </section>

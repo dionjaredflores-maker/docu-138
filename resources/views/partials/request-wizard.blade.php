@@ -6,9 +6,9 @@
 <div class="card req-card">
     <div class="wizard-top">
         <div class="stepper-labels" id="wizardStepper" aria-hidden="true">
-            <span class="st on" data-st="1"><b>1</b> Piliin ang Dokumento</span>
-            <span class="st" data-st="2"><b>2</b> Iyong Impormasyon</span>
-            <span class="st" data-st="3"><b>3</b> I-review at Isumite</span>
+            <span class="st on" data-st="1"><b>1</b> Piliin</span>
+            <span class="st" data-st="2"><b>2</b> Detalye</span>
+            <span class="st" data-st="3"><b>3</b> Ipadala</span>
         </div>
         <div class="progress" id="wizardProgress" aria-hidden="true">
             <i class="on"></i><i></i><i></i>
@@ -17,17 +17,17 @@
     </div>
 
     <div id="draftNotice" class="notice" role="status" hidden>
-        <span>Kabarangay, ibinalik namin ang huling sagot mo para hindi mo na ulitin.</span>
+        <span>Naibalik ang huling sagot mo.</span>
         <button type="button" id="clearDraftBtn" class="btn alt sm">Start fresh</button>
     </div>
 
     @if(!empty($securityError))
-        <div class="alert alert-err" role="alert"><strong>Please check this first:</strong> {{ $securityError }}</div>
+        <div class="alert alert-err" role="alert"><strong>Paki-check:</strong> {{ $securityError }}</div>
     @endif
 
     @if($errors->any())
         <div class="alert alert-err" role="alert">
-            <strong>Kabarangay, paki-check ang mga naka-highlight na field sa ibaba:</strong>
+            <strong>Kabarangay, paki-check ang mga naka-highlight na field:</strong>
             <ul style="margin:6px 0 0;padding-left:20px">
                 @foreach($errors->all() as $err)
                     <li>{{ $err }}</li>
@@ -55,11 +55,10 @@
             <input type="text" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off">
         </div>
 
-        {{-- STEP 1: CHOOSE DOCUMENT WITH SVG ICONS --}}
+        {{-- STEP 1: CHOOSE DOCUMENT --}}
         <div class="step" data-step="1">
             <fieldset class="f {{ $errors->has('document_slug') ? 'bad' : '' }}" id="f-doc">
-                <legend>Anong dokumento ang kailangan mo?</legend>
-                <p class="sub">All documents are free. No file upload needed — bring your valid ID upon pickup at Barangay 138 Hall.</p>
+                <legend style="margin-bottom:14px">Anong dokumento ang kailangan mo?</legend>
                 <div class="opts">
                     @foreach($types as $doc)
                         <label class="opt">
@@ -92,21 +91,23 @@
                 </p>
             </fieldset>
             <div class="nav">
-                <button class="btn" type="button" data-next>Magpatuloy (Next) &rarr;</button>
+                <button class="btn" type="button" data-next>Magpatuloy &rarr;</button>
             </div>
         </div>
 
-        {{-- STEP 2: YOUR DETAILS WITH STRICT VALIDATIONS --}}
+        {{-- STEP 2: YOUR DETAILS --}}
         <div class="step" data-step="2" hidden>
-            <div class="form-section-box full-col">
+            <div class="form-sec full-col">
                 <div class="form-sec-title">
-                    <img src="{{ asset('images/icons/user.svg') }}" alt="" width="20" height="20" aria-hidden="true">
-                    <span>Personal Information · Personal na Impormasyon</span>
+                    <img src="{{ asset('images/icons/user.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+                    <span>Personal Details</span>
                 </div>
 
                 <fieldset class="f full-col {{ $errors->hasAny(['first_name', 'middle_name', 'last_name', 'suffix']) ? 'bad' : '' }}" id="f-name">
-                    <legend>Full name * <small class="field-rule">(Alphabetical letters only)</small></legend>
-                    <p class="sub">Gumamit lamang ng mga letra (A–Z). Walang numero o special symbols sa pangalan.</p>
+                    <div class="field-label-row">
+                        <legend>Full name *</legend>
+                        <small class="field-rule">Letters only</small>
+                    </div>
                     <div class="namegrid">
                         <div>
                             <label for="fn" class="sub" style="font-weight:600">First name *</label>
@@ -180,62 +181,59 @@
                 </fieldset>
             </div>
 
-            <div class="form-section-box full-col">
+            <div class="form-sec full-col">
                 <div class="form-sec-title">
-                    <img src="{{ asset('images/icons/pin-map.svg') }}" alt="" width="20" height="20" aria-hidden="true">
-                    <span>Address &amp; Contact · Tirahan at Contact</span>
+                    <img src="{{ asset('images/icons/pin-map.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+                    <span>Address &amp; Contact</span>
                 </div>
 
                 <div class="form-grid-2">
                     <div class="f full-col {{ $errors->has('address') ? 'bad' : '' }}" id="f-addr">
                         <label for="addr">Home address in Barangay 138 *</label>
-                        <p class="sub">House number, street, or purok in Barangay 138, Balut, Tondo, Manila.</p>
-                        <input id="addr" name="address" value="{{ old('address') }}" autocomplete="street-address" maxlength="255" placeholder="e.g. 123 Ampioco St., Barangay 138" aria-required="true">
+                        <input id="addr" name="address" value="{{ old('address') }}" autocomplete="street-address" maxlength="255" placeholder="e.g. 123 Ampioco St., Barangay 138, Balut, Tondo" aria-required="true">
                         <p class="msg" {{ $errors->has('address') ? '' : 'hidden' }}>{{ $errors->first('address') ?: 'Please type your complete street address.' }}</p>
                     </div>
 
                     <div class="f {{ $errors->has('phone') ? 'bad' : '' }}" id="f-phone">
                         <div class="field-label-row">
-                            <label for="ph">Mobile number <small class="field-rule">(Numbers only · Max 11)</small></label>
+                            <label for="ph">Mobile number</label>
                             <small id="phoneCounter" class="digit-counter">{{ strlen(preg_replace('/\D/', '', (string) old('phone', ''))) }} / 11 digits</small>
                         </div>
-                        <p class="sub">11-digit Philippine mobile number starting with <code>09</code>.</p>
                         <input id="ph" name="phone" type="tel" value="{{ old('phone') }}" inputmode="numeric" maxlength="11" pattern="09\d{9}" data-digits-only="11" data-counter-target="phoneCounter" autocomplete="tel" placeholder="09171234567">
-                        <p class="msg" {{ $errors->has('phone') ? '' : 'hidden' }}>{{ $errors->first('phone') ?: 'Mobile number must be exactly 11 digits (e.g., 09171234567).' }}</p>
+                        <p class="msg" {{ $errors->has('phone') ? '' : 'hidden' }}>{{ $errors->first('phone') ?: 'Mobile number must be 11 digits starting with 09.' }}</p>
                     </div>
 
                     <div class="f {{ $errors->has('email') ? 'bad' : '' }}" id="f-email">
                         <div class="field-label-row">
-                            <label for="em">Email address <small class="field-rule">(Required if no mobile)</small></label>
+                            <label for="em">Email address</label>
+                            <small class="field-rule">Optional if mobile entered</small>
                         </div>
-                        <p class="sub">Optional if you entered a mobile number.</p>
                         <input id="em" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="150" placeholder="e.g. juan@email.com">
                         <p class="msg" {{ $errors->has('email') ? '' : 'hidden' }}>{{ $errors->first('email') ?: 'Please enter a valid email address or mobile number.' }}</p>
                     </div>
                 </div>
             </div>
 
-            <div class="form-section-box full-col">
+            <div class="form-sec full-col">
                 <div class="form-sec-title">
-                    <img src="{{ asset('images/icons/file-text.svg') }}" alt="" width="20" height="20" aria-hidden="true">
-                    <span>Purpose &amp; Document Details · Layunin ng Request</span>
+                    <img src="{{ asset('images/icons/file-text.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+                    <span>Purpose</span>
                 </div>
 
                 <div class="f {{ $errors->has('purpose') ? 'bad' : '' }}" id="f-purpose" style="margin-bottom:0">
                     <label for="pur">What is this document for? *</label>
-                    <p class="sub">Tap a quick choice or type your purpose.</p>
                     <div class="purpose-chips" role="group" aria-label="Common purposes">
                         @foreach(['Employment requirement', 'Valid ID application', 'School / Scholarship', 'Medical / DSWD assistance', 'Business permit renewal', 'House renovation / repair'] as $preset)
                             <button type="button" class="purpose-chip" data-purpose="{{ $preset }}">{{ $preset }}</button>
                         @endforeach
                     </div>
-                    <input id="pur" name="purpose" value="{{ old('purpose') }}" maxlength="200" placeholder="e.g. Employment requirement" aria-required="true">
+                    <input id="pur" name="purpose" value="{{ old('purpose') }}" maxlength="200" placeholder="Type or select a purpose above" aria-required="true">
                     <p class="msg" {{ $errors->has('purpose') ? '' : 'hidden' }}>{{ $errors->first('purpose') ?: 'Please state your purpose.' }}</p>
                 </div>
 
                 <div id="extra-jobseeker" class="extra-doc-box" hidden>
                     <div class="f {{ $errors->has('years_of_residency') ? 'bad' : '' }}" id="f-years">
-                        <label for="years_of_residency">Years living in Barangay 138 * <small class="field-rule">(Numbers only · 1–120)</small></label>
+                        <label for="years_of_residency">Years living in Barangay 138 *</label>
                         <input type="text" inputmode="numeric" maxlength="3" data-digits-only="3" id="years_of_residency" name="years_of_residency" value="{{ old('years_of_residency', 1) }}">
                         <p class="msg" {{ $errors->has('years_of_residency') ? '' : 'hidden' }}>{{ $errors->first('years_of_residency') ?: 'Enter 1 to 120 years (numbers only).' }}</p>
                     </div>
@@ -254,7 +252,7 @@
                             <p class="msg" {{ $errors->has('business_name') ? '' : 'hidden' }}>{{ $errors->first('business_name') ?: 'Enter the business name.' }}</p>
                         </div>
                         <div class="f" id="f-bizowner">
-                            <label for="owner_or_entity">Owner / Corporation Name (optional)</label>
+                            <label for="owner_or_entity">Owner / Corporation (optional)</label>
                             <input id="owner_or_entity" name="owner_or_entity" value="{{ old('owner_or_entity') }}" maxlength="160" placeholder="Leave blank if same as applicant">
                         </div>
                     </div>
@@ -268,7 +266,7 @@
                 <div id="extra-building" class="extra-doc-box" hidden>
                     <div class="f {{ $errors->has('building_description') ? 'bad' : '' }}" id="f-blddesc">
                         <label for="building_description">Project / Building Description *</label>
-                        <input id="building_description" name="building_description" value="{{ old('building_description') }}" maxlength="200" placeholder="e.g. Two-storey residential house renovation">
+                        <input id="building_description" name="building_description" value="{{ old('building_description') }}" maxlength="200" placeholder="e.g. House renovation">
                         <p class="msg" {{ $errors->has('building_description') ? '' : 'hidden' }}>{{ $errors->first('building_description') ?: 'Describe the construction or repair.' }}</p>
                     </div>
                     <div class="f {{ $errors->has('building_location') ? 'bad' : '' }}" id="f-bldloc" style="margin-bottom:0">
@@ -279,7 +277,7 @@
                 </div>
             </div>
 
-            <div class="nav full-col">
+            <div class="nav full-col" style="margin-top:24px">
                 <button class="btn alt" type="button" data-prev>&larr; Bumalik</button>
                 <button class="btn" type="button" data-next>I-review ang Sagot &rarr;</button>
             </div>
@@ -287,21 +285,16 @@
 
         {{-- STEP 3: REVIEW & SEND --}}
         <div class="step" data-step="3" hidden>
-            <p class="sub"><strong>Suriin muna, Kabarangay:</strong> Siguraduhing tama ang lahat ng detalye bago ipadala.</p>
+            <p class="sub"><strong>Suriin ang iyong detalye bago ipadala.</strong></p>
             <dl id="reviewBox"></dl>
 
-            <div class="alert alert-info" style="display:flex;gap:10px;align-items:flex-start">
-                <img src="{{ asset('images/icons/clock.svg') }}" alt="" width="20" height="20" style="flex:none;margin-top:2px" aria-hidden="true">
-                <div>
-                    <strong>14-Day Request Time Frame:</strong> Valid ang request na ito sa loob ng <strong>14 araw</strong> mula sa pagpapadala at ia-activate pagkatapos ma-validate ng Barangay 138 staff.
-                </div>
-            </div>
+            <p class="sub" style="margin-bottom:16px">Valid for <strong>14 days</strong> from submission once validated by Barangay 138.</p>
 
             @include('partials.captcha')
 
             <label class="chk">
                 <input type="checkbox" id="consent" name="consent" value="1" @checked(old('consent'))>
-                <span>I confirm these details are true and consent to Barangay 138 using them under the Data Privacy Act of 2012.</span>
+                <span>I confirm these details are true and consent under the Data Privacy Act of 2012.</span>
             </label>
             <p class="msg" id="consentMsg" {{ $errors->has('consent') ? '' : 'hidden' }}>
                 {{ $errors->first('consent') ?: 'Please check this box before submitting.' }}

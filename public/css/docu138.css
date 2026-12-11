@@ -440,10 +440,10 @@ section {
 
 .card {
   background: var(--bg);
-  border: 1.5px solid var(--line-mid);
+  border: 1px solid var(--line-mid);
   border-radius: 20px;
-  padding: clamp(24px, 3.4vw, 38px);
-  box-shadow: 0 10px 30px rgba(2, 58, 169, 0.06);
+  padding: clamp(24px, 3.5vw, 36px);
+  box-shadow: 0 4px 20px rgba(11, 15, 26, 0.04);
 }
 
 .sec-head {
@@ -696,7 +696,7 @@ textarea.is-invalid {
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 2px solid var(--line-mid);
+  border: 1.5px solid var(--line-soft);
   border-radius: 16px;
   padding: 18px;
   position: relative;
@@ -711,14 +711,14 @@ textarea.is-invalid {
 
 .opt b {
   display: block;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   color: var(--ink);
 }
 
 .opt small {
   color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.4;
+  font-size: 0.88rem;
+  line-height: 1.55;
   display: block;
   margin-top: 4px;
 }
@@ -887,8 +887,8 @@ textarea.is-invalid {
 
 /* Captcha */
 .captcha-box {
-  background: var(--tint);
-  border: 2px solid var(--line-tint);
+  background: var(--page-tint);
+  border: 1px solid var(--line-soft);
   border-radius: 16px;
   padding: 18px;
   margin-bottom: 18px;
@@ -911,7 +911,7 @@ textarea.is-invalid {
 /* Review Definition List (exact template style) */
 dl {
   margin: 0 0 20px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line-mid);
   border-radius: 14px;
 }
 
@@ -1153,23 +1153,22 @@ dd {
 
 /* How It Works */
 .how {
-  background: var(--blue);
-  background-image: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.12), transparent 55%);
-  color: var(--bg);
+  background: var(--page-tint);
+  color: var(--ink);
 }
 
 .how h2 {
-  color: var(--bg);
+  color: var(--ink);
 }
 
 .how .sec-head p {
-  color: var(--surface-tint);
+  color: var(--muted);
 }
 
 .flow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 18px;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -1182,19 +1181,19 @@ dd {
 }
 
 .flow li {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
   border-radius: 18px;
-  padding: 26px;
+  padding: 24px;
 }
 
 .flow .n {
   display: inline-grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--bg);
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--tint);
   color: var(--blue);
   font: 700 1.15rem "Poppins", sans-serif;
   margin-bottom: 12px;
@@ -1207,32 +1206,35 @@ dd {
 }
 
 .flow p {
-  margin-top: 8px;
-  color: var(--page-tint);
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
-/* Redesigned Civic Footer */
+/* Clean Compact Civic Footer */
 .site-footer {
   background: var(--bg);
   border-top: 1px solid var(--line-soft);
   padding: 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.45fr 0.85fr 1fr;
-  gap: 36px;
-  padding: clamp(40px, 5vw, 56px) clamp(16px, 4vw, 32px);
+.footer-simple {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 28px clamp(16px, 4vw, 32px);
 }
 
 .footer-logo {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
-  font: 700 1.25rem "Poppins", sans-serif;
+  margin-bottom: 4px;
+  font: 700 1.15rem "Poppins", sans-serif;
   color: var(--blue);
 }
 
@@ -1247,58 +1249,37 @@ dd {
 }
 
 .footer-brand p {
-  max-width: 36ch;
-  line-height: 1.6;
-}
-
-.footer-col h4 {
-  font: 700 0.82rem/1.3 "Poppins", sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  margin: 0 0 12px;
-}
-
-.footer-col ul {
-  list-style: none;
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  font-size: 0.88rem;
 }
 
-.footer-col a {
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
   color: var(--muted);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.footer-col a:hover {
+.footer-links a:hover {
   color: var(--blue);
   text-decoration: underline;
 }
 
-.footer-col p {
-  line-height: 1.6;
-  margin-bottom: 4px;
-}
-
-.footer-staff {
-  margin-top: 10px;
-  font-weight: 600;
-}
-
-.footer-staff a {
+.footer-links a.footer-staff-link {
   color: var(--blue);
-  font-weight: 600;
 }
 
 .footer-bottom {
   background: var(--page-tint);
   border-top: 1px solid var(--line-soft);
-  padding: 16px 0;
-  font-size: 0.84rem;
+  padding: 14px 0;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
@@ -1308,13 +1289,6 @@ dd {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-@media (max-width: 760px) {
-  .footer-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
 }
 
 /* Pills */
@@ -1746,7 +1720,7 @@ html.w47 .dside.open {
   flex-direction: column;
   gap: 12px;
   background: var(--bg);
-  border: 1.5px solid var(--line-mid);
+  border: 1.5px solid var(--line-soft);
   border-radius: 18px;
   padding: 22px;
   color: var(--ink);
@@ -1755,7 +1729,7 @@ html.w47 .dside.open {
 
 .svc-card:hover {
   border-color: var(--blue);
-  box-shadow: 0 10px 24px rgba(2, 58, 169, 0.08);
+  box-shadow: 0 8px 20px rgba(2, 58, 169, 0.06);
 }
 
 .svc-icon-box {
@@ -1776,9 +1750,9 @@ html.w47 .dside.open {
 
 .svc-body p {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   margin-top: 4px;
-  line-height: 1.48;
+  line-height: 1.55;
 }
 
 .svc-foot {
@@ -1956,23 +1930,27 @@ html.w47 .dside.open {
   white-space: nowrap;
 }
 
-.form-section-box {
-  background: var(--page-tint);
-  border: 1px solid var(--line-soft);
-  border-radius: 16px;
-  padding: clamp(16px, 2.5vw, 24px);
-  margin-bottom: 18px;
+.form-sec {
+  padding-top: 22px;
+  margin-top: 22px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.form-sec:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
 }
 
 .form-sec-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 0.96rem "Poppins", "Inter", sans-serif;
-  color: var(--blue);
+  font: 700 0.88rem "Poppins", "Inter", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
   margin-bottom: 14px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line-mid);
 }
 
 .field-rule {
@@ -2041,7 +2019,7 @@ html.w47 .dside.open {
 .optional-backup-box {
   margin-top: 18px;
   padding: 16px;
-  border: 1.5px dashed var(--line);
+  border: 1px dashed var(--line-mid);
   border-radius: 16px;
   background: var(--bg);
 }
@@ -2080,17 +2058,29 @@ html.w47 .dside.open {
   margin: 0 auto;
 }
 
-.track-hub {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-  gap: 22px;
-  align-items: start;
+.track-hub-clean {
+  max-width: 740px;
+  margin: 0 auto;
 }
 
-@media (max-width: 880px) {
-  .track-hub {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.track-extras {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.legend-details {
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  padding: 14px 18px;
+}
+
+.legend-details summary {
+  cursor: pointer;
+  font: 700 0.9rem "Inter", sans-serif;
+  color: var(--blue);
 }
 
 .seg-tabs {
