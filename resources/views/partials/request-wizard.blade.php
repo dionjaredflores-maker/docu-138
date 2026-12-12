@@ -68,13 +68,13 @@
                                 value="{{ $doc->slug }}"
                                 data-template="{{ $doc->template }}"
                                 data-name="{{ $doc->name }}"
-                                data-icon="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}"
+                                data-icon="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2"
                                 @checked($chosenSlug === $doc->slug)
                             >
                             <span>
                                 <span class="opt-top">
                                     <span class="opt-icon">
-                                        <img src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                                        <img src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2" alt="" width="22" height="22" decoding="async" aria-hidden="true">
                                     </span>
                                 </span>
                                 <b>{{ $doc->name }}</b>
