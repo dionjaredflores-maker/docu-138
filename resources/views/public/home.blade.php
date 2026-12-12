@@ -68,13 +68,18 @@
     </div>
 </section>
 
-<section id="track" class="band-soft">
+<section id="track" class="band-soft track-band">
     <div class="wrap">
         <div class="card qr-callout">
-            <h2>Kabarangay, i-check ang request mo!</h2>
-            <p class="lead">
-                Gamitin ang iyong QR Code o Reference Number.
-            </p>
+            <div class="qr-callout-main">
+                <div class="svc-icon-box" aria-hidden="true">
+                    <img class="svc-ic" src="{{ asset('images/icons/qr.svg') }}" alt="" width="24" height="24" loading="lazy" decoding="async">
+                </div>
+                <div>
+                    <h2>Kabarangay, i-check ang request mo!</h2>
+                    <p class="lead">Gamitin ang iyong QR Code o Reference Number.</p>
+                </div>
+            </div>
             <div class="btns">
                 <a class="btn" href="{{ route('track') }}">Buksan ang Tracker</a>
                 <a class="btn alt" href="{{ route('track') }}#manual">Reference Number</a>
