@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=19">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=20">
 </head>
 <body @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -195,7 +195,7 @@
     </footer>
 @endauth
 
-<script src="{{ asset('js/docu138.js') }}?v=6" defer></script>
+<script src="{{ asset('js/docu138.js') }}?v=7" defer></script>
 @stack('scripts')
 </body>
 </html>

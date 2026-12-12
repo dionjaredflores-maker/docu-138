@@ -527,7 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = JSON.parse(raw);
         let restored = false;
 
-        if (data.document_slug && form.dataset.preselected !== '1' && !getSelectedDoc()) {
+        if (data.document_slug && form.dataset.preselected !== '1' && form.dataset.startStep === '2' && !getSelectedDoc()) {
           const radio = form.querySelector(`input[name="document_slug"][value="${CSS.escape(data.document_slug)}"]`);
           if (radio) {
             radio.checked = true;
@@ -873,7 +873,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     form.querySelectorAll('[data-prev]').forEach((btn) => {
-      btn.addEventListener('click', () => go(currentStep - 1));
+      btn.addEventListener('click', () => {
+        const targetStep = currentStep - 1;
+        if (targetStep === 1) {
+          form.querySelectorAll('input[name="document_slug"]').forEach((r) => {
+            r.checked = false;
+          });
+          syncDocumentFields();
+        }
+        go(targetStep);
+      });
     });
 
     form.addEventListener('submit', (e) => {

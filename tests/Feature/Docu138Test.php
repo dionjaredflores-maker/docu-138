@@ -97,7 +97,9 @@ class Docu138Test extends TestCase
         $response->assertSee('data-digits-only="11"', false);
         $response->assertSee('14-Day', false);
         $response->assertSee('Piliin ang dokumentong ito');
-        $response->assertSee('Napili na');
+        $response->assertDontSee('Napili na');
+        $response->assertSee('icons/arrow-left.svg', false);
+        $response->assertDontSee('&larr; Back to Home', false);
         $response->assertSee('class="opt-btn"', false);
         $response->assertDontSee('class="opt-badge"', false);
         $response->assertDontSee('Free ·');

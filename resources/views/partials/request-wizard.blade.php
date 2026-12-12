@@ -81,7 +81,6 @@
                                 <small>{{ $doc->description }}</small>
                                 <span class="opt-btn" aria-hidden="true">
                                     <span class="opt-btn-idle">Piliin ang dokumentong ito</span>
-                                    <span class="opt-btn-picked">&#10003; Napili na</span>
                                 </span>
                             </span>
                         </label>

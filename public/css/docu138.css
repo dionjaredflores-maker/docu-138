@@ -750,14 +750,6 @@ textarea.is-invalid {
   box-shadow: 0 4px 12px rgba(2, 58, 169, 0.2);
 }
 
-.opt-btn-picked {
-  display: none !important;
-  background: var(--status-ok-bg);
-  color: var(--status-ok-fg);
-  border: 2px solid var(--status-ok-fg);
-  box-shadow: none;
-}
-
 .opt:hover input:not(:checked) + span .opt-btn-idle {
   filter: brightness(0.94);
   box-shadow: 0 6px 16px rgba(2, 58, 169, 0.26);
@@ -767,14 +759,6 @@ textarea.is-invalid {
   border-color: var(--blue);
   background: var(--tint);
   box-shadow: 0 4px 14px rgba(2, 58, 169, 0.12);
-}
-
-.opt input:checked + span .opt-btn-idle {
-  display: none !important;
-}
-
-.opt input:checked + span .opt-btn-picked {
-  display: flex !important;
 }
 
 .opt input:focus-visible + span {
@@ -1835,13 +1819,28 @@ html.w47 .dside.open {
   padding: clamp(28px, 4vw, 44px) 0 clamp(26px, 4vw, 40px);
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 700;
+.back-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-mid);
+  background: var(--bg);
   text-decoration: none;
-  color: var(--blue);
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.back-icon-btn:hover {
+  background: var(--tint);
+  border-color: var(--blue);
+  transform: translateX(-2px);
+}
+
+.back-icon-btn img {
+  width: 24px;
+  height: 24px;
+  display: block;
 }
 
 .req-header-grid {
