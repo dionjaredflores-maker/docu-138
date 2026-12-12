@@ -102,7 +102,7 @@
 
                 <fieldset class="f full-col {{ $errors->hasAny(['first_name', 'middle_name', 'last_name', 'suffix']) ? 'bad' : '' }}" id="f-name">
                     <div class="field-label-row">
-                        <legend>Full name *</legend>
+                        <legend id="nameLegend">Full name *</legend>
                         <small class="field-rule">Letters only</small>
                     </div>
                     <div class="namegrid">
@@ -134,36 +134,38 @@
                 </fieldset>
 
                 <fieldset class="f full-col {{ $errors->hasAny(['birthdate', 'sex']) ? 'bad' : '' }}" id="f-bday" style="margin-bottom:0">
-                    <legend>Birthdate &amp; Sex *</legend>
-                    <div class="bday-sex-grid">
-                        <div>
-                            <label for="bm" class="sub" style="font-weight:600">Month</label>
-                            <select id="bm" name="birth_month" aria-required="true">
-                                <option value="">Month</option>
-                                @foreach($months as $idx => $monthName)
-                                    <option value="{{ $idx + 1 }}" @selected((string)($birthParts[1] ?? '') === (string)($idx + 1))>{{ $monthName }}</option>
-                                @endforeach
-                            </select>
+                    <legend id="bdayLegend">Sex *</legend>
+                    <div class="bday-sex-grid" id="bdaySexGrid">
+                        <div class="bday-cols" id="bdayCols" hidden>
+                            <div>
+                                <label for="bm" class="sub" style="font-weight:600">Month</label>
+                                <select id="bm" name="birth_month" aria-required="true">
+                                    <option value="">Month</option>
+                                    @foreach($months as $idx => $monthName)
+                                        <option value="{{ $idx + 1 }}" @selected((string)($birthParts[1] ?? '') === (string)($idx + 1))>{{ $monthName }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label for="bd" class="sub" style="font-weight:600">Day</label>
+                                <select id="bd" name="birth_day" aria-required="true">
+                                    <option value="">Day</option>
+                                    @for($day = 1; $day <= 31; $day++)
+                                        <option value="{{ $day }}" @selected((string)($birthParts[2] ?? '') === (string)$day)>{{ $day }}</option>
+                                    @endfor
+                                </select>
+                            </div>
+                            <div>
+                                <label for="by" class="sub" style="font-weight:600">Year</label>
+                                <select id="by" name="birth_year" aria-required="true">
+                                    <option value="">Year</option>
+                                    @for($yr = (int) date('Y') - 1; $yr >= 1910; $yr--)
+                                        <option value="{{ $yr }}" @selected((string)($birthParts[0] ?? '') === (string)$yr)>{{ $yr }}</option>
+                                    @endfor
+                                </select>
+                            </div>
                         </div>
-                        <div>
-                            <label for="bd" class="sub" style="font-weight:600">Day</label>
-                            <select id="bd" name="birth_day" aria-required="true">
-                                <option value="">Day</option>
-                                @for($day = 1; $day <= 31; $day++)
-                                    <option value="{{ $day }}" @selected((string)($birthParts[2] ?? '') === (string)$day)>{{ $day }}</option>
-                                @endfor
-                            </select>
-                        </div>
-                        <div>
-                            <label for="by" class="sub" style="font-weight:600">Year</label>
-                            <select id="by" name="birth_year" aria-required="true">
-                                <option value="">Year</option>
-                                @for($yr = (int) date('Y') - 1; $yr >= 1910; $yr--)
-                                    <option value="{{ $yr }}" @selected((string)($birthParts[0] ?? '') === (string)$yr)>{{ $yr }}</option>
-                                @endfor
-                            </select>
-                        </div>
-                        <div class="sex-col">
+                        <div class="sex-col" id="sexCol">
                             <label for="sex" class="sub" style="font-weight:600">Sex</label>
                             <select id="sex" name="sex" aria-required="true">
                                 <option value="">Piliin</option>
@@ -173,7 +175,7 @@
                         </div>
                     </div>
                     <p class="msg" {{ $errors->hasAny(['birthdate', 'sex']) ? '' : 'hidden' }}>
-                        {{ $errors->first('birthdate') ?: $errors->first('sex') ?: 'Piliin ang birthdate at sex mo.' }}
+                        {{ $errors->first('birthdate') ?: $errors->first('sex') ?: 'Piliin ang hinihinging detalye.' }}
                     </p>
                 </fieldset>
             </div>
@@ -214,18 +216,7 @@
             <div class="form-sec full-col">
                 <div class="form-sec-title">
                     <img src="{{ asset('images/icons/file-text.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-                    <span>Purpose ng Request</span>
-                </div>
-
-                <div class="f {{ $errors->has('purpose') ? 'bad' : '' }}" id="f-purpose" style="margin-bottom:0">
-                    <label for="pur">Para saan ang document na ito? *</label>
-                    <div class="purpose-chips" role="group" aria-label="Common purposes">
-                        @foreach(['Employment requirement', 'Valid ID application', 'School / Scholarship', 'Medical / DSWD assistance', 'Business permit renewal', 'House renovation / repair'] as $preset)
-                            <button type="button" class="purpose-chip" data-purpose="{{ $preset }}">{{ $preset }}</button>
-                        @endforeach
-                    </div>
-                    <input id="pur" name="purpose" value="{{ old('purpose') }}" maxlength="200" placeholder="I-type o pumili ng purpose sa itaas" aria-required="true">
-                    <p class="msg" {{ $errors->has('purpose') ? '' : 'hidden' }}>{{ $errors->first('purpose') ?: 'Ilagay kung para saan gagamitin ang document.' }}</p>
+                    <span id="docSecTitle">Purpose ng Request</span>
                 </div>
 
                 <div id="extra-jobseeker" class="extra-doc-box" hidden>
@@ -234,7 +225,7 @@
                         <input type="text" inputmode="numeric" maxlength="3" data-digits-only="3" id="years_of_residency" name="years_of_residency" value="{{ old('years_of_residency', 1) }}">
                         <p class="msg" {{ $errors->has('years_of_residency') ? '' : 'hidden' }}>{{ $errors->first('years_of_residency') ?: 'Ilagay ang 1 to 120 years (numbers only).' }}</p>
                     </div>
-                    <label class="chk">
+                    <label class="chk" style="margin-bottom:0">
                         <input type="checkbox" id="oath_accepted" name="oath_accepted" value="1" @checked(old('oath_accepted'))>
                         <span><b>RA 11261 Oath of Undertaking:</b> Kumpirmado kong first-time job seeker ako at pipirma ako sa oath sa Barangay 138 Hall.</span>
                     </label>
@@ -263,7 +254,7 @@
                 <div id="extra-building" class="extra-doc-box" hidden>
                     <div class="f {{ $errors->has('building_description') ? 'bad' : '' }}" id="f-blddesc">
                         <label for="building_description">Project / Building Description *</label>
-                        <input id="building_description" name="building_description" value="{{ old('building_description') }}" maxlength="200" placeholder="e.g. House renovation">
+                        <input id="building_description" name="building_description" value="{{ old('building_description') }}" maxlength="200" placeholder="e.g. Two-storey residential house renovation">
                         <p class="msg" {{ $errors->has('building_description') ? '' : 'hidden' }}>{{ $errors->first('building_description') ?: 'I-describe ang ipapagawa o ire-renovate.' }}</p>
                     </div>
                     <div class="f {{ $errors->has('building_location') ? 'bad' : '' }}" id="f-bldloc" style="margin-bottom:0">
@@ -271,6 +262,47 @@
                         <input id="building_location" name="building_location" value="{{ old('building_location') }}" maxlength="255">
                         <p class="msg" {{ $errors->has('building_location') ? '' : 'hidden' }}>{{ $errors->first('building_location') ?: 'Ilagay ang location ng construction.' }}</p>
                     </div>
+                </div>
+
+                <div id="extra-closure" class="extra-doc-box" hidden>
+                    <div class="form-grid-2">
+                        <div class="f {{ $errors->has('business_name') ? 'bad' : '' }}" id="f-clsbiz">
+                            <label for="closure_business_name">Business Name *</label>
+                            <input id="closure_business_name" name="business_name" value="{{ old('business_name') }}" maxlength="160" placeholder="e.g. J&E Enterprises">
+                            <p class="msg" {{ $errors->has('business_name') ? '' : 'hidden' }}>{{ $errors->first('business_name') ?: 'Ilagay ang pangalan ng negosyo.' }}</p>
+                        </div>
+                        <div class="f {{ $errors->has('closure_date') ? 'bad' : '' }}" id="f-clsdate">
+                            <label for="closure_date">Date Business Closed *</label>
+                            <input type="date" id="closure_date" name="closure_date" value="{{ old('closure_date') }}">
+                            <p class="msg" {{ $errors->has('closure_date') ? '' : 'hidden' }}>{{ $errors->first('closure_date') ?: 'Piliin kung kailan nagsara ang negosyo.' }}</p>
+                        </div>
+                    </div>
+                    <div class="f {{ $errors->has('business_address') ? 'bad' : '' }}" id="f-clsaddr" style="margin-bottom:0">
+                        <label for="closure_business_address">Business Address sa Barangay 138 *</label>
+                        <input id="closure_business_address" name="business_address" value="{{ old('business_address') }}" maxlength="255" placeholder="e.g. 128-130 Nepa St., Balut, Tondo, Manila">
+                        <p class="msg" {{ $errors->has('business_address') ? '' : 'hidden' }}>{{ $errors->first('business_address') ?: 'Ilagay ang address ng negosyo.' }}</p>
+                    </div>
+                </div>
+
+                <div class="f {{ $errors->has('purpose') ? 'bad' : '' }}" id="f-purpose" style="margin-bottom:0">
+                    <label for="pur">Para saan ang document na ito? *</label>
+                    <div class="purpose-chips" role="group" aria-label="Common purposes">
+                        @php($purposePresets = [
+                            ['label' => 'Employment requirement', 'for' => 'clearance,certificate'],
+                            ['label' => 'Valid ID application', 'for' => 'clearance,certificate'],
+                            ['label' => 'School / Scholarship', 'for' => 'indigency,certificate'],
+                            ['label' => 'DSWD Medical / Financial Assistance', 'for' => 'indigency'],
+                            ['label' => 'Secure Zoning & Building Permit', 'for' => 'building'],
+                            ['label' => 'House renovation / repair', 'for' => 'building'],
+                            ['label' => 'Any legal purposes it may serve', 'for' => 'closure,clearance,certificate'],
+                            ['label' => 'BIR / DTI Business Closure', 'for' => 'closure'],
+                        ])
+                        @foreach($purposePresets as $preset)
+                            <button type="button" class="purpose-chip" data-purpose="{{ $preset['label'] }}" data-for="{{ $preset['for'] }}">{{ $preset['label'] }}</button>
+                        @endforeach
+                    </div>
+                    <input id="pur" name="purpose" value="{{ old('purpose') }}" maxlength="200" placeholder="I-type o pumili ng purpose sa itaas" aria-required="true">
+                    <p class="msg" {{ $errors->has('purpose') ? '' : 'hidden' }}>{{ $errors->first('purpose') ?: 'Ilagay kung para saan gagamitin ang document.' }}</p>
                 </div>
             </div>
 

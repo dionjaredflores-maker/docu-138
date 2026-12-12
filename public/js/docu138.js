@@ -443,14 +443,56 @@ document.addEventListener('DOMContentLoaded', () => {
         form.action = form.dataset.baseAction.replace('__SLUG__', slug);
       }
 
-      ['jobseeker', 'business', 'building'].forEach((name) => {
-        const box = document.getElementById(`extra-${name}`);
-        if (!box) return;
-        const match = tpl === name;
-        box.hidden = !match;
-        box.querySelectorAll('input, select, textarea').forEach((inp) => {
-          inp.disabled = !match;
+      const toggleGroup = (el, visible) => {
+        if (!el) return;
+        el.hidden = !visible;
+        el.querySelectorAll('input, select, textarea').forEach((inp) => {
+          inp.disabled = !visible;
         });
+      };
+
+      ['jobseeker', 'business', 'building', 'closure'].forEach((name) => {
+        toggleGroup(document.getElementById(`extra-${name}`), tpl === name);
+      });
+
+      const needsBirthdate = tpl === 'jobseeker';
+      const needsSex = tpl !== 'business';
+      const needsHomeAddress = ['clearance', 'certificate', 'indigency', 'jobseeker'].includes(tpl);
+      const needsPurpose = !['jobseeker', 'business'].includes(tpl);
+
+      const bdayField = document.getElementById('f-bday');
+      const bdayCols = document.getElementById('bdayCols');
+      const sexCol = document.getElementById('sexCol');
+      const bdaySexGrid = document.getElementById('bdaySexGrid');
+      const bdayLegend = document.getElementById('bdayLegend');
+      const nameLegend = document.getElementById('nameLegend');
+      const docSecTitle = document.getElementById('docSecTitle');
+
+      toggleGroup(bdayCols, needsBirthdate);
+      toggleGroup(sexCol, needsSex);
+      if (bdayField) bdayField.hidden = !needsBirthdate && !needsSex;
+      if (bdaySexGrid) bdaySexGrid.classList.toggle('sex-only', needsSex && !needsBirthdate);
+      if (bdayLegend) bdayLegend.textContent = needsBirthdate ? 'Birthdate & Sex *' : 'Sex *';
+      if (nameLegend) {
+        nameLegend.textContent = tpl === 'closure'
+          ? 'Owner Full Name *'
+          : (tpl === 'business' ? 'Applicant / Representative Name *' : 'Full name *');
+      }
+      if (docSecTitle) {
+        docSecTitle.textContent = {
+          business: 'Business Permit Details',
+          building: 'Building Permit Details',
+          closure: 'Business Closure Details',
+          jobseeker: 'First Time Job Seeker Details',
+        }[tpl] || 'Purpose ng Request';
+      }
+
+      toggleGroup(document.getElementById('f-addr'), needsHomeAddress);
+      toggleGroup(document.getElementById('f-purpose'), needsPurpose);
+
+      document.querySelectorAll('.purpose-chip[data-for]').forEach((chip) => {
+        const list = (chip.dataset.for || '').split(',').filter(Boolean);
+        chip.hidden = tpl !== '' && list.length > 0 && !list.includes(tpl);
       });
     };
 
@@ -497,7 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
       'first_name', 'middle_name', 'last_name', 'suffix', 'sex',
       'birth_month', 'birth_day', 'birth_year', 'address', 'phone', 'email',
       'purpose', 'years_of_residency', 'business_name', 'owner_or_entity',
-      'business_address', 'building_description', 'building_location',
+      'business_address', 'closure_date', 'building_description', 'building_location',
     ];
 
     const saveDraft = () => {
@@ -508,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
           data.document_slug = doc.value;
         }
         draftFields.forEach((name) => {
-          const el = form.querySelector(`[name="${name}"]`);
+          const el = form.querySelector(`[name="${name}"]:not([disabled])`) || form.querySelector(`[name="${name}"]`);
           if (el && el.value.trim() !== '') {
             data[name] = el.value;
           }
@@ -536,12 +578,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         draftFields.forEach((name) => {
           if (!data[name]) return;
-          const el = form.querySelector(`[name="${name}"]`);
-          if (el && !el.value) {
-            el.value = data[name];
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-            restored = true;
-          }
+          form.querySelectorAll(`[name="${name}"]`).forEach((el) => {
+            if (!el.value) {
+              el.value = data[name];
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+              restored = true;
+            }
+          });
         });
 
         if (restored && draftNotice) {
@@ -722,29 +765,45 @@ document.addEventListener('DOMContentLoaded', () => {
           setBad('f-name', false);
         }
 
-        const bv = bm.value && bd.value && by.value;
-        let bok = false;
-        if (bv) {
-          const dt = new Date(Number(by.value), Number(bm.value) - 1, Number(bd.value));
-          bok = dt.getFullYear() === Number(by.value)
-            && dt.getMonth() === Number(bm.value) - 1
-            && dt.getDate() === Number(bd.value)
-            && dt < new Date();
-        }
-        const sexEl = document.getElementById('sex');
-        if (!bok || !sexEl.value) {
-          const msg = !bok
-            ? (bv ? 'Hindi valid ang date na ito. Paki-check ang araw.' : 'Piliin ang birth date at sex mo.')
-            : 'Piliin kung Male o Female.';
-          fail('f-bday', !bok ? (bv ? '#bd' : '#bm') : '#sex', msg);
-        } else {
-          setBad('f-bday', false);
-          syncBirthdate();
+        const checked = getSelectedDoc();
+        const tpl = checked ? checked.dataset.template : '';
+
+        if (tpl === 'jobseeker') {
+          const bv = bm.value && bd.value && by.value;
+          let bok = false;
+          if (bv) {
+            const dt = new Date(Number(by.value), Number(bm.value) - 1, Number(bd.value));
+            bok = dt.getFullYear() === Number(by.value)
+              && dt.getMonth() === Number(bm.value) - 1
+              && dt.getDate() === Number(bd.value)
+              && dt < new Date();
+          }
+          const sexEl = document.getElementById('sex');
+          if (!bok || !sexEl.value) {
+            const msg = !bok
+              ? (bv ? 'Hindi valid ang date na ito. Paki-check ang araw.' : 'Piliin ang birth date at sex mo.')
+              : 'Piliin kung Male o Female.';
+            fail('f-bday', !bok ? (bv ? '#bd' : '#bm') : '#sex', msg);
+          } else {
+            setBad('f-bday', false);
+            syncBirthdate();
+          }
+        } else if (tpl !== 'business') {
+          const sexEl = document.getElementById('sex');
+          if (!sexEl.value) {
+            fail('f-bday', '#sex', 'Piliin kung Male o Female.');
+          } else {
+            setBad('f-bday', false);
+          }
         }
 
-        const addrEl = document.getElementById('addr');
-        if (addrEl.value.trim().length < 6) fail('f-addr', '#addr', 'Ilagay ang kumpletong address sa Barangay 138.');
-        else setBad('f-addr', false);
+        if (['clearance', 'certificate', 'indigency', 'jobseeker'].includes(tpl)) {
+          const addrEl = document.getElementById('addr');
+          if (addrEl.value.trim().length < 6) fail('f-addr', '#addr', 'Ilagay ang kumpletong address sa Barangay 138.');
+          else setBad('f-addr', false);
+        } else {
+          setBad('f-addr', false);
+        }
 
         const phoneEl = document.getElementById('ph');
         const emailEl = document.getElementById('em');
@@ -765,14 +824,16 @@ document.addEventListener('DOMContentLoaded', () => {
           setBad('f-email', false);
         }
 
-        if (purposeInput.value.trim().length < 3) {
-          fail('f-purpose', '#pur', 'Pumili sa mga choices sa itaas o i-type kung para saan ang document.');
+        if (!['jobseeker', 'business'].includes(tpl)) {
+          if (purposeInput.value.trim().length < 3) {
+            fail('f-purpose', '#pur', 'Pumili sa mga choices sa itaas o i-type kung para saan ang document.');
+          } else {
+            setBad('f-purpose', false);
+          }
         } else {
           setBad('f-purpose', false);
         }
 
-        const checked = getSelectedDoc();
-        const tpl = checked ? checked.dataset.template : '';
         if (tpl === 'jobseeker') {
           const yrs = document.getElementById('years_of_residency');
           const oath = document.getElementById('oath_accepted');
@@ -802,6 +863,16 @@ document.addEventListener('DOMContentLoaded', () => {
           else setBad('f-blddesc', false);
           if (bloc.value.trim().length < 6) fail('f-bldloc', '#building_location', 'Ilagay ang location ng construction.');
           else setBad('f-bldloc', false);
+        } else if (tpl === 'closure') {
+          const cbn = document.getElementById('closure_business_name');
+          const cdt = document.getElementById('closure_date');
+          const cba = document.getElementById('closure_business_address');
+          if (cbn.value.trim().length < 2) fail('f-clsbiz', '#closure_business_name', 'Ilagay ang pangalan ng negosyo.');
+          else setBad('f-clsbiz', false);
+          if (!cdt.value) fail('f-clsdate', '#closure_date', 'Piliin kung kailan nagsara ang negosyo.');
+          else setBad('f-clsdate', false);
+          if (cba.value.trim().length < 6) fail('f-clsaddr', '#closure_business_address', 'Ilagay ang business address sa Barangay 138.');
+          else setBad('f-clsaddr', false);
         }
       }
 
@@ -835,27 +906,43 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!reviewEl) return;
       const docOpt = getSelectedDoc();
       const docName = docOpt ? (docOpt.dataset.name || docOpt.value) : 'None';
+      const tpl = docOpt ? docOpt.dataset.template : '';
       const monthName = bm.options[bm.selectedIndex]?.text || '';
       const rows = [
         ['Document', docName + ' (Free)'],
         ['Full name', fullName()],
-        ['Sex', document.getElementById('sex')?.value || ''],
-        ['Birthdate', `${monthName} ${bd.value}, ${by.value}`],
-        ['Home address', document.getElementById('addr')?.value || ''],
-        ['Mobile number', document.getElementById('ph')?.value || 'None'],
-        ['Email', document.getElementById('em')?.value || 'None'],
-        ['Purpose', purposeInput?.value || ''],
       ];
 
-      const tpl = docOpt ? docOpt.dataset.template : '';
+      if (tpl !== 'business') {
+        rows.push(['Sex', document.getElementById('sex')?.value || '']);
+      }
       if (tpl === 'jobseeker') {
+        rows.push(['Birthdate', `${monthName} ${bd.value}, ${by.value}`]);
         rows.push(['Years in Barangay 138', (document.getElementById('years_of_residency')?.value || '') + ' year(s)']);
-      } else if (tpl === 'business') {
+      }
+      if (['clearance', 'certificate', 'indigency', 'jobseeker'].includes(tpl)) {
+        rows.push(['Home address', document.getElementById('addr')?.value || '']);
+      }
+
+      rows.push(['Mobile number', document.getElementById('ph')?.value || 'None']);
+      rows.push(['Email', document.getElementById('em')?.value || 'None']);
+
+      if (tpl === 'business') {
         rows.push(['Business name', document.getElementById('business_name')?.value || '']);
+        const own = document.getElementById('owner_or_entity')?.value?.trim();
+        if (own) rows.push(['Owner / Corporation', own]);
         rows.push(['Business address', document.getElementById('business_address')?.value || '']);
       } else if (tpl === 'building') {
         rows.push(['Building / project', document.getElementById('building_description')?.value || '']);
         rows.push(['Site address', document.getElementById('building_location')?.value || '']);
+      } else if (tpl === 'closure') {
+        rows.push(['Business name', document.getElementById('closure_business_name')?.value || '']);
+        rows.push(['Date business closed', document.getElementById('closure_date')?.value || '']);
+        rows.push(['Business address', document.getElementById('closure_business_address')?.value || '']);
+      }
+
+      if (!['jobseeker', 'business'].includes(tpl)) {
+        rows.push(['Purpose', purposeInput?.value || '']);
       }
 
       reviewEl.innerHTML = rows.map(([k, v]) =>

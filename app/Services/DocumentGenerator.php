@@ -28,6 +28,7 @@ class DocumentGenerator
             'certificate' => $this->renderCertificate($pdf, $req),
             'business' => $this->renderBusinessPermit($pdf, $req),
             'building' => $this->renderBuildingPermit($pdf, $req),
+            'closure' => $this->renderBusinessClosure($pdf, $req),
             default => $this->renderClearance($pdf, $req),
         };
 
@@ -98,30 +99,7 @@ class DocumentGenerator
 
     private function renderClearance(\FPDF $pdf, DocRequest $req): void
     {
-        $res = $req->resident;
-        $this->startOfficialPage($pdf);
-        $this->renderTitle($pdf, 'BARANGAY CLEARANCE');
-
-        $pdf->SetFont('Times', 'I', 12);
-        $pdf->Cell(0, 7, 'To Whom It May Concern:', 0, 1);
-        $pdf->Ln(5);
-
-        $pdf->SetFont('Times', '', 12);
-        $name = strtoupper($res->fullName());
-        $address = $res->address;
-        $heShe = $res->pronounSubject();
-        $hisHer = $res->pronounPossessive();
-
-        $pdf->MultiCell(0, 7, $this->enc("        This is to certify that {$name}, born on {$res->birthdate->format('F j, Y')}, is a bona fide resident of Barangay 138, Zone 12, District 1, presently residing at {$address}."));
-        $pdf->Ln(4);
-        $pdf->MultiCell(0, 7, $this->enc("        {$heShe} is a person of good moral character and law-abiding citizen. As per record, no derogatory nor criminal record has been filed in this Barangay as of this date."));
-        $pdf->Ln(4);
-        $pdf->MultiCell(0, 7, $this->enc("        This clearance is being issued upon the request of the above-named person in connection with {$hisHer} application for {$req->purpose}."));
-        $pdf->Ln(4);
-        $pdf->MultiCell(0, 7, $this->enc('        Given this ' . now()->format('jS') . ' day of ' . now()->format('F, Y') . ' at City of Manila, Philippines.'));
-
-        $this->renderChairmanSignature($pdf, 'THIS CLEARANCE IS VALID FOR ONLY THREE (3) MONTHS.');
-        $this->renderDocumentFooter($pdf, $req);
+        $this->renderResidentCertification($pdf, $req, 'BARANGAY CLEARANCE');
     }
 
     private function renderIndigency(\FPDF $pdf, DocRequest $req): void
@@ -156,9 +134,17 @@ class DocumentGenerator
 
     private function renderCertificate(\FPDF $pdf, DocRequest $req): void
     {
+        $this->renderResidentCertification($pdf, $req, 'BARANGAY CERTIFICATE');
+    }
+
+    /**
+     * Shared official Barangay 138 template used by both Barangay Clearance and Barangay Certificate.
+     */
+    private function renderResidentCertification(\FPDF $pdf, DocRequest $req, string $heading): void
+    {
         $res = $req->resident;
         $this->startOfficialPage($pdf);
-        $this->renderTitle($pdf, 'BARANGAY CERTIFICATE');
+        $this->renderTitle($pdf, $heading);
 
         $pdf->SetFont('Times', 'I', 12);
         $pdf->Cell(0, 7, 'To Whom It May Concern:', 0, 1);
@@ -242,11 +228,46 @@ class DocumentGenerator
         $this->renderDocumentFooter($pdf, $req);
     }
 
+    private function renderBusinessClosure(\FPDF $pdf, DocRequest $req): void
+    {
+        $res = $req->resident;
+        $extra = $req->extra_data ?? [];
+        $ownerUpper = strtoupper($res->fullName());
+        $businessUpper = strtoupper($extra['business_name'] ?? 'REGISTERED BUSINESS');
+        $businessAddress = $extra['business_address'] ?? $res->address;
+        $closureDateRaw = $extra['closure_date'] ?? null;
+        $closureDateUpper = $closureDateRaw
+            ? strtoupper(\Carbon\Carbon::parse($closureDateRaw)->format('F j, Y'))
+            : strtoupper(now()->format('F j, Y'));
+
+        $this->startOfficialPage($pdf);
+        $this->renderTitle($pdf, 'BARANGAY BUSINESS CLOSURE');
+
+        $pdf->SetFont('Times', 'I', 12);
+        $pdf->Cell(0, 7, 'To Whom It May Concern:', 0, 1);
+        $pdf->Ln(5);
+
+        $pdf->SetFont('Times', '', 12);
+        $pdf->MultiCell(0, 7, $this->enc("        This is to certify that {$ownerUpper}, OWNER OF {$businessUpper} located at {$businessAddress}, has closed the operation of said business on {$closureDateUpper}."));
+        $pdf->Ln(4);
+        $pdf->MultiCell(0, 7, $this->enc("        This clearance is being issued upon the request of the above-named person in connection with {$res->pronounPossessive()} application for {$req->purpose}."));
+        $pdf->Ln(4);
+        $pdf->MultiCell(0, 7, $this->enc('        Given this ' . now()->format('jS') . ' day of ' . now()->format('F, Y') . ' at City of Manila, Philippines.'));
+
+        $this->renderChairmanSignature($pdf, 'THIS CLEARANCE IS VALID FOR ONLY THREE (3) MONTHS.');
+        $this->renderDocumentFooter($pdf, $req);
+    }
+
     private function renderJobSeeker(\FPDF $pdf, DocRequest $req): void
     {
         $res = $req->resident;
         $extra = $req->extra_data ?? [];
         $name = $res->fullName();
+        $prefix = match (strtolower((string) $res->sex)) {
+            'male' => 'Mr.',
+            'female' => 'Ms.',
+            default => 'Mr./Ms.',
+        };
         $age = $res->age();
         $years = $extra['years_of_residency'] ?? $res->years_of_residency ?? 1;
         $todayFull = now()->format('F j, Y');
@@ -262,7 +283,7 @@ class DocumentGenerator
         $pdf->Ln(4);
 
         $pdf->SetFont('Times', '', 11.5);
-        $pdf->MultiCell(0, 7, $this->enc("This is to certify that Mr./Ms. {$name}, {$age} years of age, and a BONAFIDE RESIDENT of this barangay, with residence at {$res->address} for {$years} year(s), is a qualified availee of RA 11261 or the First Time Job Seekers Act of 2019."));
+        $pdf->MultiCell(0, 7, $this->enc("This is to certify that {$prefix} {$name}, {$age} years of age, and a BONAFIDE RESIDENT of this barangay, with residence at {$res->address} for {$years} year(s), is a qualified availee of RA 11261 or the First Time Job Seekers Act of 2019."));
         $pdf->Ln(4);
         $pdf->MultiCell(0, 7, $this->enc('I further certify that the holder/bearer was informed of his/her rights, including the duties and responsibilities accorded by RA 11261 through the Oath of Undertaking he/she has signed and executed in the presence of our Barangay Official/s.'));
         $pdf->Ln(4);

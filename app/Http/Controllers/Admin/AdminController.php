@@ -460,36 +460,41 @@ class AdminController extends Controller
     {
         $type = DocumentType::findOrFail($r->input('document_type_id'));
 
+        $tpl = $type->template;
         $rules = [
             'document_type_id' => ['required', 'exists:document_types,id'],
             'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
             'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\s\.\-\']*$/u'],
             'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
             'suffix' => ['nullable', 'string', 'max:15', 'regex:/^[\pL\s\.\-IVX]*$/ui'],
-            'sex' => ['required', 'in:Male,Female'],
-            'birthdate' => ['required', 'date', 'after:1900-01-01', 'before:today'],
-            'address' => ['required', 'string', 'min:6', 'max:255'],
-            'purpose' => ['required', 'string', 'min:3', 'max:200'],
+            'sex' => [$tpl === 'business' ? 'nullable' : 'required', 'in:Male,Female'],
+            'birthdate' => [$tpl === 'jobseeker' ? 'required' : 'nullable', 'date', 'after:1900-01-01', 'before:today'],
+            'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255'],
+            'purpose' => [in_array($tpl, ['jobseeker', 'business'], true) ? 'nullable' : 'required', 'string', 'min:3', 'max:200'],
             'email' => ['nullable', 'email', 'max:150'],
             'phone' => ['nullable', 'digits:11', 'regex:/^09\d{9}$/'],
             'proof_type' => ['required', 'string', 'max:100'],
         ];
 
-        if ($type->template === 'jobseeker') {
+        if ($tpl === 'jobseeker') {
             $rules['years_of_residency'] = ['required', 'integer', 'min:1', 'max:120'];
-        } elseif ($type->template === 'business') {
+        } elseif ($tpl === 'business') {
             $rules['business_name'] = ['required', 'string', 'max:160'];
             $rules['business_address'] = ['required', 'string', 'max:255'];
             $rules['owner_or_entity'] = ['nullable', 'string', 'max:160'];
-        } elseif ($type->template === 'building') {
+        } elseif ($tpl === 'building') {
             $rules['building_description'] = ['required', 'string', 'max:200'];
             $rules['building_location'] = ['required', 'string', 'max:255'];
+        } elseif ($tpl === 'closure') {
+            $rules['business_name'] = ['required', 'string', 'max:160'];
+            $rules['business_address'] = ['required', 'string', 'max:255'];
+            $rules['closure_date'] = ['required', 'date', 'after:1950-01-01'];
         }
 
         $d = $r->validate($rules);
         $pin = (string) random_int(100000, 999999);
 
-        $extraData = match ($type->template) {
+        $extraData = match ($tpl) {
             'jobseeker' => ['years_of_residency' => (int) $d['years_of_residency'], 'oath_accepted' => true],
             'business' => [
                 'business_name' => trim($d['business_name']),
@@ -500,18 +505,28 @@ class AdminController extends Controller
                 'building_description' => trim($d['building_description']),
                 'building_location' => trim($d['building_location']),
             ],
+            'closure' => [
+                'business_name' => trim($d['business_name']),
+                'business_address' => trim($d['business_address']),
+                'closure_date' => $d['closure_date'],
+            ],
             default => null,
         };
 
-        $req = DB::transaction(function () use ($d, $type, $pin, $extraData, $r, $guard) {
+        $resolvedAddress = trim((string) ($d['address'] ?? ($d['business_address'] ?? ($d['building_location'] ?? ''))));
+        $resolvedPurpose = filled($d['purpose'] ?? null)
+            ? trim((string) $d['purpose'])
+            : ($tpl === 'jobseeker' ? 'First Time Job Seeker Assistance (RA 11261)' : 'Business Permit');
+
+        $req = DB::transaction(function () use ($d, $type, $pin, $extraData, $r, $guard, $resolvedAddress, $resolvedPurpose) {
             $res = Resident::create([
                 'first_name' => trim($d['first_name']),
                 'middle_name' => filled($d['middle_name'] ?? null) ? trim($d['middle_name']) : null,
                 'last_name' => trim($d['last_name']),
                 'suffix' => filled($d['suffix'] ?? null) ? trim($d['suffix']) : null,
-                'sex' => $d['sex'],
-                'birthdate' => $d['birthdate'],
-                'address' => trim($d['address']),
+                'sex' => $d['sex'] ?? null,
+                'birthdate' => $d['birthdate'] ?? null,
+                'address' => $resolvedAddress,
                 'years_of_residency' => isset($d['years_of_residency']) ? (int) $d['years_of_residency'] : null,
                 'email' => $d['email'] ?? null,
                 'phone' => $d['phone'] ?? null,
@@ -530,7 +545,7 @@ class AdminController extends Controller
                 'pin_hash' => Hash::make($pin),
                 'resident_id' => $res->id,
                 'document_type_id' => $type->id,
-                'purpose' => trim($d['purpose']),
+                'purpose' => $resolvedPurpose,
                 'extra_data' => $extraData,
                 'status' => 'Under Verification',
                 'proof_type' => $d['proof_type'],

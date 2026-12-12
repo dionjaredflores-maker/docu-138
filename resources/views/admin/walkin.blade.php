@@ -50,17 +50,18 @@
 
         <div class="form-grid-2">
             <div class="f">
-                <label>Sex *</label>
-                <select name="sex" required>
+                <label>Sex</label>
+                <select name="sex">
+                    <option value="">Unspecified</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                 </select>
             </div>
-            <div class="f"><label>Birthdate *</label><input type="date" name="birthdate" value="{{ old('birthdate') }}" required></div>
+            <div class="f"><label>Birthdate (required for First Time Job Seeker)</label><input type="date" id="walkinBirthdate" name="birthdate" value="{{ old('birthdate') }}"></div>
         </div>
 
-        <div class="f"><label>Address in Barangay 138 *</label><input name="address" value="{{ old('address') }}" required></div>
-        <div class="f"><label>Purpose *</label><input name="purpose" value="{{ old('purpose') }}" required></div>
+        <div class="f"><label>Address in Barangay 138</label><input id="walkinAddress" name="address" value="{{ old('address') }}"></div>
+        <div class="f"><label>Purpose</label><input id="walkinPurpose" name="purpose" value="{{ old('purpose') }}"></div>
 
         <div class="form-grid-2">
             <div class="f"><label>Mobile (11 digits · 09XXXXXXXXX)</label><input name="phone" value="{{ old('phone') }}" inputmode="numeric" maxlength="11" data-digits-only="11" placeholder="09171234567"></div>
@@ -83,6 +84,13 @@
                 <div><label>Building location *</label><input name="building_location" value="{{ old('building_location') }}"></div>
             </div>
         </div>
+        <div id="walkinExtraClosure" class="f" style="display:none">
+            <div class="form-grid-2">
+                <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}"></div>
+                <div><label>Date business closed *</label><input type="date" name="closure_date" value="{{ old('closure_date') }}"></div>
+            </div>
+            <div class="f" style="margin-bottom:0"><label>Business address *</label><input name="business_address" value="{{ old('business_address') }}"></div>
+        </div>
 
         <button type="submit" class="btn">Save Walk-In Request</button>
     </form>
@@ -92,11 +100,20 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const sel = document.getElementById('document_type_id');
+  const setBox = (id, show) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = show ? 'block' : 'none';
+    el.querySelectorAll('input, select').forEach((inp) => { inp.disabled = !show; });
+  };
   const toggle = () => {
     const tpl = sel.options[sel.selectedIndex]?.dataset?.tpl || '';
-    document.getElementById('walkinExtraJob').style.display = tpl === 'jobseeker' ? 'block' : 'none';
-    document.getElementById('walkinExtraBiz').style.display = tpl === 'business' ? 'block' : 'none';
-    document.getElementById('walkinExtraBldg').style.display = tpl === 'building' ? 'block' : 'none';
+    setBox('walkinExtraJob', tpl === 'jobseeker');
+    setBox('walkinExtraBiz', tpl === 'business');
+    setBox('walkinExtraBldg', tpl === 'building');
+    setBox('walkinExtraClosure', tpl === 'closure');
+    const bd = document.getElementById('walkinBirthdate');
+    if (bd) bd.required = tpl === 'jobseeker';
   };
   sel.addEventListener('change', toggle);
   toggle();

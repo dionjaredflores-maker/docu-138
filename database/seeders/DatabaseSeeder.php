@@ -78,6 +78,17 @@ class DatabaseSeeder extends Seeder
                 'validity_text' => 'Valid for 3 months',
                 'active' => true,
             ],
+            [
+                'name' => 'Business Closure',
+                'slug' => 'business-closure',
+                'description' => 'Barangay clearance na nagpapatunay na nagsara na ang operasyon ng negosyo.',
+                'requirements' => 'Valid ID of Owner; Proof of Business Ownership or Previous Barangay Business Permit',
+                'fee' => 0.00,
+                'processing_days' => 1,
+                'template' => 'closure',
+                'validity_text' => 'Valid for 3 months',
+                'active' => true,
+            ],
         ];
 
         foreach ($types as $type) {

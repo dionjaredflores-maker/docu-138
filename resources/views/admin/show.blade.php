@@ -56,7 +56,7 @@
         <h3 style="margin-bottom:12px">{{ $req->type->name }} (Free of Charge)</h3>
         <dl>
             <div><dt>Applicant</dt><dd>{{ $res->fullName() }}</dd></div>
-            <div><dt>Sex &amp; Birthdate</dt><dd>{{ $res->sex ?? 'Unspecified' }} · {{ $res->birthdate->format('M j, Y') }} ({{ $res->age() }} yrs)</dd></div>
+            <div><dt>Sex &amp; Birthdate</dt><dd>{{ $res->sex ?? 'Unspecified' }}@if($res->birthdate) · {{ $res->birthdate->format('M j, Y') }} ({{ $res->age() }} yrs)@endif</dd></div>
             <div><dt>Home Address</dt><dd>{{ $res->address }}</dd></div>
             <div><dt>Contact</dt><dd>{{ $res->phone ?? 'No mobile' }} · {{ $res->email ?? 'No email' }}</dd></div>
             <div><dt>Purpose</dt><dd>{{ $req->purpose }}</dd></div>

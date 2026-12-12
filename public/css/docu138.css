@@ -564,6 +564,14 @@ textarea.is-invalid {
   margin-bottom: 18px;
 }
 
+.bday-cols {
+  display: contents;
+}
+
+.bday-sex-grid.sex-only {
+  grid-template-columns: minmax(0, 260px);
+}
+
 .form-grid-2:last-child {
   margin-bottom: 0;
 }
@@ -571,7 +579,8 @@ textarea.is-invalid {
 .form-grid-2 > .f,
 .form-grid-2 > div,
 .namegrid > div,
-.bday-sex-grid > div {
+.bday-sex-grid > div,
+.bday-cols > div {
   display: flex;
   flex-direction: column;
   margin-bottom: 0;
@@ -584,7 +593,8 @@ textarea.is-invalid {
 .namegrid > div > input,
 .namegrid > div > select,
 .bday-sex-grid > div > input,
-.bday-sex-grid > div > select {
+.bday-sex-grid > div > select,
+.bday-cols > div > select {
   margin-top: auto;
 }
 
@@ -603,6 +613,15 @@ textarea.is-invalid {
 
 .extra-doc-box {
   margin-top: 18px;
+}
+
+.form-sec .extra-doc-box {
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+.form-sec .extra-doc-box:last-child {
+  margin-bottom: 0;
 }
 
 #f-name.bad input,
@@ -802,7 +821,12 @@ textarea.is-invalid {
 .notice[hidden],
 .offline-bar[hidden],
 .msg[hidden],
-.doc-modal-backdrop[hidden] {
+.doc-modal-backdrop[hidden],
+.purpose-chip[hidden],
+#f-addr[hidden],
+#f-bday[hidden],
+#f-purpose[hidden],
+#bdayCols[hidden] {
   display: none !important;
 }
 

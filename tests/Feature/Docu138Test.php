@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\TotpService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class Docu138Test extends TestCase
@@ -18,6 +19,7 @@ class Docu138Test extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Cache::flush();
         $this->seed(DatabaseSeeder::class);
     }
 
@@ -93,6 +95,8 @@ class Docu138Test extends TestCase
         $response->assertSee('id="wizardStepper"', false);
         $response->assertSee('icons/doc-clearance.svg', false);
         $response->assertSee('icons/doc-building.svg', false);
+        $response->assertSee('icons/doc-closure.svg', false);
+        $response->assertSee('id="extra-closure"', false);
         $response->assertSee('data-alpha-only="1"', false);
         $response->assertSee('data-digits-only="11"', false);
         $response->assertSee('14-Day', false);
@@ -114,6 +118,7 @@ class Docu138Test extends TestCase
             'Barangay Certificate',
             'Business Permit',
             'Building Permit',
+            'Business Closure',
         ] as $docName) {
             $response->assertSee($docName);
             $type = DocumentType::where('name', $docName)->firstOrFail();
@@ -162,21 +167,47 @@ class Docu138Test extends TestCase
             ]));
         $longPhone->assertSessionHasErrors(['phone']);
 
-        // Business, Building, JobSeeker extra validations
+        // Business, Building, Closure, JobSeeker template-tailored validations
         $business = DocumentType::where('slug', 'business-permit')->firstOrFail();
         $this->withSession($this->validCaptchaSession())
-            ->post(route('request.store', $business), $this->basePayload())
+            ->post(route('request.store', $business), $this->basePayload([
+                'sex' => '',
+                'birthdate' => '',
+                'address' => '',
+                'purpose' => '',
+            ]))
             ->assertSessionHasErrors(['business_name', 'business_address']);
+
+        $closure = DocumentType::where('slug', 'business-closure')->firstOrFail();
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $closure), $this->basePayload([
+                'birthdate' => '',
+                'address' => '',
+            ]))
+            ->assertSessionHasErrors(['business_name', 'business_address', 'closure_date']);
 
         $building = DocumentType::where('slug', 'building-permit')->firstOrFail();
         $this->withSession($this->validCaptchaSession())
-            ->post(route('request.store', $building), $this->basePayload())
+            ->post(route('request.store', $building), $this->basePayload([
+                'birthdate' => '',
+                'address' => '',
+            ]))
             ->assertSessionHasErrors(['building_description', 'building_location']);
 
         $job = DocumentType::where('slug', 'first-time-job-seeker')->firstOrFail();
         $this->withSession($this->validCaptchaSession())
-            ->post(route('request.store', $job), $this->basePayload())
-            ->assertSessionHasErrors(['years_of_residency', 'oath_accepted']);
+            ->post(route('request.store', $job), $this->basePayload([
+                'birthdate' => '',
+                'purpose' => '',
+            ]))
+            ->assertSessionHasErrors(['birthdate', 'years_of_residency', 'oath_accepted']);
+
+        // Clearance works without birthdate (matches Barangay Certificate template)
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload([
+                'birthdate' => '',
+            ]))
+            ->assertRedirect(route('request.submitted'));
     }
 
     public function test_unified_request_endpoint_works_with_birthdate_dropdowns(): void
@@ -256,27 +287,47 @@ class Docu138Test extends TestCase
         ]);
     }
 
-    public function test_end_to_end_submission_qr_tracking_validation_and_pdf_generation_for_all_six_types(): void
+    public function test_end_to_end_submission_qr_tracking_validation_and_pdf_generation_for_all_seven_types(): void
     {
         $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
 
         $cases = [
-            'barangay-clearance' => [],
-            'barangay-indigency' => ['purpose' => 'DSWD medical assistance'],
-            'first-time-job-seeker' => ['years_of_residency' => 8, 'oath_accepted' => '1'],
-            'barangay-certificate' => ['purpose' => 'Employment requirements'],
+            'barangay-clearance' => ['birthdate' => ''],
+            'barangay-indigency' => ['purpose' => 'DSWD medical assistance', 'birthdate' => ''],
+            'first-time-job-seeker' => ['years_of_residency' => 8, 'oath_accepted' => '1', 'purpose' => ''],
+            'barangay-certificate' => ['purpose' => 'Employment requirements', 'birthdate' => ''],
             'business-permit' => [
+                'sex' => '',
+                'birthdate' => '',
+                'address' => '',
+                'purpose' => '',
                 'business_name' => 'JCH Trading Corp.',
                 'business_address' => '175 Pahati St. Barangay 138, Tondo, Manila',
                 'owner_or_entity' => 'JCH Realty and Development Inc.',
             ],
             'building-permit' => [
+                'birthdate' => '',
+                'address' => '',
                 'building_description' => '(3) Three storey commercial building',
                 'building_location' => '184 Nepa St. Balut, Tondo, Manila',
             ],
+            'business-closure' => [
+                'birthdate' => '',
+                'address' => '',
+                'business_name' => 'J&E Enterprises',
+                'business_address' => '128-130 Nepa St. Balut, Barangay 138, Tondo, Manila',
+                'closure_date' => '2026-07-23',
+                'purpose' => 'Any legal purposes it may serve',
+            ],
         ];
 
+        $clientIdx = 1;
         foreach ($cases as $slug => $extra) {
+            auth()->logout();
+            $this->flushSession();
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.1.{$clientIdx}"]);
+            $clientIdx++;
+
             $type = DocumentType::where('slug', $slug)->firstOrFail();
             $this->withSession($this->validCaptchaSession())
                 ->post(route('request.store', $type), $this->basePayload(array_merge([

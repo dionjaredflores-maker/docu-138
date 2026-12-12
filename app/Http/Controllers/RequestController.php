@@ -158,31 +158,36 @@ class RequestController extends Controller
                 ->withInput($r->except(['captcha_code']));
         }
 
-        // 5. Strict server-side field validation (alphabetical names, exact 11-digit mobile numbers)
+        // 5. Strict template-tailored server-side field validation
+        $tpl = $type->template;
         $rules = [
             'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
             'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\s\.\-\']*$/u'],
             'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
             'suffix' => ['nullable', 'string', 'max:15', 'regex:/^[\pL\s\.\-IVX]*$/ui'],
-            'sex' => ['required', 'in:Male,Female'],
-            'birthdate' => ['required', 'date', 'after:1900-01-01', 'before:today'],
-            'address' => ['required', 'string', 'min:6', 'max:255'],
-            'purpose' => ['required', 'string', 'min:3', 'max:200'],
+            'sex' => [$tpl === 'business' ? 'nullable' : 'required', 'in:Male,Female'],
+            'birthdate' => [$tpl === 'jobseeker' ? 'required' : 'nullable', 'date', 'after:1900-01-01', 'before:today'],
+            'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255'],
+            'purpose' => [in_array($tpl, ['jobseeker', 'business'], true) ? 'nullable' : 'required', 'string', 'min:3', 'max:200'],
             'email' => ['nullable', 'email', 'max:150', 'required_without:phone'],
             'phone' => ['nullable', 'digits:11', 'regex:/^09\d{9}$/'],
             'consent' => ['accepted'],
         ];
 
-        if ($type->template === 'jobseeker') {
+        if ($tpl === 'jobseeker') {
             $rules['years_of_residency'] = ['required', 'integer', 'min:1', 'max:120'];
             $rules['oath_accepted'] = ['accepted'];
-        } elseif ($type->template === 'business') {
+        } elseif ($tpl === 'business') {
             $rules['business_name'] = ['required', 'string', 'min:2', 'max:160'];
             $rules['business_address'] = ['required', 'string', 'min:6', 'max:255'];
             $rules['owner_or_entity'] = ['nullable', 'string', 'max:160'];
-        } elseif ($type->template === 'building') {
+        } elseif ($tpl === 'building') {
             $rules['building_description'] = ['required', 'string', 'min:3', 'max:200'];
             $rules['building_location'] = ['required', 'string', 'min:6', 'max:255'];
+        } elseif ($tpl === 'closure') {
+            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160'];
+            $rules['business_address'] = ['required', 'string', 'min:6', 'max:255'];
+            $rules['closure_date'] = ['required', 'date', 'after:1950-01-01'];
         }
 
         $d = $r->validate($rules, [
@@ -202,7 +207,7 @@ class RequestController extends Controller
         $pin = (string) random_int(100000, 999999);
         $ipHash = $guard->hashIp($ip);
 
-        $extraData = match ($type->template) {
+        $extraData = match ($tpl) {
             'jobseeker' => [
                 'years_of_residency' => (int) $d['years_of_residency'],
                 'oath_accepted' => true,
@@ -216,18 +221,28 @@ class RequestController extends Controller
                 'building_description' => trim($d['building_description']),
                 'building_location' => trim($d['building_location']),
             ],
+            'closure' => [
+                'business_name' => trim($d['business_name']),
+                'business_address' => trim($d['business_address']),
+                'closure_date' => $d['closure_date'],
+            ],
             default => null,
         };
 
-        $req = DB::transaction(function () use ($d, $type, $pin, $ipHash, $ua, $extraData) {
+        $resolvedAddress = trim((string) ($d['address'] ?? ($d['business_address'] ?? ($d['building_location'] ?? ''))));
+        $resolvedPurpose = filled($d['purpose'] ?? null)
+            ? trim((string) $d['purpose'])
+            : ($tpl === 'jobseeker' ? 'First Time Job Seeker Assistance (RA 11261)' : 'Business Permit');
+
+        $req = DB::transaction(function () use ($d, $type, $pin, $ipHash, $ua, $extraData, $resolvedAddress, $resolvedPurpose) {
             $res = Resident::create([
                 'first_name' => trim($d['first_name']),
                 'middle_name' => filled($d['middle_name'] ?? null) ? trim($d['middle_name']) : null,
                 'last_name' => trim($d['last_name']),
                 'suffix' => filled($d['suffix'] ?? null) ? trim($d['suffix']) : null,
-                'sex' => $d['sex'],
-                'birthdate' => $d['birthdate'],
-                'address' => trim($d['address']),
+                'sex' => $d['sex'] ?? null,
+                'birthdate' => $d['birthdate'] ?? null,
+                'address' => $resolvedAddress,
                 'years_of_residency' => isset($d['years_of_residency']) ? (int) $d['years_of_residency'] : null,
                 'email' => filled($d['email'] ?? null) ? strtolower(trim($d['email'])) : null,
                 'phone' => filled($d['phone'] ?? null) ? trim($d['phone']) : null,
@@ -248,7 +263,7 @@ class RequestController extends Controller
                 'pin_hash' => Hash::make($pin),
                 'resident_id' => $res->id,
                 'document_type_id' => $type->id,
-                'purpose' => trim($d['purpose']),
+                'purpose' => $resolvedPurpose,
                 'extra_data' => $extraData,
                 'status' => 'Submitted',
                 'expires_at' => now()->addDays(DocRequest::VALIDITY_DAYS),
@@ -312,7 +327,7 @@ class RequestController extends Controller
 
     private function activeDocumentTypes()
     {
-        return Cache::remember('docu138:active_types', 300, fn () => DocumentType::where('active', true)->orderBy('id')->get());
+        return Cache::remember('docu138:active_types_v2', 300, fn () => DocumentType::where('active', true)->orderBy('id')->get());
     }
 
     private function normalizeInputs(Request $r): void

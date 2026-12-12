@@ -170,8 +170,13 @@ class SecurityGuardService
                 ->where('created_at', '>=', now()->subDay())
                 ->whereHas('resident', function ($q) use ($resident) {
                     $q->whereRaw('LOWER(first_name) = ?', [strtolower($resident->first_name)])
-                        ->whereRaw('LOWER(last_name) = ?', [strtolower($resident->last_name)])
-                        ->whereDate('birthdate', $resident->birthdate->toDateString());
+                        ->whereRaw('LOWER(last_name) = ?', [strtolower($resident->last_name)]);
+
+                    if ($resident->birthdate) {
+                        $q->whereDate('birthdate', $resident->birthdate->toDateString());
+                    } else {
+                        $q->whereRaw('LOWER(address) = ?', [strtolower($resident->address)]);
+                    }
                 })
                 ->count();
 
