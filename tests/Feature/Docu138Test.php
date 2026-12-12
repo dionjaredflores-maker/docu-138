@@ -603,4 +603,111 @@ class Docu138Test extends TestCase
             ]))
             ->assertRedirect(route('request.submitted'));
     }
+
+    public function test_names_cannot_start_with_special_characters(): void
+    {
+        $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
+        $business = DocumentType::where('slug', 'business-permit')->firstOrFail();
+        $closure = DocumentType::where('slug', 'business-closure')->firstOrFail();
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+        $admin = User::where('email', 'admin@docu138.test')->firstOrFail();
+
+        $leadingBad = ['-Juan', '(Juan', ')Juan', '[Juan', ']Juan', '{Juan', '}Juan', ';Juan', "'Juan", ':Juan', '"Juan', '.Juan', '/Juan', '<Juan', '>Juan', '?Juan'];
+        foreach ($leadingBad as $idx => $badName) {
+            $ip = "10.0.10." . ($idx + 1);
+            $this->withServerVariables(['REMOTE_ADDR' => $ip])
+                ->withSession($this->validCaptchaSession())
+                ->post(route('request.store', $clearance), $this->basePayload([
+                    'first_name' => $badName,
+                ]))
+                ->assertSessionHasErrors(['first_name']);
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.11.1'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload([
+                'middle_name' => '-Santos',
+                'last_name' => '.Cruz',
+                'suffix' => '-Jr.',
+            ]))
+            ->assertSessionHasErrors(['middle_name', 'last_name', 'suffix']);
+
+        // Business Permit & Business Closure reject leading special characters
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.11.2'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $business), $this->basePayload([
+                'sex' => '',
+                'address' => '',
+                'purpose' => '',
+                'business_name' => '-Sari Sari Store',
+                'business_address' => '123 Ampioco St., Barangay 138',
+                'owner_or_entity' => '(Juan Dela Cruz)',
+            ]))
+            ->assertSessionHasErrors(['business_name', 'owner_or_entity']);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.11.3'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $closure), $this->basePayload([
+                'address' => '',
+                'business_name' => '?Closed Biz',
+                'business_address' => '123 Ampioco St., Barangay 138',
+                'closure_date' => '2026-01-15',
+            ]))
+            ->assertSessionHasErrors(['business_name']);
+
+        // Admin staff account creation & release reject leading special characters
+        $this->actingAs($admin)->post(route('admin.users.store'), [
+            'name' => '.Maria Staff',
+            'email' => 'badstaff@docu138.test',
+            'password' => 'secret123',
+            'role' => 'staff',
+        ])->assertSessionHasErrors(['name']);
+
+        $this->actingAs($staff)->post(route('admin.walkin.store'), [
+            'document_type_id' => $clearance->id,
+            'proof_type' => 'Government-issued ID',
+            'first_name' => '-Elena',
+            'last_name' => '/Reyes',
+            'sex' => 'Female',
+            'address' => '200 Nepa St. Barangay 138, Balut, Tondo, Manila',
+            'purpose' => 'Employment',
+        ])->assertSessionHasErrors(['first_name', 'last_name']);
+
+        // Valid names with internal punctuation and numbers in business names still pass
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.11.4'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload([
+                'first_name' => 'Ma. Clara',
+                'middle_name' => "O'Connor",
+                'last_name' => 'Dela-Cruz',
+                'suffix' => 'Jr.',
+            ]))
+            ->assertRedirect(route('request.submitted'));
+
+        $req = DocRequest::latest('id')->firstOrFail();
+        $this->actingAs($staff)->post(route('admin.review', $req))->assertRedirect();
+        $this->actingAs($staff)->post(route('admin.verify', $req), [
+            'decision' => 'approve',
+            'proof_type' => 'Government-issued ID',
+        ])->assertRedirect();
+        $this->actingAs($staff)->get(route('admin.generate', $req))->assertOk();
+        $this->actingAs($staff)->post(route('admin.release', $req), [
+            'released_to' => '-Claimant',
+        ])->assertSessionHasErrors(['released_to']);
+
+        auth()->logout();
+        $this->flushSession();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.11.5'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $business), $this->basePayload([
+                'sex' => '',
+                'address' => '',
+                'purpose' => '',
+                'business_name' => '7-Eleven & J&E Enterprises',
+                'business_address' => '123 Ampioco St., Barangay 138',
+                'owner_or_entity' => 'J&E Corp.',
+            ]))
+            ->assertRedirect(route('request.submitted'));
+    }
 }

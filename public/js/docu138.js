@@ -95,7 +95,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // 4. Real-Time Strict Field Guards (Alphabetical Names & Exact Numeric Counts)
   document.querySelectorAll('[data-alpha-only]').forEach((inp) => {
     inp.addEventListener('input', () => {
-      const cleaned = inp.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\s.\-']/g, '');
+      const cleaned = inp.value
+        .replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\s.\-']/g, '')
+        .replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ]+/, '');
+      if (cleaned !== inp.value) {
+        inp.value = cleaned;
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-no-leading-special]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const cleaned = inp.value.replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/, '');
       if (cleaned !== inp.value) {
         inp.value = cleaned;
       }
@@ -718,7 +729,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return digits;
     };
 
-    const alphaRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s.\-']+$/;
+    const alphaRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s.\-']*$/;
+    const noLeadingSpecialRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ0-9]/;
 
     const validateStep = (n) => {
       let ok = true;
@@ -760,7 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lnEl.classList.toggle('e', lnBad);
 
         if (fnBad || mnBad || lnBad) {
-          fail('f-name', fnBad ? '#fn' : (mnBad ? '#mn' : '#ln'), 'Mga letters lang ang gamitin sa pangalan (minimum 2 letters para sa First & Last name).');
+          fail('f-name', fnBad ? '#fn' : (mnBad ? '#mn' : '#ln'), 'Dapat letter ang simula ng pangalan at walang leading special character (minimum 2 letters para sa First & Last name).');
         } else {
           setBad('f-name', false);
         }
@@ -851,9 +863,12 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         } else if (tpl === 'business') {
           const bn = document.getElementById('business_name');
+          const bo = document.getElementById('owner_or_entity');
           const ba = document.getElementById('business_address');
-          if (bn.value.trim().length < 2) fail('f-bizname', '#business_name', 'Ilagay ang pangalan ng negosyo.');
+          if (bn.value.trim().length < 2 || !noLeadingSpecialRegex.test(bn.value.trim())) fail('f-bizname', '#business_name', 'Ilagay ang pangalan ng negosyo (hindi pwedeng magsimula sa special character).');
           else setBad('f-bizname', false);
+          if (bo && bo.value.trim() !== '' && !noLeadingSpecialRegex.test(bo.value.trim())) fail('f-bizowner', '#owner_or_entity', 'Hindi pwedeng magsimula sa special character ang Owner / Corporation name.');
+          else setBad('f-bizowner', false);
           if (ba.value.trim().length < 6) fail('f-bizaddr', '#business_address', 'Ilagay ang business address sa Barangay 138.');
           else setBad('f-bizaddr', false);
         } else if (tpl === 'building') {
@@ -867,7 +882,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const cbn = document.getElementById('closure_business_name');
           const cdt = document.getElementById('closure_date');
           const cba = document.getElementById('closure_business_address');
-          if (cbn.value.trim().length < 2) fail('f-clsbiz', '#closure_business_name', 'Ilagay ang pangalan ng negosyo.');
+          if (cbn.value.trim().length < 2 || !noLeadingSpecialRegex.test(cbn.value.trim())) fail('f-clsbiz', '#closure_business_name', 'Ilagay ang pangalan ng negosyo (hindi pwedeng magsimula sa special character).');
           else setBad('f-clsbiz', false);
           if (!cdt.value) fail('f-clsdate', '#closure_date', 'Piliin kung kailan nagsara ang negosyo.');
           else setBad('f-clsdate', false);

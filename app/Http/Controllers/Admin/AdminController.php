@@ -437,7 +437,9 @@ class AdminController extends Controller
         abort_unless($req->status === 'Ready for Release', 422);
 
         $d = $r->validate([
-            'released_to' => ['required', 'string', 'min:2', 'max:150'],
+            'released_to' => ['required', 'string', 'min:2', 'max:150', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
+        ], [
+            'released_to.regex' => 'Claimant name must start with a letter and contain alphabetical letters only.',
         ]);
 
         $req->update([
@@ -463,10 +465,10 @@ class AdminController extends Controller
         $tpl = $type->template;
         $rules = [
             'document_type_id' => ['required', 'exists:document_types,id'],
-            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
-            'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\s\.\-\']*$/u'],
-            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\.\-\']+$/u'],
-            'suffix' => ['nullable', 'string', 'max:15', 'regex:/^[\pL\s\.\-IVX]*$/ui'],
+            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
+            'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
+            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
+            'suffix' => ['nullable', 'string', 'max:15', 'regex:/^\pL[\pL\s\.\-]*$/u'],
             'sex' => [$tpl === 'business' ? 'nullable' : 'required', 'in:Male,Female'],
             'birthdate' => [$tpl === 'jobseeker' ? 'required' : 'nullable', 'date', 'after:1900-01-01', 'before:today'],
             'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255'],
@@ -479,19 +481,26 @@ class AdminController extends Controller
         if ($tpl === 'jobseeker') {
             $rules['years_of_residency'] = ['required', 'integer', 'min:1', 'max:120'];
         } elseif ($tpl === 'business') {
-            $rules['business_name'] = ['required', 'string', 'max:160'];
+            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u'];
             $rules['business_address'] = ['required', 'string', 'max:255'];
-            $rules['owner_or_entity'] = ['nullable', 'string', 'max:160'];
+            $rules['owner_or_entity'] = ['nullable', 'string', 'max:160', 'regex:/^[\pL\pN]/u'];
         } elseif ($tpl === 'building') {
             $rules['building_description'] = ['required', 'string', 'max:200'];
             $rules['building_location'] = ['required', 'string', 'max:255'];
         } elseif ($tpl === 'closure') {
-            $rules['business_name'] = ['required', 'string', 'max:160'];
+            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u'];
             $rules['business_address'] = ['required', 'string', 'max:255'];
             $rules['closure_date'] = ['required', 'date', 'after:1950-01-01'];
         }
 
-        $d = $r->validate($rules);
+        $d = $r->validate($rules, [
+            'first_name.regex' => 'First name must start with a letter and contain alphabetical letters only (cannot start with special characters).',
+            'middle_name.regex' => 'Middle name must start with a letter and contain alphabetical letters only (cannot start with special characters).',
+            'last_name.regex' => 'Last name must start with a letter and contain alphabetical letters only (cannot start with special characters).',
+            'suffix.regex' => 'Suffix must start with a letter and contain valid characters only.',
+            'business_name.regex' => 'Business name cannot start with a special character (must start with a letter or number).',
+            'owner_or_entity.regex' => 'Owner / Corporation name cannot start with a special character.',
+        ]);
         $pin = (string) random_int(100000, 999999);
 
         $extraData = match ($tpl) {

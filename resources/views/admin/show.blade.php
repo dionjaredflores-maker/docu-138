@@ -132,7 +132,7 @@
                 @csrf
                 <div class="f">
                     <label for="released_to">Released to (claimant full name)</label>
-                    <input id="released_to" name="released_to" value="{{ old('released_to', $res->fullName()) }}" required>
+                    <input id="released_to" name="released_to" value="{{ old('released_to', $res->fullName()) }}" data-alpha-only="1" required>
                 </div>
                 <button type="submit" class="btn sm" style="width:100%" data-confirm="Confirm that the physical document has been picked up?">Mark as picked up</button>
             </form>

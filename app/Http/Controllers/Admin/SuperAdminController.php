@@ -55,12 +55,12 @@ class SuperAdminController extends Controller
     public function storeUser(Request $r): RedirectResponse
     {
         $d = $r->validate([
-            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\.\-\']+$/u'],
+            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', 'in:staff,super_admin'],
         ], [
-            'name.regex' => 'Full name must contain alphabetical letters only.',
+            'name.regex' => 'Full name must start with a letter and contain alphabetical letters only.',
         ]);
 
         User::create([

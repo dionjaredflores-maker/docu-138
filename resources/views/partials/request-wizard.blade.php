@@ -103,7 +103,7 @@
                 <fieldset class="f full-col {{ $errors->hasAny(['first_name', 'middle_name', 'last_name', 'suffix']) ? 'bad' : '' }}" id="f-name">
                     <div class="field-label-row">
                         <legend id="nameLegend">Full name *</legend>
-                        <small class="field-rule">Letters only</small>
+                        <small class="field-rule">Letters only · starts with a letter</small>
                     </div>
                     <div class="namegrid">
                         <div>
@@ -129,7 +129,7 @@
                         </div>
                     </div>
                     <p class="msg" {{ $errors->hasAny(['first_name', 'middle_name', 'last_name']) ? '' : 'hidden' }}>
-                        {{ $errors->first('first_name') ?: $errors->first('middle_name') ?: $errors->first('last_name') ?: 'Mga letters lang ang gamitin (walang numbers o symbols).' }}
+                        {{ $errors->first('first_name') ?: $errors->first('middle_name') ?: $errors->first('last_name') ?: 'Dapat letter ang simula ng pangalan at walang special character sa unahan.' }}
                     </p>
                 </fieldset>
 
@@ -236,12 +236,13 @@
                     <div class="form-grid-2">
                         <div class="f {{ $errors->has('business_name') ? 'bad' : '' }}" id="f-bizname">
                             <label for="business_name">Business / Trade Name *</label>
-                            <input id="business_name" name="business_name" value="{{ old('business_name') }}" maxlength="160">
+                            <input id="business_name" name="business_name" value="{{ old('business_name') }}" maxlength="160" data-no-leading-special="1">
                             <p class="msg" {{ $errors->has('business_name') ? '' : 'hidden' }}>{{ $errors->first('business_name') ?: 'Ilagay ang pangalan ng negosyo.' }}</p>
                         </div>
-                        <div class="f" id="f-bizowner">
+                        <div class="f {{ $errors->has('owner_or_entity') ? 'bad' : '' }}" id="f-bizowner">
                             <label for="owner_or_entity">Owner / Corporation (optional)</label>
-                            <input id="owner_or_entity" name="owner_or_entity" value="{{ old('owner_or_entity') }}" maxlength="160" placeholder="Iwanang blank kung ikaw mismo ang owner">
+                            <input id="owner_or_entity" name="owner_or_entity" value="{{ old('owner_or_entity') }}" maxlength="160" data-no-leading-special="1" placeholder="Iwanang blank kung ikaw mismo ang owner">
+                            <p class="msg" {{ $errors->has('owner_or_entity') ? '' : 'hidden' }}>{{ $errors->first('owner_or_entity') ?: 'Hindi pwedeng magsimula sa special character.' }}</p>
                         </div>
                     </div>
                     <div class="f {{ $errors->has('business_address') ? 'bad' : '' }}" id="f-bizaddr" style="margin-bottom:0">
@@ -268,7 +269,7 @@
                     <div class="form-grid-2">
                         <div class="f {{ $errors->has('business_name') ? 'bad' : '' }}" id="f-clsbiz">
                             <label for="closure_business_name">Business Name *</label>
-                            <input id="closure_business_name" name="business_name" value="{{ old('business_name') }}" maxlength="160" placeholder="e.g. J&E Enterprises">
+                            <input id="closure_business_name" name="business_name" value="{{ old('business_name') }}" maxlength="160" data-no-leading-special="1" placeholder="e.g. J&E Enterprises">
                             <p class="msg" {{ $errors->has('business_name') ? '' : 'hidden' }}>{{ $errors->first('business_name') ?: 'Ilagay ang pangalan ng negosyo.' }}</p>
                         </div>
                         <div class="f {{ $errors->has('closure_date') ? 'bad' : '' }}" id="f-clsdate">

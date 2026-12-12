@@ -195,7 +195,7 @@
     </footer>
 @endauth
 
-<script src="{{ asset('js/docu138.js') }}?v=8" defer></script>
+<script src="{{ asset('js/docu138.js') }}?v=9" defer></script>
 @stack('scripts')
 </body>
 </html>

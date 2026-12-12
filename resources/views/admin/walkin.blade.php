@@ -45,7 +45,7 @@
             <div><label>First name * (letters only)</label><input name="first_name" value="{{ old('first_name') }}" maxlength="50" data-alpha-only="1" required></div>
             <div><label>Middle name (letters only)</label><input name="middle_name" value="{{ old('middle_name') }}" maxlength="50" data-alpha-only="1"></div>
             <div><label>Last name * (letters only)</label><input name="last_name" value="{{ old('last_name') }}" maxlength="50" data-alpha-only="1" required></div>
-            <div><label>Suffix</label><input name="suffix" value="{{ old('suffix') }}" maxlength="15"></div>
+            <div><label>Suffix</label><input name="suffix" value="{{ old('suffix') }}" maxlength="15" data-alpha-only="1"></div>
         </div>
 
         <div class="form-grid-2">
@@ -74,7 +74,7 @@
         </div>
         <div id="walkinExtraBiz" class="f" style="display:none">
             <div class="form-grid-2">
-                <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}"></div>
+                <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}" data-no-leading-special="1"></div>
                 <div><label>Business address *</label><input name="business_address" value="{{ old('business_address') }}"></div>
             </div>
         </div>
@@ -86,7 +86,7 @@
         </div>
         <div id="walkinExtraClosure" class="f" style="display:none">
             <div class="form-grid-2">
-                <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}"></div>
+                <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}" data-no-leading-special="1"></div>
                 <div><label>Date business closed *</label><input type="date" name="closure_date" value="{{ old('closure_date') }}"></div>
             </div>
             <div class="f" style="margin-bottom:0"><label>Business address *</label><input name="business_address" value="{{ old('business_address') }}"></div>
