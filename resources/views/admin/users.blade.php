@@ -44,7 +44,7 @@
         @csrf
         <div class="form-grid-2">
             <div class="f"><label>Full name (alphabetical letters only)</label><input name="name" maxlength="100" data-alpha-only="1" required></div>
-            <div class="f"><label>Email address</label><input type="email" name="email" required></div>
+            <div class="f"><label>Email address</label><input type="email" name="email" data-no-leading-special="1" required></div>
             <div class="f"><label>Password (at least 8 characters)</label><input type="password" name="password" minlength="8" required></div>
             <div class="f">
                 <label>Role</label>

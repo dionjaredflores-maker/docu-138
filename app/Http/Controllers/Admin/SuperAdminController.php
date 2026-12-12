@@ -56,11 +56,12 @@ class SuperAdminController extends Controller
     {
         $d = $r->validate([
             'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
-            'email' => ['required', 'email', 'unique:users,email'],
+            'email' => ['required', 'email', 'regex:/^[A-Za-z0-9]/', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', 'in:staff,super_admin'],
         ], [
             'name.regex' => 'Full name must start with a letter and contain alphabetical letters only.',
+            'email.regex' => 'Email address cannot start with a special character (must start with a letter or number).',
         ]);
 
         User::create([

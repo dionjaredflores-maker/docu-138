@@ -105,8 +105,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('[data-no-leading-special]').forEach((inp) => {
+    const stripPattern = inp.type === 'email' ? /^[^A-Za-z0-9]+/ : /^[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/;
     inp.addEventListener('input', () => {
-      const cleaned = inp.value.replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/, '');
+      const cleaned = inp.value.replace(stripPattern, '');
       if (cleaned !== inp.value) {
         inp.value = cleaned;
       }
@@ -811,8 +812,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (['clearance', 'certificate', 'indigency', 'jobseeker'].includes(tpl)) {
           const addrEl = document.getElementById('addr');
-          if (addrEl.value.trim().length < 6) fail('f-addr', '#addr', 'Ilagay ang kumpletong address sa Barangay 138.');
-          else setBad('f-addr', false);
+          const addrVal = addrEl.value.trim();
+          if (addrVal.length < 6 || !noLeadingSpecialRegex.test(addrVal)) {
+            fail('f-addr', '#addr', 'Ilagay ang kumpletong address sa Barangay 138 (hindi pwedeng magsimula sa special character).');
+          } else {
+            setBad('f-addr', false);
+          }
         } else {
           setBad('f-addr', false);
         }
@@ -830,8 +835,8 @@ document.addEventListener('DOMContentLoaded', () => {
           setBad('f-phone', false);
         }
 
-        if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-          fail('f-email', '#em', 'Mukhang hindi tama ang email address. Paki-check or leave it blank.');
+        if (em && !/^[A-Za-z0-9][^\s@]*@[^\s@]+\.[^\s@]+$/.test(em)) {
+          fail('f-email', '#em', 'Maglagay ng valid email address (hindi pwedeng magsimula sa special character) or leave it blank.');
         } else {
           setBad('f-email', false);
         }
@@ -869,14 +874,14 @@ document.addEventListener('DOMContentLoaded', () => {
           else setBad('f-bizname', false);
           if (bo && bo.value.trim() !== '' && !noLeadingSpecialRegex.test(bo.value.trim())) fail('f-bizowner', '#owner_or_entity', 'Hindi pwedeng magsimula sa special character ang Owner / Corporation name.');
           else setBad('f-bizowner', false);
-          if (ba.value.trim().length < 6) fail('f-bizaddr', '#business_address', 'Ilagay ang business address sa Barangay 138.');
+          if (ba.value.trim().length < 6 || !noLeadingSpecialRegex.test(ba.value.trim())) fail('f-bizaddr', '#business_address', 'Ilagay ang business address sa Barangay 138 (hindi pwedeng magsimula sa special character).');
           else setBad('f-bizaddr', false);
         } else if (tpl === 'building') {
           const bdesc = document.getElementById('building_description');
           const bloc = document.getElementById('building_location');
           if (bdesc.value.trim().length < 3) fail('f-blddesc', '#building_description', 'I-describe ang ipapagawa o ire-renovate.');
           else setBad('f-blddesc', false);
-          if (bloc.value.trim().length < 6) fail('f-bldloc', '#building_location', 'Ilagay ang location ng construction.');
+          if (bloc.value.trim().length < 6 || !noLeadingSpecialRegex.test(bloc.value.trim())) fail('f-bldloc', '#building_location', 'Ilagay ang location ng construction (hindi pwedeng magsimula sa special character).');
           else setBad('f-bldloc', false);
         } else if (tpl === 'closure') {
           const cbn = document.getElementById('closure_business_name');
@@ -886,7 +891,7 @@ document.addEventListener('DOMContentLoaded', () => {
           else setBad('f-clsbiz', false);
           if (!cdt.value) fail('f-clsdate', '#closure_date', 'Piliin kung kailan nagsara ang negosyo.');
           else setBad('f-clsdate', false);
-          if (cba.value.trim().length < 6) fail('f-clsaddr', '#closure_business_address', 'Ilagay ang business address sa Barangay 138.');
+          if (cba.value.trim().length < 6 || !noLeadingSpecialRegex.test(cba.value.trim())) fail('f-clsaddr', '#closure_business_address', 'Ilagay ang business address sa Barangay 138 (hindi pwedeng magsimula sa special character).');
           else setBad('f-clsaddr', false);
         }
       }

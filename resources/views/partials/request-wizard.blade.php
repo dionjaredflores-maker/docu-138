@@ -189,7 +189,7 @@
                 <div class="form-grid-2">
                     <div class="f full-col {{ $errors->has('address') ? 'bad' : '' }}" id="f-addr">
                         <label for="addr">Home address sa Barangay 138 *</label>
-                        <input id="addr" name="address" value="{{ old('address') }}" autocomplete="street-address" maxlength="255" placeholder="e.g. 123 Ampioco St., Barangay 138, Balut, Tondo" aria-required="true">
+                        <input id="addr" name="address" value="{{ old('address') }}" autocomplete="street-address" maxlength="255" data-no-leading-special="1" placeholder="e.g. 123 Ampioco St., Barangay 138, Balut, Tondo" aria-required="true">
                         <p class="msg" {{ $errors->has('address') ? '' : 'hidden' }}>{{ $errors->first('address') ?: 'Ilagay ang kumpletong address sa Barangay 138.' }}</p>
                     </div>
 
@@ -207,7 +207,7 @@
                             <label for="em">Email address</label>
                             <small class="field-rule">Optional kung may mobile</small>
                         </div>
-                        <input id="em" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="150" placeholder="e.g. juan@email.com">
+                        <input id="em" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="150" data-no-leading-special="1" placeholder="e.g. juan@email.com">
                         <p class="msg" {{ $errors->has('email') ? '' : 'hidden' }}>{{ $errors->first('email') ?: 'Maglagay ng valid email address o mobile number.' }}</p>
                     </div>
                 </div>
@@ -247,7 +247,7 @@
                     </div>
                     <div class="f {{ $errors->has('business_address') ? 'bad' : '' }}" id="f-bizaddr" style="margin-bottom:0">
                         <label for="business_address">Business Address sa Barangay 138 *</label>
-                        <input id="business_address" name="business_address" value="{{ old('business_address') }}" maxlength="255">
+                        <input id="business_address" name="business_address" value="{{ old('business_address') }}" maxlength="255" data-no-leading-special="1">
                         <p class="msg" {{ $errors->has('business_address') ? '' : 'hidden' }}>{{ $errors->first('business_address') ?: 'Ilagay ang address ng negosyo.' }}</p>
                     </div>
                 </div>
@@ -260,7 +260,7 @@
                     </div>
                     <div class="f {{ $errors->has('building_location') ? 'bad' : '' }}" id="f-bldloc" style="margin-bottom:0">
                         <label for="building_location">Construction Location sa Barangay 138 *</label>
-                        <input id="building_location" name="building_location" value="{{ old('building_location') }}" maxlength="255">
+                        <input id="building_location" name="building_location" value="{{ old('building_location') }}" maxlength="255" data-no-leading-special="1">
                         <p class="msg" {{ $errors->has('building_location') ? '' : 'hidden' }}>{{ $errors->first('building_location') ?: 'Ilagay ang location ng construction.' }}</p>
                     </div>
                 </div>
@@ -280,7 +280,7 @@
                     </div>
                     <div class="f {{ $errors->has('business_address') ? 'bad' : '' }}" id="f-clsaddr" style="margin-bottom:0">
                         <label for="closure_business_address">Business Address sa Barangay 138 *</label>
-                        <input id="closure_business_address" name="business_address" value="{{ old('business_address') }}" maxlength="255" placeholder="e.g. 128-130 Nepa St., Balut, Tondo, Manila">
+                        <input id="closure_business_address" name="business_address" value="{{ old('business_address') }}" maxlength="255" data-no-leading-special="1" placeholder="e.g. 128-130 Nepa St., Balut, Tondo, Manila">
                         <p class="msg" {{ $errors->has('business_address') ? '' : 'hidden' }}>{{ $errors->first('business_address') ?: 'Ilagay ang address ng negosyo.' }}</p>
                     </div>
                 </div>

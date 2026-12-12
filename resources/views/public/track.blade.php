@@ -105,7 +105,7 @@
                                     @csrf
                                     <div class="f">
                                         <label for="resub_address">Address sa Barangay 138</label>
-                                        <input id="resub_address" name="address" value="{{ old('address', $req->resident->address) }}" required>
+                                        <input id="resub_address" name="address" value="{{ old('address', $req->resident->address) }}" data-no-leading-special="1" required>
                                     </div>
                                     <div class="f">
                                         <label for="resub_purpose">Purpose</label>

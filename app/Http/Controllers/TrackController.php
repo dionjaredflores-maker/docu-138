@@ -167,8 +167,10 @@ class TrackController extends Controller
         }
 
         $d = $r->validate([
-            'address' => ['required', 'string', 'min:6', 'max:255'],
+            'address' => ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u'],
             'purpose' => ['required', 'string', 'min:3', 'max:200'],
+        ], [
+            'address.regex' => 'Home address cannot start with a special character (must start with a letter or number).',
         ]);
 
         $req->resident->update(['address' => trim($d['address'])]);

@@ -60,12 +60,12 @@
             <div class="f"><label>Birthdate (required for First Time Job Seeker)</label><input type="date" id="walkinBirthdate" name="birthdate" value="{{ old('birthdate') }}"></div>
         </div>
 
-        <div class="f"><label>Address in Barangay 138</label><input id="walkinAddress" name="address" value="{{ old('address') }}"></div>
+        <div class="f"><label>Address in Barangay 138</label><input id="walkinAddress" name="address" value="{{ old('address') }}" data-no-leading-special="1"></div>
         <div class="f"><label>Purpose</label><input id="walkinPurpose" name="purpose" value="{{ old('purpose') }}"></div>
 
         <div class="form-grid-2">
             <div class="f"><label>Mobile (11 digits · 09XXXXXXXXX)</label><input name="phone" value="{{ old('phone') }}" inputmode="numeric" maxlength="11" data-digits-only="11" placeholder="09171234567"></div>
-            <div class="f"><label>Email</label><input type="email" name="email" value="{{ old('email') }}"></div>
+            <div class="f"><label>Email</label><input type="email" name="email" value="{{ old('email') }}" data-no-leading-special="1"></div>
         </div>
 
         <div id="walkinExtraJob" class="f" style="display:none">
@@ -75,13 +75,13 @@
         <div id="walkinExtraBiz" class="f" style="display:none">
             <div class="form-grid-2">
                 <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}" data-no-leading-special="1"></div>
-                <div><label>Business address *</label><input name="business_address" value="{{ old('business_address') }}"></div>
+                <div><label>Business address *</label><input name="business_address" value="{{ old('business_address') }}" data-no-leading-special="1"></div>
             </div>
         </div>
         <div id="walkinExtraBldg" class="f" style="display:none">
             <div class="form-grid-2">
                 <div><label>Building description *</label><input name="building_description" value="{{ old('building_description') }}"></div>
-                <div><label>Building location *</label><input name="building_location" value="{{ old('building_location') }}"></div>
+                <div><label>Building location *</label><input name="building_location" value="{{ old('building_location') }}" data-no-leading-special="1"></div>
             </div>
         </div>
         <div id="walkinExtraClosure" class="f" style="display:none">
@@ -89,7 +89,7 @@
                 <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}" data-no-leading-special="1"></div>
                 <div><label>Date business closed *</label><input type="date" name="closure_date" value="{{ old('closure_date') }}"></div>
             </div>
-            <div class="f" style="margin-bottom:0"><label>Business address *</label><input name="business_address" value="{{ old('business_address') }}"></div>
+            <div class="f" style="margin-bottom:0"><label>Business address *</label><input name="business_address" value="{{ old('business_address') }}" data-no-leading-special="1"></div>
         </div>
 
         <button type="submit" class="btn">Save Walk-In Request</button>

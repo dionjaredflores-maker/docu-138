@@ -471,9 +471,9 @@ class AdminController extends Controller
             'suffix' => ['nullable', 'string', 'max:15', 'regex:/^\pL[\pL\s\.\-]*$/u'],
             'sex' => [$tpl === 'business' ? 'nullable' : 'required', 'in:Male,Female'],
             'birthdate' => [$tpl === 'jobseeker' ? 'required' : 'nullable', 'date', 'after:1900-01-01', 'before:today'],
-            'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255'],
+            'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u'],
             'purpose' => [in_array($tpl, ['jobseeker', 'business'], true) ? 'nullable' : 'required', 'string', 'min:3', 'max:200'],
-            'email' => ['nullable', 'email', 'max:150'],
+            'email' => ['nullable', 'email', 'max:150', 'regex:/^[A-Za-z0-9]/'],
             'phone' => ['nullable', 'digits:11', 'regex:/^09\d{9}$/'],
             'proof_type' => ['required', 'string', 'max:100'],
         ];
@@ -482,14 +482,14 @@ class AdminController extends Controller
             $rules['years_of_residency'] = ['required', 'integer', 'min:1', 'max:120'];
         } elseif ($tpl === 'business') {
             $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u'];
-            $rules['business_address'] = ['required', 'string', 'max:255'];
+            $rules['business_address'] = ['required', 'string', 'max:255', 'regex:/^[\pL\pN]/u'];
             $rules['owner_or_entity'] = ['nullable', 'string', 'max:160', 'regex:/^[\pL\pN]/u'];
         } elseif ($tpl === 'building') {
             $rules['building_description'] = ['required', 'string', 'max:200'];
-            $rules['building_location'] = ['required', 'string', 'max:255'];
+            $rules['building_location'] = ['required', 'string', 'max:255', 'regex:/^[\pL\pN]/u'];
         } elseif ($tpl === 'closure') {
             $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u'];
-            $rules['business_address'] = ['required', 'string', 'max:255'];
+            $rules['business_address'] = ['required', 'string', 'max:255', 'regex:/^[\pL\pN]/u'];
             $rules['closure_date'] = ['required', 'date', 'after:1950-01-01'];
         }
 
@@ -498,7 +498,11 @@ class AdminController extends Controller
             'middle_name.regex' => 'Middle name must start with a letter and contain alphabetical letters only (cannot start with special characters).',
             'last_name.regex' => 'Last name must start with a letter and contain alphabetical letters only (cannot start with special characters).',
             'suffix.regex' => 'Suffix must start with a letter and contain valid characters only.',
+            'address.regex' => 'Home address cannot start with a special character (must start with a letter or number).',
+            'email.regex' => 'Email address cannot start with a special character (must start with a letter or number).',
             'business_name.regex' => 'Business name cannot start with a special character (must start with a letter or number).',
+            'business_address.regex' => 'Business address cannot start with a special character (must start with a letter or number).',
+            'building_location.regex' => 'Building location cannot start with a special character (must start with a letter or number).',
             'owner_or_entity.regex' => 'Owner / Corporation name cannot start with a special character.',
         ]);
         $pin = (string) random_int(100000, 999999);

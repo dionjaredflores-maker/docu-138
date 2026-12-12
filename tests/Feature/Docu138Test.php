@@ -710,4 +710,121 @@ class Docu138Test extends TestCase
             ]))
             ->assertRedirect(route('request.submitted'));
     }
+
+    public function test_home_address_and_email_cannot_start_with_special_characters(): void
+    {
+        $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
+        $business = DocumentType::where('slug', 'business-permit')->firstOrFail();
+        $building = DocumentType::where('slug', 'building-permit')->firstOrFail();
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+        $admin = User::where('email', 'admin@docu138.test')->firstOrFail();
+
+        $badAddresses = [
+            '-123 Ampioco St., Brgy 138',
+            '(123) Ampioco St., Brgy 138',
+            '[123] Ampioco St., Brgy 138',
+            '{123} Ampioco St., Brgy 138',
+            ';123 Ampioco St., Brgy 138',
+            "'123 Ampioco St., Brgy 138",
+            '.123 Ampioco St., Brgy 138',
+            '/123 Ampioco St., Brgy 138',
+            '?123 Ampioco St., Brgy 138',
+            '#123 Ampioco St., Brgy 138',
+        ];
+
+        foreach ($badAddresses as $idx => $badAddress) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.0.20.' . ($idx + 1)])
+                ->withSession($this->validCaptchaSession())
+                ->post(route('request.store', $clearance), $this->basePayload([
+                    'address' => $badAddress,
+                ]))
+                ->assertSessionHasErrors(['address']);
+        }
+
+        $badEmails = [
+            '-juan@email.com',
+            '!juan@email.com',
+            "'juan@email.com",
+            '?juan@email.com',
+            '/juan@email.com',
+            '.juan@email.com',
+            '{juan}@email.com',
+            '+juan@email.com',
+            '_juan@email.com',
+        ];
+
+        foreach ($badEmails as $idx => $badEmail) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.0.21.' . ($idx + 1)])
+                ->withSession($this->validCaptchaSession())
+                ->post(route('request.store', $clearance), $this->basePayload([
+                    'email' => $badEmail,
+                ]))
+                ->assertSessionHasErrors(['email']);
+        }
+
+        // Business address & building location cannot start with a special character
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.22.1'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $business), $this->basePayload([
+                'sex' => '',
+                'address' => '',
+                'purpose' => '',
+                'business_name' => 'Ampioco Bakery',
+                'business_address' => '-123 Ampioco St., Brgy 138',
+            ]))
+            ->assertSessionHasErrors(['business_address']);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.22.2'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $building), $this->basePayload([
+                'address' => '',
+                'building_description' => 'One-storey repair',
+                'building_location' => '.Lot 5 Nepa St., Brgy 138',
+            ]))
+            ->assertSessionHasErrors(['building_location']);
+
+        // Staff user creation & walk-in also reject leading special characters on email / address
+        $this->actingAs($admin)->post(route('admin.users.store'), [
+            'name' => 'Maria Staff',
+            'email' => '-staff@docu138.test',
+            'password' => 'secret123',
+            'role' => 'staff',
+        ])->assertSessionHasErrors(['email']);
+
+        $this->actingAs($staff)->post(route('admin.walkin.store'), [
+            'document_type_id' => $clearance->id,
+            'proof_type' => 'Government-issued ID',
+            'first_name' => 'Elena',
+            'last_name' => 'Reyes',
+            'sex' => 'Female',
+            'address' => '-200 Nepa St. Brgy 138',
+            'email' => '!elena@email.com',
+            'purpose' => 'Employment',
+        ])->assertSessionHasErrors(['address', 'email']);
+
+        // Resubmission via QR tracking rejects leading special characters in address
+        auth()->logout();
+        $this->flushSession();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.22.3'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload([
+                'address' => 'Blk 2 Lot 5, Nepa St., Barangay 138',
+                'email' => '138resident@gmail.com',
+            ]))
+            ->assertRedirect(route('request.submitted'));
+
+        $req = DocRequest::latest('id')->firstOrFail();
+        $this->actingAs($staff)->post(route('admin.review', $req));
+        $this->actingAs($staff)->post(route('admin.verify', $req), [
+            'decision' => 'return',
+            'note' => 'Clarify street.',
+        ]);
+        auth()->logout();
+        $this->flushSession();
+        $this->get(route('track.qr', $req->qr_token))->assertOk();
+        $this->post(route('track.resubmit', $req), [
+            'address' => '-125 Nepa St., Barangay 138',
+            'purpose' => 'Employment',
+        ])->assertSessionHasErrors(['address']);
+    }
 }
