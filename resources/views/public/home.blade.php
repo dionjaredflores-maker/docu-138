@@ -18,7 +18,7 @@
     </div>
 </section>
 
-<section class="how band-soft" id="how">
+<section class="how" id="how">
     <div class="wrap">
         <div class="sec-head">
             <h2>Paano ito gumagana?</h2>
