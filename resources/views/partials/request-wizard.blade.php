@@ -275,8 +275,8 @@
             </div>
 
             <div class="nav full-col" style="margin-top:24px">
-                <button class="btn alt" type="button" data-prev>&larr; Bumalik</button>
-                <button class="btn" type="button" data-next>I-review ang Details &rarr;</button>
+                <button class="btn alt" type="button" data-prev>Bumalik</button>
+                <button class="btn" type="button" data-next>I-review ang Details</button>
             </div>
         </div>
 
@@ -298,7 +298,7 @@
             </p>
 
             <div class="nav">
-                <button class="btn alt" type="button" data-prev>&larr; I-edit</button>
+                <button class="btn alt" type="button" data-prev>I-edit</button>
                 <button class="btn red" type="submit" id="submitBtn">I-submit ang Request</button>
             </div>
         </div>
