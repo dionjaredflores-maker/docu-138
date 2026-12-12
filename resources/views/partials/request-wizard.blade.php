@@ -57,7 +57,7 @@
 
         {{-- STEP 1: CHOOSE DOCUMENT --}}
         <div class="step" data-step="1">
-            <fieldset class="f {{ $errors->has('document_slug') ? 'bad' : '' }}" id="f-doc">
+            <fieldset class="f {{ $errors->has('document_slug') ? 'bad' : '' }}" id="f-doc" style="margin-bottom:0">
                 <legend style="margin-bottom:14px">Anong dokumento ang kailangan mo?</legend>
                 <div class="opts">
                     @foreach($types as $doc)
@@ -68,6 +68,7 @@
                                 value="{{ $doc->slug }}"
                                 data-template="{{ $doc->template }}"
                                 data-name="{{ $doc->name }}"
+                                data-icon="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}"
                                 @checked($chosenSlug === $doc->slug)
                             >
                             <span>
@@ -90,9 +91,6 @@
                     {{ $errors->first('document_slug') ?: 'Please choose one document.' }}
                 </p>
             </fieldset>
-            <div class="nav">
-                <button class="btn" type="button" data-next>Magpatuloy &rarr;</button>
-            </div>
         </div>
 
         {{-- STEP 2: YOUR DETAILS --}}
@@ -306,4 +304,18 @@
             </div>
         </div>
     </form>
+</div>
+
+<div id="docConfirmModal" class="doc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="docConfirmTitle" hidden>
+    <div class="doc-modal">
+        <div class="doc-modal-icon">
+            <img id="docConfirmIcon" src="{{ asset('images/icons/doc-clearance.svg') }}" alt="" width="28" height="28" aria-hidden="true">
+        </div>
+        <h3 id="docConfirmTitle">Sigurado ka ba, Kabarangay?</h3>
+        <p class="sub" style="margin:8px 0 0">Gusto mo bang mag-request ng <strong id="docConfirmName"></strong>?</p>
+        <div class="doc-modal-actions">
+            <button type="button" class="btn alt" id="docConfirmNo">Hindi, palitan</button>
+            <button type="button" class="btn" id="docConfirmYes">Oo, magpatuloy</button>
+        </div>
+    </div>
 </div>

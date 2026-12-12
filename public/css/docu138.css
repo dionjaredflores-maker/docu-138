@@ -817,7 +817,8 @@ textarea.is-invalid {
 .qr-video-wrap[hidden],
 .notice[hidden],
 .offline-bar[hidden],
-.msg[hidden] {
+.msg[hidden],
+.doc-modal-backdrop[hidden] {
   display: none !important;
 }
 
@@ -2431,6 +2432,59 @@ html.w47 .dside.open {
   color: var(--ink);
   font-weight: 700;
   text-align: center;
+}
+
+/* Document Confirmation Pop-Up Modal */
+.doc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(11, 15, 26, 0.52);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+
+.doc-modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg);
+  border: 1px solid var(--line-mid);
+  border-radius: 20px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 20px 44px rgba(11, 15, 26, 0.2);
+}
+
+.doc-modal-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--tint);
+  border: 1px solid var(--line-tint);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+}
+
+.doc-modal-icon img {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.doc-modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+
+@media (max-width: 420px) {
+  .doc-modal-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media print {

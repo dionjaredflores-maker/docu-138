@@ -562,13 +562,71 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    const docConfirmModal = document.getElementById('docConfirmModal');
+    const docConfirmName = document.getElementById('docConfirmName');
+    const docConfirmIcon = document.getElementById('docConfirmIcon');
+    const docConfirmYes = document.getElementById('docConfirmYes');
+    const docConfirmNo = document.getElementById('docConfirmNo');
+    let pendingDocRadio = null;
+
+    const openDocConfirm = (radio) => {
+      pendingDocRadio = radio;
+      if (docConfirmName) docConfirmName.textContent = radio.dataset.name || radio.value;
+      if (docConfirmIcon && radio.dataset.icon) docConfirmIcon.src = radio.dataset.icon;
+      if (docConfirmModal) {
+        docConfirmModal.hidden = false;
+        if (docConfirmYes) docConfirmYes.focus();
+      }
+    };
+
+    const closeDocConfirm = (restoreFocus = true) => {
+      if (docConfirmModal) docConfirmModal.hidden = true;
+      const target = pendingDocRadio;
+      pendingDocRadio = null;
+      if (restoreFocus && target) target.focus();
+    };
+
     form.querySelectorAll('input[name="document_slug"]').forEach((r) => {
-      r.addEventListener('change', () => {
+      r.addEventListener('click', (e) => {
+        if (!docConfirmModal) {
+          r.checked = true;
+          setBad('f-doc', false);
+          syncDocumentFields();
+          saveDraft();
+          go(2);
+          return;
+        }
+        e.preventDefault();
+        openDocConfirm(r);
+      });
+    });
+
+    if (docConfirmYes) {
+      docConfirmYes.addEventListener('click', () => {
+        if (!pendingDocRadio) return;
+        pendingDocRadio.checked = true;
         setBad('f-doc', false);
         syncDocumentFields();
         saveDraft();
+        closeDocConfirm(false);
+        go(2);
       });
-    });
+    }
+
+    if (docConfirmNo) {
+      docConfirmNo.addEventListener('click', () => closeDocConfirm(true));
+    }
+
+    if (docConfirmModal) {
+      docConfirmModal.addEventListener('click', (e) => {
+        if (e.target === docConfirmModal) closeDocConfirm(true);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !docConfirmModal.hidden) {
+          closeDocConfirm(true);
+        }
+      });
+    }
 
     form.querySelectorAll('input, select, textarea').forEach((el) => {
       const eventName = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
@@ -819,6 +877,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     form.addEventListener('submit', (e) => {
+      if (currentStep === 1) {
+        e.preventDefault();
+        const checked = getSelectedDoc();
+        if (checked && docConfirmModal) openDocConfirm(checked);
+        else validateStep(1);
+        return;
+      }
       if (currentStep !== 3) {
         e.preventDefault();
         const nb = form.querySelector(`.step[data-step="${currentStep}"] [data-next]`);

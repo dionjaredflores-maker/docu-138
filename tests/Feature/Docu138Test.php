@@ -111,6 +111,9 @@ class Docu138Test extends TestCase
         $response->assertSee('class="opt-btn"', false);
         $response->assertDontSee('class="opt-badge"', false);
         $response->assertDontSee('Free ·');
+        $response->assertDontSee('Magpatuloy &rarr;', false);
+        $response->assertSee('id="docConfirmModal"', false);
+        $response->assertSee('Sigurado ka ba, Kabarangay?');
     }
 
     public function test_captcha_endpoint_returns_svg_and_refresh_json(): void
