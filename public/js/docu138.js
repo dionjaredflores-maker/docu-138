@@ -427,9 +427,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const clearDraftBtn = document.getElementById('clearDraftBtn');
 
     const stepLabels = [
-      'Step 1 of 3: Choose your document',
-      'Step 2 of 3: Your details',
-      'Step 3 of 3: Review and submit',
+      'Step 1 of 3: Piliin ang document',
+      'Step 2 of 3: Ilagay ang iyong details',
+      'Step 3 of 3: I-review at i-submit',
     ];
 
     const getSelectedDoc = () => form.querySelector('input[name="document_slug"]:checked');
@@ -717,7 +717,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lnEl.classList.toggle('e', lnBad);
 
         if (fnBad || mnBad || lnBad) {
-          fail('f-name', fnBad ? '#fn' : (mnBad ? '#mn' : '#ln'), 'Mga letra lamang ang gamitin sa pangalan (minimum 2 letters for First & Last name).');
+          fail('f-name', fnBad ? '#fn' : (mnBad ? '#mn' : '#ln'), 'Mga letters lang ang gamitin sa pangalan (minimum 2 letters para sa First & Last name).');
         } else {
           setBad('f-name', false);
         }
@@ -734,8 +734,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const sexEl = document.getElementById('sex');
         if (!bok || !sexEl.value) {
           const msg = !bok
-            ? (bv ? 'That date does not exist. Please check the day.' : 'Please choose your month, day, year of birth and sex.')
-            : 'Please select Male or Female.';
+            ? (bv ? 'Hindi valid ang date na ito. Paki-check ang araw.' : 'Piliin ang birth date at sex mo.')
+            : 'Piliin kung Male o Female.';
           fail('f-bday', !bok ? (bv ? '#bd' : '#bm') : '#sex', msg);
         } else {
           setBad('f-bday', false);
@@ -743,7 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const addrEl = document.getElementById('addr');
-        if (addrEl.value.trim().length < 6) fail('f-addr', '#addr', 'Please type your full Barangay 138 address.');
+        if (addrEl.value.trim().length < 6) fail('f-addr', '#addr', 'Ilagay ang kumpletong address sa Barangay 138.');
         else setBad('f-addr', false);
 
         const phoneEl = document.getElementById('ph');
@@ -754,19 +754,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!ph && !em) {
           fail('f-phone', '#ph', 'Maglagay ng 11-digit mobile number o email address.');
         } else if (ph && !/^09\d{9}$/.test(ph)) {
-          fail('f-phone', '#ph', 'Mobile number must be exactly 11 digits starting with 09 (e.g., 09171234567).');
+          fail('f-phone', '#ph', 'Dapat 11 digits ang mobile number starting with 09 (e.g., 09171234567).');
         } else {
           setBad('f-phone', false);
         }
 
         if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-          fail('f-email', '#em', 'That email address does not look right. Check it or leave it empty.');
+          fail('f-email', '#em', 'Mukhang hindi tama ang email address. Paki-check or leave it blank.');
         } else {
           setBad('f-email', false);
         }
 
         if (purposeInput.value.trim().length < 3) {
-          fail('f-purpose', '#pur', 'Please tap a choice above or type why you need this document.');
+          fail('f-purpose', '#pur', 'Pumili sa mga choices sa itaas o i-type kung para saan ang document.');
         } else {
           setBad('f-purpose', false);
         }
@@ -778,12 +778,12 @@ document.addEventListener('DOMContentLoaded', () => {
           const oath = document.getElementById('oath_accepted');
           const yVal = Number(yrs.value);
           if (!/^\d+$/.test(yrs.value) || yVal < 1 || yVal > 120) {
-            fail('f-years', '#years_of_residency', 'Enter 1 to 120 years (numbers only).');
+            fail('f-years', '#years_of_residency', 'Ilagay ang 1 to 120 years (numbers only).');
           } else {
             setBad('f-years', false);
           }
           if (!oath.checked) {
-            fail('f-oath', '#oath_accepted', 'Please confirm the Oath of Undertaking.', 'oathMsg');
+            fail('f-oath', '#oath_accepted', 'Paki-check ang Oath of Undertaking.', 'oathMsg');
           } else {
             const om = document.getElementById('oathMsg');
             if (om) om.hidden = true;
@@ -791,16 +791,16 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (tpl === 'business') {
           const bn = document.getElementById('business_name');
           const ba = document.getElementById('business_address');
-          if (bn.value.trim().length < 2) fail('f-bizname', '#business_name', 'Please type your business or store name.');
+          if (bn.value.trim().length < 2) fail('f-bizname', '#business_name', 'Ilagay ang pangalan ng negosyo.');
           else setBad('f-bizname', false);
-          if (ba.value.trim().length < 6) fail('f-bizaddr', '#business_address', 'Please type your business address in Barangay 138.');
+          if (ba.value.trim().length < 6) fail('f-bizaddr', '#business_address', 'Ilagay ang business address sa Barangay 138.');
           else setBad('f-bizaddr', false);
         } else if (tpl === 'building') {
           const bdesc = document.getElementById('building_description');
           const bloc = document.getElementById('building_location');
-          if (bdesc.value.trim().length < 3) fail('f-blddesc', '#building_description', 'Please describe what is being built or repaired.');
+          if (bdesc.value.trim().length < 3) fail('f-blddesc', '#building_description', 'I-describe ang ipapagawa o ire-renovate.');
           else setBad('f-blddesc', false);
-          if (bloc.value.trim().length < 6) fail('f-bldloc', '#building_location', 'Please type the construction site address.');
+          if (bloc.value.trim().length < 6) fail('f-bldloc', '#building_location', 'Ilagay ang location ng construction.');
           else setBad('f-bldloc', false);
         }
       }
@@ -808,7 +808,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (n === 3) {
         const cap = document.getElementById('captcha_code');
         if (cap && cap.value.trim().length !== 6) {
-          fail('f-captcha', '#captcha_code', 'Please type the 6 characters shown in the security box.');
+          fail('f-captcha', '#captcha_code', 'I-type ang 6 characters na nakikita sa security box.');
         } else {
           setBad('f-captcha', false);
         }
@@ -818,7 +818,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (consent && !consent.checked) {
           ok = false;
           if (cm) {
-            cm.textContent = 'Please check the Data Privacy agreement box.';
+            cm.textContent = 'Paki-check muna ang Data Privacy agreement box.';
             cm.hidden = false;
           }
           if (!firstBad) firstBad = consent;

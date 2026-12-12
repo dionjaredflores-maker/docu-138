@@ -6,13 +6,13 @@
 <section class="req-hero">
     <div class="wrap">
         <div style="margin-bottom:12px">
-            <a href="{{ route('home') }}" class="back-link">&larr; Bumalik</a>
+            <a href="{{ route('home') }}" class="back-link">&larr; Back to Home</a>
         </div>
         <h1>
             @if(isset($type) && $type)
                 Mag-request ng <b>{{ $type->name }}</b>
             @else
-                Kabarangay, mag-request ng <b>dokumento</b>
+                Anong document ang <b>kailangan mo?</b>
             @endif
         </h1>
         <p class="lead" style="margin:8px 0 0">

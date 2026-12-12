@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Check My Request · DOCU-138')
+@section('title', 'Track My Request · DOCU-138')
 
 @section('main')
 @php($tab = $activeTab ?? ($errors->hasAny(['reference_no', 'pin', 'captcha_code']) ? 'manual' : 'qr'))
@@ -8,9 +8,9 @@
 <section class="track-hero">
     <div class="wrap">
         <div class="track-hero-inner">
-            <h1>Kabarangay, <b>i-check ang request mo</b></h1>
+            <h1>Nasaan na ang <b>request mo?</b></h1>
             <p class="lead" style="margin:8px auto 0">
-                I-scan ang QR Code o ilagay ang Reference Number.
+                I-scan ang personal QR Code mo o ilagay ang Reference Number para makita ang live status.
             </p>
         </div>
     </div>
@@ -48,7 +48,7 @@
                     <div class="status-timeframe">
                         <img src="{{ asset('images/icons/clock.svg') }}" alt="" width="18" height="18" aria-hidden="true">
                         <div>
-                            <small>14-Day Time Frame</small>
+                            <small>14-Day Validity</small>
                             <b>{{ $req->timeFrameLabel() }}</b>
                         </div>
                     </div>
@@ -60,27 +60,27 @@
                             <span class="hst-dot">1</span>
                             <div>
                                 <b>Request received</b>
-                                <small>Natanggap online</small>
+                                <small>Na-receive online</small>
                             </div>
                         </li>
                         <li class="{{ in_array($req->status, ['Under Verification', 'Returned for Correction'], true) ? 'now' : ($stage > 1 ? 'done' : '') }}">
                             <span class="hst-dot">2</span>
                             <div>
-                                <b>Validating</b>
-                                <small>Sinusuri ng staff</small>
+                                <b>Staff validation</b>
+                                <small>Chine-check ng staff</small>
                             </div>
                         </li>
                         <li class="{{ $req->status === 'Approved' ? 'now' : ($stage > 2 ? 'done' : '') }}">
                             <span class="hst-dot">3</span>
                             <div>
-                                <b>Preparing</b>
+                                <b>Preparing PDF</b>
                                 <small>Pirma at dry seal</small>
                             </div>
                         </li>
                         <li class="{{ $req->status === 'Ready for Release' ? 'now' : ($req->status === 'Released' ? 'done' : '') }}">
                             <span class="hst-dot">4</span>
                             <div>
-                                <b>{{ $req->status === 'Released' ? 'Released' : 'Ready for pickup' }}</b>
+                                <b>{{ $req->status === 'Released' ? 'Released' : 'Ready for pick up' }}</b>
                                 <small>Barangay 138 Hall</small>
                             </div>
                         </li>
@@ -93,37 +93,37 @@
                             <div><dt>Applicant</dt><dd>{{ $req->resident->fullName() }}</dd></div>
                             <div><dt>Reference No.</dt><dd>{{ $req->reference_no }}</dd></div>
                             <div><dt>Purpose</dt><dd>{{ $req->purpose }}</dd></div>
-                            <div><dt>Requested</dt><dd>{{ $req->created_at->format('M j, Y g:i A') }}</dd></div>
+                            <div><dt>Date Requested</dt><dd>{{ $req->created_at->format('M j, Y g:i A') }}</dd></div>
                             <div><dt>Validated</dt><dd>{{ $req->validated_at ? $req->validated_at->format('M j, Y g:i A') : 'Pending' }}</dd></div>
                         </dl>
 
                         @if($req->status === 'Returned for Correction' && !$req->isExpired())
                             <div class="card" style="background:var(--danger-tint);border-color:var(--status-danger-bg);margin-top:16px">
                                 <h3 style="color:var(--status-danger-fg);margin-bottom:6px">Submit Corrections</h3>
-                                <p class="sub">Note: <b>{{ $req->remarks ?: 'Please update your details.' }}</b></p>
+                                <p class="sub">Note ng staff: <b>{{ $req->remarks ?: 'Paki-update ang iyong details.' }}</b></p>
                                 <form method="post" action="{{ route('track.resubmit', $req) }}" data-busy-submit data-busy-label="Resubmitting...">
                                     @csrf
                                     <div class="f">
-                                        <label for="resub_address">Address in Barangay 138</label>
+                                        <label for="resub_address">Address sa Barangay 138</label>
                                         <input id="resub_address" name="address" value="{{ old('address', $req->resident->address) }}" required>
                                     </div>
                                     <div class="f">
                                         <label for="resub_purpose">Purpose</label>
                                         <input id="resub_purpose" name="purpose" value="{{ old('purpose', $req->purpose) }}" required>
                                     </div>
-                                    <button type="submit" class="btn">Resubmit</button>
+                                    <button type="submit" class="btn">I-resubmit</button>
                                 </form>
                             </div>
                         @elseif($req->isExpired())
                             <div class="alert alert-err" style="margin-top:16px">
-                                <strong>Nag-expire na ang request (14 days).</strong>
+                                <strong>Nag-expire na ang request mo (14 days).</strong>
                                 <div style="margin-top:10px">
-                                    <a href="{{ route('request.index') }}" class="btn sm">Mag-request ng Bago</a>
+                                    <a href="{{ route('request.index') }}" class="btn sm">Mag-request Ulit</a>
                                 </div>
                             </div>
                         @elseif($req->status === 'Ready for Release')
                             <div class="alert alert-ok" style="margin-top:16px">
-                                <strong>Handa na!</strong> Dalhin sa Barangay 138 Hall (Mon–Fri, 8AM–5PM): {{ $req->type->requirements }}
+                                <strong>Ready na!</strong> Dalhin sa Barangay 138 Hall (Mon–Fri, 8AM–5PM): {{ $req->type->requirements }}
                             </div>
                         @endif
                     </div>
@@ -176,17 +176,17 @@
                 @endif
 
                 <div data-track-panel="qr" {{ $tab === 'qr' ? '' : 'hidden' }}>
-                    <h3>I-scan o i-upload ang QR Code</h3>
-                    <p class="sub">Gamitin ang camera o pumili ng screenshot ng iyong QR code.</p>
+                    <h3>I-scan o i-upload ang QR Code mo</h3>
+                    <p class="sub">Gamitin ang camera ng phone mo o mag-upload ng QR screenshot.</p>
 
                     <div class="qr-scan-actions">
                         <button type="button" class="btn sm" id="startQrScanBtn">
                             <img src="{{ asset('images/icons/camera.svg') }}" alt="" width="18" height="18" class="btn-ic-white" aria-hidden="true">
-                            <span>Open Camera</span>
+                            <span>Buksan ang Camera</span>
                         </button>
                         <label class="btn alt sm" for="qrImageUpload" style="margin:0;cursor:pointer">
                             <img src="{{ asset('images/icons/upload.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-                            <span>Upload QR Image</span>
+                            <span>Mag-upload ng QR</span>
                         </label>
                         <input type="file" id="qrImageUpload" accept="image/*,.svg" hidden>
                     </div>
@@ -200,7 +200,7 @@
                 </div>
 
                 <div data-track-panel="manual" {{ $tab === 'manual' ? '' : 'hidden' }}>
-                    <h3 style="margin-bottom:12px">Reference Number &amp; PIN</h3>
+                    <h3 style="margin-bottom:12px">Lookup gamit ang Reference No. &amp; PIN</h3>
 
                     <form method="post" action="{{ route('track.show') }}" data-busy-submit data-busy-label="Checking...">
                         @csrf
@@ -213,7 +213,7 @@
                                 <label for="pin">6-Digit PIN</label>
                                 <input id="pin" name="pin" inputmode="numeric" maxlength="6" pattern="\d{6}" data-digits-only="6" placeholder="123456" required>
                             </div>
-                            <button class="btn" type="submit">I-check</button>
+                            <button class="btn" type="submit">I-check Status</button>
                         </div>
 
                         @if(!empty($requireCaptcha))
@@ -230,12 +230,12 @@
                     <div class="qr-frame-sm">{!! $generalQrSvg !!}</div>
                     <div>
                         <h3 style="font-size:1rem">General Barangay 138 QR Code</h3>
-                        <p class="sub" style="margin:4px 0 0">I-scan para mabuksan agad ang tracking page.</p>
+                        <p class="sub" style="margin:4px 0 0">I-scan ito para mabuksan agad ang tracker page sa phone mo.</p>
                     </div>
                 </div>
 
                 <details class="legend-details">
-                    <summary>Color-Coded Status Guide</summary>
+                    <summary>Status Color Guide</summary>
                     <ul class="status-legend" style="margin-top:12px">
                         @foreach(\App\Models\DocRequest::STATUSES as $st)
                             @php($m = \App\Models\DocRequest::statusMeta($st))

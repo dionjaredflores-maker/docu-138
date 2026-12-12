@@ -73,6 +73,8 @@ class Docu138Test extends TestCase
         $response->assertSee('docu138-icon.svg', false);
         $response->assertSee('icons/step-request.svg', false);
         $response->assertSee('Mag-request ng Dokumento');
+        $response->assertSee('3 easy steps lang, ready na!');
+        $response->assertSee('May pending request ka na ba?');
         $response->assertDontSee('id="services"', false);
         $response->assertDontSee('Anong dokumento ang kailangan mo?');
         $response->assertDontSee('I-scan para buksan ang Tracking Page');
@@ -101,7 +103,7 @@ class Docu138Test extends TestCase
         $response->assertDontSee('Free ·');
         $response->assertDontSee('Magpatuloy &rarr;', false);
         $response->assertSee('id="docConfirmModal"', false);
-        $response->assertSee('Sigurado ka ba, Kabarangay?');
+        $response->assertSee('Sure ka na ba sa napili mo?');
 
         foreach ([
             'Barangay Clearance',
@@ -294,6 +296,7 @@ class Docu138Test extends TestCase
                 ->assertSee($pin);
 
             // Primary QR tracking works without PIN
+            $this->get(route('track'))->assertOk()->assertSee('Nasaan na ang');
             $qrResp = $this->get(route('track.qr', $req->qr_token));
             $qrResp->assertOk()
                 ->assertSee($type->name)

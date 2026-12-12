@@ -15,7 +15,7 @@
 <body @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div id="offlineBar" class="offline-bar" role="alert" hidden>
-    Kabarangay, mukhang nawalan ka ng internet. Naka-save sa device mo ang sagot mo hanggang bumalik ang connection.
+    Nawalan ka ng internet — naka-save sa device mo ang form mo hanggang bumalik ang signal.
 </div>
 
 @auth
@@ -136,9 +136,9 @@
 
             <nav id="menu" aria-label="Main menu">
                 <ul>
-                    <li><a href="{{ route('request.index') }}" class="{{ request()->routeIs('request.*') ? 'active' : '' }}">Request a document</a></li>
-                    <li><a href="{{ route('track') }}" class="{{ request()->routeIs('track*') ? 'active' : '' }}">Check my request</a></li>
-                    <li><a href="{{ route('home') }}#how">How it works</a></li>
+                    <li><a href="{{ route('request.index') }}" class="{{ request()->routeIs('request.*') ? 'active' : '' }}">Mag-request</a></li>
+                    <li><a href="{{ route('track') }}" class="{{ request()->routeIs('track*') ? 'active' : '' }}">Track Request</a></li>
+                    <li><a href="{{ route('home') }}#how">Paano Gamitin</a></li>
                 </ul>
             </nav>
         </div>
@@ -167,35 +167,35 @@
                     <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="" width="30" height="30" decoding="async" aria-hidden="true">
                     <b id="secret">DOCU-<span>138</span></b>
                 </div>
-                <p>Official online document request and QR tracking portal of Barangay 138, Zone 12, District 1, Balut, Tondo, Manila.</p>
+                <p>Official online document request at QR tracking portal ng Barangay 138, Zone 12, District 1, Balut, Tondo, Manila.</p>
             </div>
 
             <div class="footer-col">
                 <h4>Quick Links</h4>
                 <ul>
-                    <li><a href="{{ route('request.index') }}">Request a document</a></li>
-                    <li><a href="{{ route('track') }}">Check my request (QR / Ref No.)</a></li>
-                    <li><a href="{{ route('home') }}#how">How it works</a></li>
+                    <li><a href="{{ route('request.index') }}">Mag-request ng dokumento</a></li>
+                    <li><a href="{{ route('track') }}">I-track ang request (QR / Ref No.)</a></li>
+                    <li><a href="{{ route('home') }}#how">Paano gamitin</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
                 <h4>Barangay Hall</h4>
                 <p>Mon–Fri, 8:00 AM – 5:00 PM</p>
-                <p>All barangay documents are free of charge.</p>
+                <p>Libre lahat ng barangay documents.</p>
                 <p class="footer-staff"><a href="{{ route('admin.login') }}">Barangay Staff Login</a></p>
             </div>
         </div>
         <div class="footer-bottom">
             <div class="wrap footer-bottom-inner">
                 <span>&copy; {{ date('Y') }} Barangay 138 · DOCU-138</span>
-                <span>Free Public Service · Data Privacy Act (RA 10173)</span>
+                <span>Libreng Serbisyo · Data Privacy Act (RA 10173)</span>
             </div>
         </div>
     </footer>
 @endauth
 
-<script src="{{ asset('js/docu138.js') }}?v=5" defer></script>
+<script src="{{ asset('js/docu138.js') }}?v=6" defer></script>
 @stack('scripts')
 </body>
 </html>

@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Barangay Clearance',
                 'slug' => 'barangay-clearance',
-                'description' => 'For jobs, valid IDs, and other official transactions.',
+                'description' => 'Para sa trabaho, valid IDs, at iba pang official transactions.',
                 'requirements' => 'Valid Government-Issued ID; Proof of Residency in Barangay 138 (present originals upon pickup)',
                 'fee' => 0.00,
                 'processing_days' => 1,
@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Barangay Indigency',
                 'slug' => 'barangay-indigency',
-                'description' => 'For DSWD, medical, school, or financial assistance.',
+                'description' => 'Para sa DSWD, medical, school, o financial assistance.',
                 'requirements' => 'Valid ID; Proof of Residency in Barangay 138 (present originals upon pickup)',
                 'fee' => 0.00,
                 'processing_days' => 1,
@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'First Time Job Seeker',
                 'slug' => 'first-time-job-seeker',
-                'description' => 'RA 11261 certification & Oath of Undertaking for first-time job applicants.',
+                'description' => 'RA 11261 certification at Oath of Undertaking para sa first-time job applicants.',
                 'requirements' => 'Valid ID; Proof of Residency (at least 6 months); Signed Oath of Undertaking at Barangay Hall',
                 'fee' => 0.00,
                 'processing_days' => 1,
@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Barangay Certificate',
                 'slug' => 'barangay-certificate',
-                'description' => 'Shows that you are a bona fide resident of Barangay 138.',
+                'description' => 'Patunay na bona fide resident ka ng Barangay 138.',
                 'requirements' => 'Valid Government-Issued ID; Proof of Residency in Barangay 138 (present originals upon pickup)',
                 'fee' => 0.00,
                 'processing_days' => 1,
@@ -59,7 +59,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Business Permit',
                 'slug' => 'business-permit',
-                'description' => 'Annual barangay business permit clearance (RA 7160 Art. IV Sec. 152).',
+                'description' => 'Annual barangay clearance para sa negosyo (RA 7160 Art. IV Sec. 152).',
                 'requirements' => 'Valid ID of Owner; DTI/SEC Registration; Lease Contract or Proof of Business Ownership',
                 'fee' => 0.00,
                 'processing_days' => 3,
@@ -70,7 +70,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Building Permit',
                 'slug' => 'building-permit',
-                'description' => 'Barangay clearance to build, renovate, or repair a structure.',
+                'description' => 'Barangay clearance para sa pagpapatayo, renovation, o repair ng structure.',
                 'requirements' => 'Valid ID of Owner; Building/Floor Plans; Proof of Lot Ownership or Authorization',
                 'fee' => 0.00,
                 'processing_days' => 3,

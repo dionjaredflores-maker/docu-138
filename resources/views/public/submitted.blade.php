@@ -9,7 +9,7 @@
     <div class="wrap" style="max-width:740px">
         <div class="card big">
             <div class="tick" aria-hidden="true"><img class="tick-ic" src="{{ asset('images/icons/check.svg') }}" alt="" width="32" height="32" decoding="async"></div>
-            <h2>Natanggap na ang request mo, Kabarangay!</h2>
+            <h2>Ayos! Na-send na ang request mo.</h2>
             <p class="sub" style="margin-top:6px;font-size:0.96rem">
                 <strong>{{ $req->type->name }}</strong> &middot; {{ $req->resident->fullName() }}
             </p>
@@ -19,9 +19,9 @@
                     {!! $requestQrSvg !!}
                 </div>
                 <div class="submitted-qr-info">
-                    <h3>I-save ang iyong QR Code</h3>
+                    <h3>I-save ang QR Code mo</h3>
                     <p class="sub" style="margin-top:6px">
-                        I-scan ito upang makita ang status ng iyong dokumento.
+                        I-scan lang ito anytime para ma-check ang status ng document mo.
                     </p>
                     <div class="timeframe-pill">
                         <img src="{{ asset('images/icons/clock.svg') }}" alt="" width="18" height="18" aria-hidden="true">
@@ -29,7 +29,7 @@
                     </div>
                     <div class="btns no-print" style="margin-top:14px">
                         <button type="button" class="btn sm" data-download-qr="requestQrBox" data-filename="DOCU138-QR-{{ $req->reference_no }}.svg">Download QR</button>
-                        <a class="btn alt sm" href="{{ $trackQrUrl }}">Track Status</a>
+                        <a class="btn alt sm" href="{{ $trackQrUrl }}">Tingnan ang Status</a>
                     </div>
                 </div>
             </div>
@@ -53,12 +53,12 @@
             </div>
 
             <div class="alert alert-info" style="text-align:left;margin-top:16px">
-                <strong>Bring upon pickup:</strong> {{ $req->type->requirements }}
+                <strong>Dalhin kapag kukunin na sa Barangay Hall:</strong> {{ $req->type->requirements }}
             </div>
 
             @if($req->is_flagged)
                 <div class="alert alert-info" style="text-align:left">
-                    Note: Submitted for standard staff review.
+                    Note: Naka-queue ito para sa standard staff review.
                 </div>
             @endif
 
@@ -75,7 +75,7 @@
                     data-qr-url="{{ $trackQrUrl }}"
                 >Save receipt</button>
                 <button type="button" class="btn alt" onclick="window.print()">Print</button>
-                <a class="btn" href="{{ route('request.index') }}">Mag-request ng Isa Pa</a>
+                <a class="btn" href="{{ route('request.index') }}">Mag-request Ulit</a>
             </div>
         </div>
     </div>
