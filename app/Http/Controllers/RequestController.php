@@ -21,9 +21,7 @@ class RequestController extends Controller
 {
     public function home(): View
     {
-        return view('public.home', [
-            'types' => $this->activeDocumentTypes(),
-        ]);
+        return view('public.home');
     }
 
     public function requestPage(Request $r, CaptchaService $captcha, SecurityGuardService $guard): View

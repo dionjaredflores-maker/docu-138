@@ -72,26 +72,14 @@ class Docu138Test extends TestCase
         $response->assertSee('/request');
         $response->assertSee('docu138-icon.svg', false);
         $response->assertSee('icons/step-request.svg', false);
-        $response->assertSee('icons/doc-clearance.svg', false);
-        $response->assertSee('class="btn svc-btn"', false);
+        $response->assertSee('Mag-request ng Dokumento');
+        $response->assertDontSee('id="services"', false);
+        $response->assertDontSee('Anong dokumento ang kailangan mo?');
         $response->assertDontSee('I-scan para buksan ang Tracking Page');
         $response->assertDontSee('Free ·');
         // Wizard now lives on dedicated /request page, not inline on homepage
         $response->assertDontSee('id="docuRequestForm"', false);
         $response->assertDontSee('id="charter"', false);
-
-        foreach ([
-            'Barangay Clearance',
-            'Barangay Indigency',
-            'First Time Job Seeker',
-            'Barangay Certificate',
-            'Business Permit',
-            'Building Permit',
-        ] as $docName) {
-            $response->assertSee($docName);
-            $type = DocumentType::where('name', $docName)->firstOrFail();
-            $this->assertEquals(0.00, (float) $type->fee);
-        }
     }
 
     public function test_dedicated_request_page_displays_svg_icons_and_strict_validation_attributes(): void
@@ -114,6 +102,19 @@ class Docu138Test extends TestCase
         $response->assertDontSee('Magpatuloy &rarr;', false);
         $response->assertSee('id="docConfirmModal"', false);
         $response->assertSee('Sigurado ka ba, Kabarangay?');
+
+        foreach ([
+            'Barangay Clearance',
+            'Barangay Indigency',
+            'First Time Job Seeker',
+            'Barangay Certificate',
+            'Business Permit',
+            'Building Permit',
+        ] as $docName) {
+            $response->assertSee($docName);
+            $type = DocumentType::where('name', $docName)->firstOrFail();
+            $this->assertEquals(0.00, (float) $type->fee);
+        }
     }
 
     public function test_captcha_endpoint_returns_svg_and_refresh_json(): void

@@ -43,31 +43,6 @@
     </div>
 </section>
 
-<section id="services">
-    <div class="wrap">
-        <div class="sec-head">
-            <h2>Anong dokumento ang kailangan mo?</h2>
-        </div>
-
-        <div class="svc-grid">
-            @foreach($types as $doc)
-                <article class="svc-card">
-                    <div class="svc-icon-box">
-                        <img class="svc-ic" src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}" alt="" width="24" height="24" loading="lazy" decoding="async" aria-hidden="true">
-                    </div>
-                    <div class="svc-body">
-                        <h3>{{ $doc->name }}</h3>
-                        <p>{{ $doc->description }}</p>
-                    </div>
-                    <div class="svc-foot">
-                        <a href="{{ route('request.create', $doc) }}" class="btn svc-btn">Mag-request</a>
-                    </div>
-                </article>
-            @endforeach
-        </div>
-    </div>
-</section>
-
 <section id="track" class="band-soft track-band">
     <div class="wrap">
         <div class="card qr-callout">
