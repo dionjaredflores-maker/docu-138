@@ -7,7 +7,7 @@
 @php($meta = \App\Models\DocRequest::statusMeta($req->status))
 
 <div class="rt" style="margin-bottom:16px;align-items:center">
-    <a href="{{ route('admin.index') }}" class="btn alt sm">&larr; Back to requests</a>
+    <a href="{{ route('admin.requests') }}" class="btn alt sm">&larr; Back to requests</a>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
         <span class="pill {{ $meta['class'] }}">{{ $meta['label'] }}</span>
         @if($req->validated_at)

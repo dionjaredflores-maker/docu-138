@@ -8,7 +8,7 @@
         <h2>Security &amp; Malicious Activity Monitor</h2>
         <p class="sub" style="margin:4px 0 0">Bot blocks, suspicious inputs, burst submissions, and duplicate flags.</p>
     </div>
-    <a href="{{ route('admin.index') }}" class="btn alt sm">Back to requests</a>
+    <a href="{{ route('admin.requests') }}" class="btn alt sm">Back to requests</a>
 </div>
 
 <div class="counts">

@@ -65,6 +65,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'role:staff,super_admin'])->group(function () {
         Route::post('logout', [A::class, 'logout'])->name('logout');
         Route::get('/', [A::class, 'index'])->name('index');
+        Route::get('requests', [A::class, 'requests'])->name('requests');
         Route::get('walk-in', [A::class, 'walkInForm'])->name('walkin');
         Route::post('walk-in', [A::class, 'walkInStore'])->name('walkin.store');
         Route::get('security', [A::class, 'securityIndex'])->name('security');

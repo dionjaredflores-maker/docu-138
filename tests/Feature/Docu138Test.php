@@ -827,4 +827,50 @@ class Docu138Test extends TestCase
             'purpose' => 'Employment',
         ])->assertSessionHasErrors(['address']);
     }
+
+    public function test_admin_dashboard_status_boxes_are_separated_from_requests_tab(): void
+    {
+        $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload([
+                'first_name' => 'Rafael',
+                'middle_name' => '',
+                'last_name' => 'Navarro',
+            ]))
+            ->assertRedirect(route('request.submitted'));
+
+        $req = DocRequest::latest('id')->firstOrFail();
+
+        // /admin (Dashboard tab) displays only the 4 status boxes + sidebar Dashboard/Requests tabs
+        $dashResp = $this->actingAs($staff)->get(route('admin.index'));
+        $dashResp->assertOk()
+            ->assertSee('New requests')
+            ->assertSee('In progress')
+            ->assertSee('Ready for pickup')
+            ->assertSee('Flagged')
+            ->assertSee('nav-dashboard.svg')
+            ->assertSee(route('admin.requests', ['status' => 'Submitted']), false)
+            ->assertDontSee('Find a request')
+            ->assertDontSee($req->reference_no);
+
+        // /admin/requests (Requests tab) displays search, document filter, status filter pills, and queue
+        $reqResp = $this->actingAs($staff)->get(route('admin.requests'));
+        $reqResp->assertOk()
+            ->assertSee('Find a request')
+            ->assertSee('All (1)')
+            ->assertSee('Rafael Navarro')
+            ->assertSee($req->reference_no)
+            ->assertDontSee('Waiting to be checked');
+
+        // Filtering by status and search works on /admin/requests
+        $this->actingAs($staff)->get(route('admin.requests', ['status' => 'Submitted', 'search' => $req->reference_no]))
+            ->assertOk()
+            ->assertSee('Rafael Navarro');
+
+        $this->actingAs($staff)->get(route('admin.requests', ['status' => 'Released']))
+            ->assertOk()
+            ->assertSee('No requests match this filter.');
+    }
 }

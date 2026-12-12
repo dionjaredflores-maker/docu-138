@@ -4,7 +4,7 @@
 
 @section('main')
 <div style="margin-bottom:14px">
-    <a href="{{ route('admin.index') }}" class="btn alt sm">&larr; Back to requests</a>
+    <a href="{{ route('admin.requests') }}" class="btn alt sm">&larr; Back to requests</a>
 </div>
 
 <h2 style="margin-bottom:4px">Encode Walk-In Request</h2>

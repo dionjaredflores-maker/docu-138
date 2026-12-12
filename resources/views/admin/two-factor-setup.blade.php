@@ -8,7 +8,7 @@
         <h2>Google Authenticator (2FA)</h2>
         <p class="sub" style="margin:4px 0 0">Protect your Barangay 138 staff account with an authenticator app.</p>
     </div>
-    <a href="{{ route('admin.index') }}" class="btn alt sm">Back to requests</a>
+    <a href="{{ route('admin.requests') }}" class="btn alt sm">Back to requests</a>
 </div>
 
 @if($errors->any())

@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=21">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=22">
 </head>
 <body @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -44,7 +44,13 @@
 
     <div class="wrap dbody">
         <nav id="staffSide" class="dside" aria-label="Staff menu">
-            <a href="{{ route('admin.index') }}" aria-current="{{ request()->routeIs('admin.index', 'admin.show') ? 'page' : 'false' }}">
+            <a href="{{ route('admin.index') }}" aria-current="{{ request()->routeIs('admin.index') ? 'page' : 'false' }}">
+                <span class="dnav-lbl">
+                    <img class="ic" src="{{ asset('images/icons/nav-dashboard.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
+                    <span>Dashboard</span>
+                </span>
+            </a>
+            <a href="{{ route('admin.requests') }}" aria-current="{{ request()->routeIs('admin.requests', 'admin.show') ? 'page' : 'false' }}">
                 <span class="dnav-lbl">
                     <img class="ic" src="{{ asset('images/icons/nav-requests.svg') }}" alt="" width="20" height="20" decoding="async" aria-hidden="true">
                     <span>Requests</span>

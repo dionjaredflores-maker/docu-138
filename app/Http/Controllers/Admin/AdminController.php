@@ -254,7 +254,25 @@ class AdminController extends Controller
         return redirect()->route('home');
     }
 
-    public function index(Request $r): View
+    public function index(): View
+    {
+        DocRequest::expireOverdueRequests();
+
+        $counts = DocRequest::selectRaw('status, count(*) as c')
+            ->groupBy('status')
+            ->pluck('c', 'status');
+
+        $flaggedPendingCount = DocRequest::where('is_flagged', true)
+            ->where('flag_status', 'pending_review')
+            ->count();
+
+        return view('admin.index', [
+            'counts' => $counts,
+            'flaggedPendingCount' => $flaggedPendingCount,
+        ]);
+    }
+
+    public function requests(Request $r): View
     {
         DocRequest::expireOverdueRequests();
 
@@ -284,18 +302,13 @@ class AdminController extends Controller
             ->groupBy('status')
             ->pluck('c', 'status');
 
-        $flaggedPendingCount = DocRequest::where('is_flagged', true)
-            ->where('flag_status', 'pending_review')
-            ->count();
+        $flaggedTotalCount = DocRequest::where('is_flagged', true)->count();
 
-        $openFlagsCount = SecurityFlag::where('status', 'pending_review')->count();
-
-        return view('admin.index', [
+        return view('admin.requests', [
             'requests' => $q->paginate(15)->withQueryString(),
             'counts' => $counts,
             'documentTypes' => DocumentType::orderBy('id')->get(),
-            'flaggedPendingCount' => $flaggedPendingCount,
-            'openFlagsCount' => $openFlagsCount,
+            'flaggedTotalCount' => $flaggedTotalCount,
         ]);
     }
 
