@@ -45,12 +45,12 @@
                         </div>
                     </td>
                     <td data-label="Actions" class="col-action">
-                        <div class="inline-actions" style="justify-content:flex-end">
+                        <div class="inline-actions staff-actions">
                             <details style="display:inline-block">
                                 <summary class="btn alt sm" style="list-style:none;cursor:pointer">Edit email</summary>
                                 <form method="post" action="{{ route('admin.users.email', $u) }}" class="email-inline-form">
                                     @csrf
-                                    <input type="email" name="email" value="{{ $u->email }}" data-no-leading-special="1" maxlength="150" required style="width:auto;min-width:210px;padding:6px 10px">
+                                    <input type="email" name="email" value="{{ $u->email }}" data-no-leading-special="1" maxlength="150" required class="email-inline-input">
                                     <button type="submit" class="btn sm">Save</button>
                                 </form>
                             </details>

@@ -21,7 +21,7 @@
 
 <div class="admin-card filter-card">
     <form method="get" action="{{ route('admin.audit') }}" class="audit-filter-grid">
-        <div>
+        <div class="audit-span-full">
             <label for="audit_search">Search</label>
             <input id="audit_search" name="search" value="{{ request('search') }}" placeholder="Ref No., resident name, action, note...">
         </div>
@@ -44,7 +44,7 @@
                 @endforeach
             </select>
         </div>
-        <div>
+        <div class="audit-span-full">
             <label for="audit_type">Document Type</label>
             <select id="audit_type" name="document_type_id">
                 <option value="">All documents</option>

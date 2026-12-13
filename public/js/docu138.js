@@ -32,30 +32,36 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Staff sidebar drawer toggle & backdrop
+  // Staff sidebar drawer toggle, close button & backdrop
   const staffBurger = document.getElementById('staffBurger');
   const staffSide = document.getElementById('staffSide');
   const staffBurgerText = document.getElementById('staffBurgerText');
   const staffBackdrop = document.getElementById('staffBackdrop');
-  const setStaffDrawer = (open) => {
+  const staffClose = document.getElementById('staffClose');
+  const setStaffDrawer = (open, restoreFocus = false) => {
     if (!staffSide || !staffBurger) return;
     staffSide.classList.toggle('open', open);
     staffBurger.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (staffBurgerText) staffBurgerText.textContent = open ? 'Close' : 'Menu';
     if (staffBackdrop) staffBackdrop.hidden = !open;
+    document.body.classList.toggle('drawer-open', open);
+    if (!open && restoreFocus) staffBurger.focus();
   };
   if (staffBurger && staffSide) {
     staffBurger.addEventListener('click', () => {
       setStaffDrawer(!staffSide.classList.contains('open'));
     });
+    if (staffClose) {
+      staffClose.addEventListener('click', () => setStaffDrawer(false, true));
+    }
     if (staffBackdrop) {
-      staffBackdrop.addEventListener('click', () => setStaffDrawer(false));
+      staffBackdrop.addEventListener('click', () => setStaffDrawer(false, true));
     }
     staffSide.addEventListener('click', (e) => {
       if (e.target && e.target.closest('a')) setStaffDrawer(false);
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && staffSide.classList.contains('open')) setStaffDrawer(false);
+      if (e.key === 'Escape' && staffSide.classList.contains('open')) setStaffDrawer(false, true);
     });
   }
 

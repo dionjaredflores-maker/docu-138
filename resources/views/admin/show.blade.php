@@ -92,7 +92,7 @@
         @endif
     </div>
 
-    <div class="admin-card action-panel">
+    <div class="admin-card action-panel detail-action-col">
         <h3 style="margin-bottom:12px">Staff Validation &amp; Actions</h3>
 
         @if($req->isExpired())
@@ -178,7 +178,7 @@
                 @if($flag->status === 'pending_review')
                     <form method="post" action="{{ route('admin.security.review', $flag) }}" class="ra" style="width:100%;margin-top:8px">
                         @csrf
-                        <input name="review_note" placeholder="Optional verification note" style="max-width:300px">
+                        <input name="review_note" placeholder="Optional verification note" class="flag-note-input">
                         <button type="submit" name="decision" value="cleared" class="btn alt sm">Clear flag</button>
                         <button type="submit" name="decision" value="confirmed_malicious" class="btn red sm" data-confirm="Confirm this flag as malicious or abusive activity?">Confirm malicious</button>
                     </form>

@@ -115,7 +115,7 @@
                             <div class="table-meta">{{ $q->timeFrameLabel() }}</div>
                         </td>
                         <td data-label="Action" class="col-action">
-                            <a href="{{ route('admin.show', $q) }}" class="btn sm">See details &amp; validate</a>
+                            <a href="{{ route('admin.show', $q) }}" class="btn sm mobile-primary-btn">See details &amp; validate</a>
                         </td>
                     </tr>
                 @endforeach

@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=24">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=25">
 </head>
 <body @auth class="is-admin" @endauth @yield('body_attrs')>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -46,11 +46,14 @@
 
         <aside id="staffSide" class="dside" aria-label="Staff navigation">
             <div class="dside-brand">
-                <a class="brand" href="{{ route('admin.index') }}" aria-label="DOCU-138 Dashboard">
-                    <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="" width="34" height="34" decoding="async">
-                    <span>DOCU-<b>138</b></span>
-                </a>
-                <small>Barangay 138 Admin</small>
+                <div>
+                    <a class="brand" href="{{ route('admin.index') }}" aria-label="DOCU-138 Dashboard">
+                        <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="" width="34" height="34" decoding="async">
+                        <span>DOCU-<b>138</b></span>
+                    </a>
+                    <small>Barangay 138 Admin</small>
+                </div>
+                <button type="button" id="staffClose" class="dside-close" aria-label="Close menu">&times;</button>
             </div>
 
             <nav class="dside-nav" aria-label="Staff menu">
@@ -128,6 +131,22 @@
                     </div>
                 @endif
             </nav>
+
+            <div class="dside-mobile-footer">
+                <div class="dwho-pill dside-profile">
+                    <span class="dwho-avatar" aria-hidden="true">{{ $initials }}</span>
+                    <div class="dwho-meta">
+                        <b>{{ $displayName }}</b>
+                        <small>{{ $authUser->email }}</small>
+                    </div>
+                    <span class="role {{ $isSuper ? 'sa' : '' }}">{{ $roleLabel }}</span>
+                </div>
+                <a href="{{ route('home') }}" target="_blank" rel="noopener" class="btn alt sm" style="width:100%">View Public Portal &#8599;</a>
+                <form method="post" action="{{ route('admin.logout') }}" style="margin:0">
+                    @csrf
+                    <button type="submit" class="btn alt red sm" style="width:100%">Log out</button>
+                </form>
+            </div>
         </aside>
 
         <div class="admin-workspace">
@@ -138,6 +157,10 @@
                             <span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
                             <span id="staffBurgerText">Menu</span>
                         </button>
+                        <a class="brand dtop-mobile-brand" href="{{ route('admin.index') }}" aria-label="DOCU-138 Dashboard">
+                            <img class="mark" src="{{ asset('images/docu138-icon.svg') }}" alt="" width="26" height="26" decoding="async">
+                            <span>DOCU-<b>138</b></span>
+                        </a>
                         <span class="dtop-title">Barangay 138 &middot; {{ $isSuper ? 'Super Admin Portal' : 'Staff Portal' }}</span>
                         <a href="{{ route('home') }}" target="_blank" rel="noopener" class="dtop-portal-link">View Portal &#8599;</a>
                     </div>
@@ -257,7 +280,7 @@
     </footer>
 @endauth
 
-<script src="{{ asset('js/docu138.js') }}?v=12" defer></script>
+<script src="{{ asset('js/docu138.js') }}?v=13" defer></script>
 @stack('scripts')
 </body>
 </html>
