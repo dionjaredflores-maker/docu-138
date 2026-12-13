@@ -999,4 +999,68 @@ class Docu138Test extends TestCase
             'password' => 'NewSecret123!',
         ])->assertRedirect(route('admin.index'));
     }
+
+    public function test_track_removes_general_qr_and_admin_pages_share_consistent_back_buttons_and_design_system(): void
+    {
+        $trackResp = $this->get(route('track'));
+        $trackResp->assertOk()
+            ->assertDontSee('General Barangay 138 QR Code')
+            ->assertDontSee('general-qr-box', false)
+            ->assertSee('back-icon-btn', false)
+            ->assertSee('icons/arrow-left.svg', false);
+
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertSee('adm-auth-card', false)
+            ->assertSee('back-icon-btn', false);
+
+        $this->get(route('admin.password.request'))
+            ->assertOk()
+            ->assertSee('adm-auth-card', false)
+            ->assertSee('back-icon-btn', false);
+
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+        $superAdmin = User::where('email', 'admin@docu138.test')->firstOrFail();
+        $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
+
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload(['first_name' => 'Marco']))
+            ->assertRedirect(route('request.submitted'));
+        $req = DocRequest::latest('id')->firstOrFail();
+
+        $this->actingAs($staff)->get(route('admin.index'))
+            ->assertOk()
+            ->assertSee('adm-topbar', false)
+            ->assertSee('adm-kpi-grid', false)
+            ->assertSee('adm-quick-grid', false);
+
+        foreach ([
+            route('admin.requests'),
+            route('admin.walkin'),
+            route('admin.security'),
+            route('admin.2fa.setup'),
+            route('admin.show', $req),
+        ] as $staffUrl) {
+            $this->actingAs($staff)->get($staffUrl)
+                ->assertOk()
+                ->assertSee('adm-page-head', false)
+                ->assertSee('back-icon-btn', false)
+                ->assertSee('icons/arrow-left.svg', false)
+                ->assertDontSee('&larr; Back to requests', false);
+        }
+
+        foreach ([
+            route('admin.documents'),
+            route('admin.users'),
+            route('admin.reports'),
+            route('admin.audit'),
+        ] as $superUrl) {
+            $this->actingAs($superAdmin)->get($superUrl)
+                ->assertOk()
+                ->assertSee('adm-page-head', false)
+                ->assertSee('back-icon-btn', false)
+                ->assertSee('icons/arrow-left.svg', false)
+                ->assertDontSee('&larr; Back to requests', false);
+        }
+    }
 }

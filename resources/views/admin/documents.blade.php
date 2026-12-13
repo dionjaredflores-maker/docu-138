@@ -3,42 +3,53 @@
 @section('title', 'Documents · DOCU-138')
 
 @section('main')
-<h2 style="margin-bottom:4px">Documents &amp; Citizen's Charter</h2>
-<p class="sub" style="margin-bottom:18px">Choose which documents residents can request and update Citizen's Charter requirements (all services are free of charge).</p>
+<div class="adm-page-head">
+    <div class="adm-head-left">
+        @include('partials.back-button', ['href' => route('admin.index'), 'label' => 'Back to Dashboard'])
+        <div>
+            <h1 class="adm-title">Documents &amp; Citizen's Charter</h1>
+            <p class="adm-sub">Configure which documents residents can request and maintain Citizen's Charter requirements (all services are free of charge).</p>
+        </div>
+    </div>
+</div>
 
-@foreach($types as $type)
-    <form class="card" style="margin-bottom:16px" method="post" action="{{ route('admin.documents.update', $type) }}">
-        @csrf
-        <div class="rt" style="margin-bottom:12px;align-items:center">
-            <div>
-                <h3>{{ $type->name }}</h3>
-                <p class="sub" style="margin:2px 0 0">{{ $type->requests_count }} request(s) · Fee: Free of Charge</p>
+<div class="adm-doc-grid">
+    @foreach($types as $type)
+        <form class="adm-card" method="post" action="{{ route('admin.documents.update', $type) }}">
+            @csrf
+            <div class="adm-card-head">
+                <div>
+                    <h2 class="adm-card-title">{{ $type->name }}</h2>
+                    <span class="adm-cell-sub">{{ $type->requests_count }} request(s) · Fee: Free of Charge</span>
+                </div>
+                <span class="pill sm {{ $type->active ? 'ok' : 'no' }}">{{ $type->active ? 'Open to residents' : 'Turned off' }}</span>
             </div>
-            <span class="pill {{ $type->active ? 'ok' : 'no' }}">{{ $type->active ? 'Open to residents' : 'Turned off' }}</span>
-        </div>
 
-        <div class="f">
-            <label>Requirements to bring upon pickup</label>
-            <input name="requirements" value="{{ $type->requirements }}" required>
-        </div>
-
-        <div class="form-grid-2">
             <div class="f">
-                <label>Processing days</label>
-                <input type="number" min="1" max="60" name="processing_days" value="{{ $type->processing_days }}" required>
+                <label>Requirements to bring upon pickup</label>
+                <input name="requirements" value="{{ $type->requirements }}" required>
             </div>
-            <div class="f">
-                <label>Validity text</label>
-                <input name="validity_text" value="{{ $type->validity_text }}" required>
+
+            <div class="adm-form-grid-2" style="margin-bottom:14px">
+                <div class="adm-field">
+                    <label>Processing days</label>
+                    <input type="number" min="1" max="60" name="processing_days" value="{{ $type->processing_days }}" required>
+                </div>
+                <div class="adm-field">
+                    <label>Validity text</label>
+                    <input name="validity_text" value="{{ $type->validity_text }}" required>
+                </div>
             </div>
-        </div>
 
-        <label class="chk">
-            <input type="checkbox" name="active" value="1" @checked($type->active)>
-            <span>Open to residents on the online portal</span>
-        </label>
+            <label class="chk" style="margin-bottom:8px">
+                <input type="checkbox" name="active" value="1" @checked($type->active)>
+                <span>Open to residents on the online portal</span>
+            </label>
 
-        <button type="submit" class="btn sm">Save {{ $type->name }}</button>
-    </form>
-@endforeach
+            <div class="adm-form-footer">
+                <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">Save {{ $type->name }}</button>
+            </div>
+        </form>
+    @endforeach
+</div>
 @endsection

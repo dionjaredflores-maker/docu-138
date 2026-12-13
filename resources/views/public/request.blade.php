@@ -6,9 +6,7 @@
 <section class="req-hero">
     <div class="wrap">
         <div style="margin-bottom:12px">
-            <a href="{{ route('home') }}" class="back-icon-btn" aria-label="Back to Home" title="Back to Home">
-                <img src="{{ asset('images/icons/arrow-left.svg') }}" alt="" width="24" height="24" aria-hidden="true">
-            </a>
+            @include('partials.back-button', ['href' => route('home'), 'label' => 'Back to Home'])
         </div>
         <h1>
             @if(isset($type) && $type)

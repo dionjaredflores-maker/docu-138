@@ -7,6 +7,9 @@
 
 <section class="track-hero">
     <div class="wrap">
+        <div style="margin-bottom:12px;text-align:left">
+            @include('partials.back-button', ['href' => route('home'), 'label' => 'Back to Home'])
+        </div>
         <div class="track-hero-inner">
             <h1>Nasaan na ang <b>request mo?</b></h1>
             <p class="lead" style="margin:8px auto 0">
@@ -226,14 +229,6 @@
             </div>
 
             <div class="track-extras">
-                <div class="card general-qr-box" style="padding:18px 22px">
-                    <div class="qr-frame-sm">{!! $generalQrSvg !!}</div>
-                    <div>
-                        <h3 style="font-size:1rem">General Barangay 138 QR Code</h3>
-                        <p class="sub" style="margin:4px 0 0">I-scan ito para mabuksan agad ang tracker page sa phone mo.</p>
-                    </div>
-                </div>
-
                 <details class="legend-details">
                     <summary>Status Color Guide</summary>
                     <ul class="status-legend" style="margin-top:12px">

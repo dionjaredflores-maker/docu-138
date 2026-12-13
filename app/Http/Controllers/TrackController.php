@@ -13,7 +13,7 @@ use Illuminate\View\View;
 
 class TrackController extends Controller
 {
-    public function form(CaptchaService $captcha, QrCodeService $qr): View
+    public function form(CaptchaService $captcha): View
     {
         $requireCaptcha = (int) session('track_failures', 0) >= 2;
         $activeTab = session('track_tab', 'qr');
@@ -22,7 +22,6 @@ class TrackController extends Controller
             'requireCaptcha' => $requireCaptcha,
             'usesTurnstile' => $captcha->usesTurnstile(),
             'captchaSvg' => ($requireCaptcha && ! $captcha->usesTurnstile()) ? $captcha->generateSvg() : null,
-            'generalQrSvg' => $qr->makeSvg(route('track'), 180),
             'activeTab' => $activeTab,
         ]);
     }
@@ -60,7 +59,6 @@ class TrackController extends Controller
             'requireCaptcha' => false,
             'usesTurnstile' => $captcha->usesTurnstile(),
             'captchaSvg' => null,
-            'generalQrSvg' => $qr->makeSvg(route('track'), 180),
             'requestQrSvg' => $qr->makeSvg(route('track.qr', $req->qr_token), 180),
         ]);
     }
@@ -137,7 +135,6 @@ class TrackController extends Controller
             'requireCaptcha' => false,
             'usesTurnstile' => $captcha->usesTurnstile(),
             'captchaSvg' => null,
-            'generalQrSvg' => $qr->makeSvg(route('track'), 180),
             'requestQrSvg' => $req->qr_token ? $qr->makeSvg(route('track.qr', $req->qr_token), 180) : null,
         ]);
     }

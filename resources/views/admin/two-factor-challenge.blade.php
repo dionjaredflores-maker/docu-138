@@ -3,14 +3,19 @@
 @section('title', 'Google Authenticator Verification · DOCU-138')
 
 @section('main')
-<section style="padding-top:44px">
-    <div class="wrap" style="max-width:540px">
-        <div class="card">
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-                <img src="{{ asset('images/icons/nav-2fa.svg') }}" alt="" width="28" height="28" aria-hidden="true">
-                <h2>Two-Factor Authentication</h2>
+<section class="adm-auth-shell">
+    <div class="wrap">
+        <div class="adm-auth-card">
+            <div class="adm-auth-head">
+                @include('partials.back-button', ['href' => route('admin.login'), 'label' => 'Use different account'])
+                <span class="adm-auth-badge">2FA Required</span>
             </div>
-            <p class="sub" style="margin-bottom:18px">
+
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+                <img src="{{ asset('images/icons/nav-2fa.svg') }}" alt="" width="24" height="24" aria-hidden="true">
+                <h1 class="adm-auth-title">Two-Factor Authentication</h1>
+            </div>
+            <p class="adm-sub" style="margin-bottom:18px">
                 Signing in as <b>{{ $pendingEmail }}</b>. Enter the 6-digit code from your <b>Google Authenticator</b> app (or one of your saved recovery codes).
             </p>
 
@@ -36,10 +41,7 @@
                     >
                 </div>
 
-                <div class="nav">
-                    <a href="{{ route('admin.login') }}" class="btn alt">Use different account</a>
-                    <button type="submit" class="btn">Verify &amp; Log in</button>
-                </div>
+                <button type="submit" class="adm-btn adm-btn-primary">Verify &amp; Log in</button>
             </form>
         </div>
     </div>

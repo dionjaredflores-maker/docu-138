@@ -3,11 +3,16 @@
 @section('title', 'Staff Login · DOCU-138')
 
 @section('main')
-<section style="padding-top:36px">
-    <div class="wrap" style="max-width:540px">
-        <div class="card">
-            <h2 style="margin-bottom:4px">Staff login</h2>
-            <p class="sub" style="margin-bottom:18px">For Barangay 138 staff and Super Admin only.</p>
+<section class="adm-auth-shell">
+    <div class="wrap">
+        <div class="adm-auth-card">
+            <div class="adm-auth-head">
+                @include('partials.back-button', ['href' => route('home'), 'label' => 'Back to Home'])
+                <span class="adm-auth-badge">Staff &amp; Super Admin</span>
+            </div>
+
+            <h1 class="adm-auth-title">Staff login</h1>
+            <p class="adm-sub" style="margin-bottom:18px">Sign in to manage Barangay 138 document requests and issuance.</p>
 
             @if($errors->any())
                 <div class="alert alert-err" role="alert">
@@ -15,7 +20,7 @@
                 </div>
             @endif
 
-            <form method="post" action="{{ route('admin.login') }}">
+            <form method="post" action="{{ route('admin.login') }}" data-busy-submit data-busy-label="Signing in...">
                 @csrf
                 <div class="f">
                     <label for="email">Email address</label>
@@ -24,7 +29,7 @@
                 <div class="f">
                     <div class="field-label-row">
                         <label for="password">Password</label>
-                        <a href="{{ route('admin.password.request') }}" style="font-size:0.88rem;font-weight:600;color:var(--blue);text-decoration:none">Forgot password?</a>
+                        <a href="{{ route('admin.password.request') }}" style="font-size:0.84rem;font-weight:600;color:var(--blue);text-decoration:none">Forgot password?</a>
                     </div>
                     <input type="password" id="password" name="password" required>
                 </div>
@@ -32,10 +37,7 @@
                     <input type="checkbox" name="remember" value="1">
                     <span>Keep me logged in on this device</span>
                 </label>
-                <div class="nav">
-                    <a href="{{ route('home') }}" class="btn alt">Back</a>
-                    <button type="submit" class="btn">Log in</button>
-                </div>
+                <button type="submit" class="adm-btn adm-btn-primary">Log in</button>
             </form>
         </div>
     </div>

@@ -32,15 +32,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Staff sidebar hamburger toggle
+  // Staff sidebar hamburger toggle + backdrop close
   const staffBurger = document.getElementById('staffBurger');
   const staffSide = document.getElementById('staffSide');
   const staffBurgerText = document.getElementById('staffBurgerText');
+  const staffBackdrop = document.getElementById('staffBackdrop');
+  const setStaffMenu = (open) => {
+    if (!staffSide || !staffBurger) return;
+    staffSide.classList.toggle('open', open);
+    if (staffBackdrop) staffBackdrop.classList.toggle('open', open);
+    staffBurger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (staffBurgerText) staffBurgerText.textContent = open ? 'Close' : 'Menu';
+  };
   if (staffBurger && staffSide) {
-    staffBurger.addEventListener('click', () => {
-      const open = staffSide.classList.toggle('open');
-      staffBurger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (staffBurgerText) staffBurgerText.textContent = open ? 'Close' : 'Menu';
+    staffBurger.addEventListener('click', () => setStaffMenu(!staffSide.classList.contains('open')));
+    if (staffBackdrop) {
+      staffBackdrop.addEventListener('click', () => setStaffMenu(false));
+    }
+    staffSide.querySelectorAll('a').forEach((lnk) => {
+      lnk.addEventListener('click', () => setStaffMenu(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setStaffMenu(false);
     });
   }
 
@@ -64,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const hd = document.querySelector('.dtop') || document.querySelector('header');
+    const hd = document.querySelector('.adm-topbar') || document.querySelector('.dtop') || document.querySelector('header');
     const hh = hd ? hd.offsetHeight : 0;
     h.style.setProperty('--hh', hh + 'px');
   };
@@ -1037,10 +1050,54 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 10. Double-submit prevention & confirmation prompt for irreversible staff actions
+  const admConfirmModal = document.getElementById('admConfirmModal');
+  const admConfirmMsg = document.getElementById('admConfirmMsg');
+  const admConfirmOk = document.getElementById('admConfirmOk');
+  const admConfirmCancel = document.getElementById('admConfirmCancel');
+  let pendingConfirmBtn = null;
+
+  const closeAdmConfirm = () => {
+    if (admConfirmModal) admConfirmModal.hidden = true;
+    pendingConfirmBtn = null;
+  };
+
+  if (admConfirmModal && admConfirmCancel && admConfirmOk) {
+    admConfirmCancel.addEventListener('click', closeAdmConfirm);
+    admConfirmModal.addEventListener('click', (e) => {
+      if (e.target === admConfirmModal) closeAdmConfirm();
+    });
+    admConfirmOk.addEventListener('click', () => {
+      const btn = pendingConfirmBtn;
+      closeAdmConfirm();
+      if (!btn || !btn.form) return;
+      btn.dataset.confirmed = '1';
+      if (typeof btn.form.requestSubmit === 'function') {
+        btn.form.requestSubmit(btn);
+      } else {
+        btn.click();
+      }
+    });
+  }
+
   document.querySelectorAll('button[data-confirm]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
+      if (btn.dataset.confirmed === '1') {
+        delete btn.dataset.confirmed;
+        return;
+      }
       const msg = btn.getAttribute('data-confirm');
-      if (msg && !window.confirm(msg)) {
+      if (!msg) return;
+
+      if (admConfirmModal && admConfirmMsg && admConfirmOk) {
+        e.preventDefault();
+        pendingConfirmBtn = btn;
+        admConfirmMsg.textContent = msg;
+        admConfirmOk.className = btn.classList.contains('adm-btn-danger') || btn.classList.contains('adm-btn-danger-outline') || btn.classList.contains('red')
+          ? 'adm-btn adm-btn-danger'
+          : 'adm-btn adm-btn-primary';
+        admConfirmModal.hidden = false;
+        admConfirmOk.focus();
+      } else if (!window.confirm(msg)) {
         e.preventDefault();
       }
     });
