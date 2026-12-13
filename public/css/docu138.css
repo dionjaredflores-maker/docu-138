@@ -2166,10 +2166,16 @@ a.kpi-card:hover {
   }
   .dtop-inner {
     flex-wrap: nowrap;
-    min-height: 56px;
-    padding: 8px 14px;
-    gap: 10px;
+    min-height: 58px;
+    padding: 8px clamp(16px, 4vw, 32px);
+    gap: 12px;
   }
+  .dtop-left {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .dtop-right,
   .dtop-title,
   .dtop-portal-link {
     display: none;
@@ -2177,23 +2183,25 @@ a.kpi-card:hover {
   .dtop-mobile-brand {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 1.08rem;
+    gap: 9px;
+    font-size: min(1.3rem, 5.5vw);
+    order: 1;
   }
   .burger.dm {
     display: inline-flex;
-    min-height: 40px;
-    padding: 6px 11px;
-    border: 1.5px solid var(--line-mid);
-    border-radius: 10px;
-    font-size: 0.88rem;
-    gap: 7px;
+    order: 2;
+    min-height: 42px;
+    padding: 6px 13px;
+    border: 2px solid var(--blue);
+    border-radius: 12px;
+    font-size: 0.92rem;
+    gap: 8px;
   }
   .burger.dm .lines {
-    width: 18px;
+    width: 20px;
   }
   .burger.dm .lines i {
-    height: 2px;
+    height: 2.5px;
     margin: 4px 0;
   }
   .dside {
@@ -2337,9 +2345,6 @@ a.kpi-card:hover {
 }
 
 @media (max-width: 768px) {
-  .dtop-right .dwho-pill {
-    display: none;
-  }
   .admin-main {
     padding: 16px 14px 48px;
   }
