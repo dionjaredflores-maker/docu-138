@@ -32,28 +32,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Staff sidebar hamburger toggle + backdrop close
+  // Staff sidebar drawer toggle & backdrop
   const staffBurger = document.getElementById('staffBurger');
   const staffSide = document.getElementById('staffSide');
   const staffBurgerText = document.getElementById('staffBurgerText');
   const staffBackdrop = document.getElementById('staffBackdrop');
-  const setStaffMenu = (open) => {
+  const setStaffDrawer = (open) => {
     if (!staffSide || !staffBurger) return;
     staffSide.classList.toggle('open', open);
-    if (staffBackdrop) staffBackdrop.classList.toggle('open', open);
     staffBurger.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (staffBurgerText) staffBurgerText.textContent = open ? 'Close' : 'Menu';
+    if (staffBackdrop) staffBackdrop.hidden = !open;
   };
   if (staffBurger && staffSide) {
-    staffBurger.addEventListener('click', () => setStaffMenu(!staffSide.classList.contains('open')));
+    staffBurger.addEventListener('click', () => {
+      setStaffDrawer(!staffSide.classList.contains('open'));
+    });
     if (staffBackdrop) {
-      staffBackdrop.addEventListener('click', () => setStaffMenu(false));
+      staffBackdrop.addEventListener('click', () => setStaffDrawer(false));
     }
-    staffSide.querySelectorAll('a').forEach((lnk) => {
-      lnk.addEventListener('click', () => setStaffMenu(false));
+    staffSide.addEventListener('click', (e) => {
+      if (e.target && e.target.closest('a')) setStaffDrawer(false);
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') setStaffMenu(false);
+      if (e.key === 'Escape' && staffSide.classList.contains('open')) setStaffDrawer(false);
     });
   }
 
@@ -77,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const hd = document.querySelector('.adm-topbar') || document.querySelector('.dtop') || document.querySelector('header');
+    const hd = document.querySelector('.dtop') || document.querySelector('header');
     const hh = hd ? hd.offsetHeight : 0;
     h.style.setProperty('--hh', hh + 'px');
   };
@@ -1049,32 +1051,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 10. Double-submit prevention & confirmation prompt for irreversible staff actions
-  const admConfirmModal = document.getElementById('admConfirmModal');
-  const admConfirmMsg = document.getElementById('admConfirmMsg');
-  const admConfirmOk = document.getElementById('admConfirmOk');
-  const admConfirmCancel = document.getElementById('admConfirmCancel');
+  // 10. Double-submit prevention & branded confirmation modal for irreversible staff actions
+  const adminConfirmModal = document.getElementById('adminConfirmModal');
+  const adminConfirmText = document.getElementById('adminConfirmText');
+  const adminConfirmOk = document.getElementById('adminConfirmOk');
+  const adminConfirmCancel = document.getElementById('adminConfirmCancel');
   let pendingConfirmBtn = null;
 
-  const closeAdmConfirm = () => {
-    if (admConfirmModal) admConfirmModal.hidden = true;
+  const closeAdminConfirm = (restoreFocus = true) => {
+    if (adminConfirmModal) adminConfirmModal.hidden = true;
+    const target = pendingConfirmBtn;
     pendingConfirmBtn = null;
+    if (restoreFocus && target) target.focus();
   };
 
-  if (admConfirmModal && admConfirmCancel && admConfirmOk) {
-    admConfirmCancel.addEventListener('click', closeAdmConfirm);
-    admConfirmModal.addEventListener('click', (e) => {
-      if (e.target === admConfirmModal) closeAdmConfirm();
-    });
-    admConfirmOk.addEventListener('click', () => {
+  if (adminConfirmModal && adminConfirmOk && adminConfirmCancel) {
+    adminConfirmOk.addEventListener('click', () => {
       const btn = pendingConfirmBtn;
-      closeAdmConfirm();
-      if (!btn || !btn.form) return;
+      closeAdminConfirm(false);
+      if (!btn) return;
       btn.dataset.confirmed = '1';
-      if (typeof btn.form.requestSubmit === 'function') {
-        btn.form.requestSubmit(btn);
+      const parentForm = btn.closest('form');
+      if (parentForm && typeof parentForm.requestSubmit === 'function') {
+        parentForm.requestSubmit(btn);
       } else {
         btn.click();
+      }
+    });
+    adminConfirmCancel.addEventListener('click', () => closeAdminConfirm(true));
+    adminConfirmModal.addEventListener('click', (e) => {
+      if (e.target === adminConfirmModal) closeAdminConfirm(true);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !adminConfirmModal.hidden) {
+        closeAdminConfirm(true);
       }
     });
   }
@@ -1087,16 +1097,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const msg = btn.getAttribute('data-confirm');
       if (!msg) return;
-
-      if (admConfirmModal && admConfirmMsg && admConfirmOk) {
+      if (adminConfirmModal && adminConfirmText && adminConfirmOk) {
         e.preventDefault();
         pendingConfirmBtn = btn;
-        admConfirmMsg.textContent = msg;
-        admConfirmOk.className = btn.classList.contains('adm-btn-danger') || btn.classList.contains('adm-btn-danger-outline') || btn.classList.contains('red')
-          ? 'adm-btn adm-btn-danger'
-          : 'adm-btn adm-btn-primary';
-        admConfirmModal.hidden = false;
-        admConfirmOk.focus();
+        adminConfirmText.textContent = msg;
+        adminConfirmModal.hidden = false;
+        adminConfirmOk.focus();
       } else if (!window.confirm(msg)) {
         e.preventDefault();
       }

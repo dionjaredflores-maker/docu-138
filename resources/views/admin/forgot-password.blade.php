@@ -3,16 +3,15 @@
 @section('title', 'Forgot Password · DOCU-138')
 
 @section('main')
-<section class="adm-auth-shell">
-    <div class="wrap">
-        <div class="adm-auth-card">
-            <div class="adm-auth-head">
-                @include('partials.back-button', ['href' => route('admin.login'), 'label' => 'Back to login'])
-                <span class="adm-auth-badge">Password Recovery</span>
+<section class="auth-section">
+    <div class="auth-shell">
+        <div class="card">
+            <div class="page-back-row">
+                @include('partials.back-button', ['href' => route('admin.login'), 'label' => 'Back to Login'])
             </div>
 
-            <h1 class="adm-auth-title">Forgot password</h1>
-            <p class="adm-sub" style="margin-bottom:18px">
+            <h2 style="margin-bottom:4px">Forgot password</h2>
+            <p class="sub" style="margin-bottom:18px">
                 Enter your Barangay 138 Staff or Super Admin email address and we will send a 6-digit verification code to your email.
             </p>
 
@@ -39,7 +38,7 @@
                     >
                 </div>
 
-                <button type="submit" class="adm-btn adm-btn-primary">Send verification code</button>
+                <button type="submit" class="btn" style="width:100%">Send verification code</button>
             </form>
         </div>
     </div>

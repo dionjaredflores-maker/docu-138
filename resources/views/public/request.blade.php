@@ -5,7 +5,7 @@
 @section('main')
 <section class="req-hero">
     <div class="wrap">
-        <div style="margin-bottom:12px">
+        <div class="page-back-row">
             @include('partials.back-button', ['href' => route('home'), 'label' => 'Back to Home'])
         </div>
         <h1>

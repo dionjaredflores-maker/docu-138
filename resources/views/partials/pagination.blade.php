@@ -1,35 +1,35 @@
 @if ($paginator->hasPages())
-    <nav class="adm-pagination" role="navigation" aria-label="Pagination Navigation">
-        <div class="adm-page-summary">
-            Showing <b>{{ $paginator->firstItem() ?? 0 }}</b>–<b>{{ $paginator->lastItem() ?? 0 }}</b> of <b>{{ $paginator->total() }}</b>
-        </div>
-        <div class="adm-page-links">
+    <nav class="docu-pagination" role="navigation" aria-label="Pagination Navigation">
+        <p class="docu-page-summary">
+            Showing <b>{{ $paginator->firstItem() }}</b>–<b>{{ $paginator->lastItem() }}</b> of <b>{{ $paginator->total() }}</b> results
+        </p>
+        <div class="docu-page-links">
             @if ($paginator->onFirstPage())
-                <span class="adm-page-btn is-disabled" aria-disabled="true">&lsaquo; Prev</span>
+                <span class="page-btn is-disabled" aria-disabled="true" aria-label="Previous">&lsaquo; Prev</span>
             @else
-                <a class="adm-page-btn" href="{{ $paginator->previousPageUrl() }}" rel="prev">&lsaquo; Prev</a>
+                <a class="page-btn" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous">&lsaquo; Prev</a>
             @endif
 
             @foreach ($elements as $element)
                 @if (is_string($element))
-                    <span class="adm-page-dots" aria-disabled="true">{{ $element }}</span>
+                    <span class="page-dots" aria-disabled="true">{{ $element }}</span>
                 @endif
 
                 @if (is_array($element))
                     @foreach ($element as $page => $url)
                         @if ($page == $paginator->currentPage())
-                            <span class="adm-page-btn is-active" aria-current="page">{{ $page }}</span>
+                            <span class="page-num is-active" aria-current="page">{{ $page }}</span>
                         @else
-                            <a class="adm-page-btn" href="{{ $url }}">{{ $page }}</a>
+                            <a class="page-num" href="{{ $url }}">{{ $page }}</a>
                         @endif
                     @endforeach
                 @endif
             @endforeach
 
             @if ($paginator->hasMorePages())
-                <a class="adm-page-btn" href="{{ $paginator->nextPageUrl() }}" rel="next">Next &rsaquo;</a>
+                <a class="page-btn" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Next">Next &rsaquo;</a>
             @else
-                <span class="adm-page-btn is-disabled" aria-disabled="true">Next &rsaquo;</span>
+                <span class="page-btn is-disabled" aria-disabled="true" aria-label="Next">Next &rsaquo;</span>
             @endif
         </div>
     </nav>

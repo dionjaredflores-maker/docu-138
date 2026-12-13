@@ -7,12 +7,15 @@
 
 <section class="track-hero">
     <div class="wrap">
-        <div style="margin-bottom:12px;text-align:left">
-            @include('partials.back-button', ['href' => route('home'), 'label' => 'Back to Home'])
+        <div class="page-back-row">
+            @include('partials.back-button', [
+                'href' => isset($req) ? route('track') : route('home'),
+                'label' => isset($req) ? 'Back to Track Request' : 'Back to Home',
+            ])
         </div>
         <div class="track-hero-inner">
             <h1>Nasaan na ang <b>request mo?</b></h1>
-            <p class="lead" style="margin:8px auto 0">
+            <p class="lead" style="margin:8px 0 0">
                 I-scan ang personal QR Code mo o ilagay ang Reference Number para makita ang live status.
             </p>
         </div>

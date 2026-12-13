@@ -3,16 +3,15 @@
 @section('title', 'Set New Password · DOCU-138')
 
 @section('main')
-<section class="adm-auth-shell">
-    <div class="wrap">
-        <div class="adm-auth-card">
-            <div class="adm-auth-head">
-                @include('partials.back-button', ['href' => route('admin.login'), 'label' => 'Back to login'])
-                <span class="adm-auth-badge">Step 3 of 3</span>
+<section class="auth-section">
+    <div class="auth-shell">
+        <div class="card">
+            <div class="page-back-row">
+                @include('partials.back-button', ['href' => route('admin.login'), 'label' => 'Back to Login'])
             </div>
 
-            <h1 class="adm-auth-title">Set a new password</h1>
-            <p class="adm-sub" style="margin-bottom:18px">
+            <h2 style="margin-bottom:4px">Set a new password</h2>
+            <p class="sub" style="margin-bottom:18px">
                 Email verified for <b>{{ $maskedEmail }}</b>. Choose a strong password with at least 8 characters.
             </p>
 
@@ -33,7 +32,7 @@
                     <input type="password" id="password_confirmation" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password" required>
                 </div>
 
-                <button type="submit" class="adm-btn adm-btn-primary">Change password</button>
+                <button type="submit" class="btn" style="width:100%">Change password</button>
             </form>
         </div>
     </div>

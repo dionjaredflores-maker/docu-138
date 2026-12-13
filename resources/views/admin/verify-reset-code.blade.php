@@ -3,16 +3,15 @@
 @section('title', 'Enter Verification Code · DOCU-138')
 
 @section('main')
-<section class="adm-auth-shell">
-    <div class="wrap">
-        <div class="adm-auth-card">
-            <div class="adm-auth-head">
-                @include('partials.back-button', ['href' => route('admin.password.request'), 'label' => 'Use different email'])
-                <span class="adm-auth-badge">Step 2 of 3</span>
+<section class="auth-section">
+    <div class="auth-shell">
+        <div class="card">
+            <div class="page-back-row">
+                @include('partials.back-button', ['href' => route('admin.password.request'), 'label' => 'Back to Forgot Password'])
             </div>
 
-            <h1 class="adm-auth-title">Enter 6-digit code</h1>
-            <p class="adm-sub" style="margin-bottom:18px">
+            <h2 style="margin-bottom:4px">Enter 6-digit code</h2>
+            <p class="sub" style="margin-bottom:18px">
                 We sent a 6-digit verification code to <b>{{ $maskedEmail }}</b>. Enter it below within 10 minutes to continue.
             </p>
 
@@ -44,14 +43,14 @@
                     >
                 </div>
 
-                <button type="submit" class="adm-btn adm-btn-primary">Verify code</button>
+                <button type="submit" class="btn" style="width:100%">Verify code</button>
             </form>
 
-            <div class="adm-auth-footer">
-                <span class="adm-sub" style="margin:0;font-size:0.84rem">Didn't receive the code? Check Spam or resend:</span>
+            <div class="auth-resend-row">
+                <span class="sub" style="margin:0">Didn't receive the code? Check Spam or resend:</span>
                 <form method="post" action="{{ route('admin.password.resend') }}" style="margin:0" data-busy-submit data-busy-label="Sending...">
                     @csrf
-                    <button type="submit" class="adm-btn adm-btn-secondary adm-btn-sm" style="width:auto">Resend code</button>
+                    <button type="submit" class="btn alt sm">Resend code</button>
                 </form>
             </div>
         </div>

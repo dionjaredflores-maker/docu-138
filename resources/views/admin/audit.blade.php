@@ -3,27 +3,29 @@
 @section('title', 'Audit Log · DOCU-138')
 
 @section('main')
-<div class="adm-page-head">
-    <div class="adm-head-left">
-        @include('partials.back-button', ['href' => route('admin.index'), 'label' => 'Back to Dashboard'])
-        <div>
-            <h1 class="adm-title">System Audit Log</h1>
-            <p class="adm-sub">Search and filter every resident submission, validation, status change, and physical release.</p>
+<div class="admin-head">
+    <div class="admin-head-main">
+        <div class="page-back-row">
+            @include('partials.back-button', ['href' => route('admin.index'), 'label' => 'Back to Dashboard'])
+        </div>
+        <div class="admin-head-title">
+            <h1>System Audit Log</h1>
+            <p class="sub">Search and filter every resident submission, validation, status change, and release.</p>
         </div>
     </div>
-    <div class="adm-head-actions">
-        <a href="{{ route('admin.reports') }}" class="adm-btn adm-btn-secondary">Open Reports</a>
-        <a href="{{ route('admin.audit.export') }}" class="adm-btn adm-btn-primary">Export CSV</a>
+    <div class="admin-head-actions">
+        <a href="{{ route('admin.reports') }}" class="btn alt sm">Open Reports</a>
+        <a href="{{ route('admin.audit.export') }}" class="btn sm">Export CSV</a>
     </div>
 </div>
 
-<div class="adm-card adm-card-compact">
-    <form method="get" action="{{ route('admin.audit') }}" class="adm-audit-grid">
-        <div class="adm-field">
+<div class="admin-card filter-card">
+    <form method="get" action="{{ route('admin.audit') }}" class="audit-filter-grid">
+        <div>
             <label for="audit_search">Search</label>
             <input id="audit_search" name="search" value="{{ request('search') }}" placeholder="Ref No., resident name, action, note...">
         </div>
-        <div class="adm-field">
+        <div>
             <label for="audit_status">Status</label>
             <select id="audit_status" name="status">
                 <option value="">All statuses</option>
@@ -32,7 +34,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="adm-field">
+        <div>
             <label for="audit_actor">Actor / Staff</label>
             <select id="audit_actor" name="actor">
                 <option value="">Everyone</option>
@@ -42,7 +44,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="adm-field">
+        <div>
             <label for="audit_type">Document Type</label>
             <select id="audit_type" name="document_type_id">
                 <option value="">All documents</option>
@@ -51,73 +53,76 @@
                 @endforeach
             </select>
         </div>
-        <div class="adm-field">
+        <div>
             <label for="date_from">From Date</label>
             <input type="date" id="date_from" name="date_from" value="{{ request('date_from') }}">
         </div>
-        <div class="adm-field">
+        <div>
             <label for="date_to">To Date</label>
             <input type="date" id="date_to" name="date_to" value="{{ request('date_to') }}">
         </div>
-        <div class="adm-audit-actions">
+        <div class="filter-actions audit-filter-actions">
+            <button type="submit" class="btn sm">Filter</button>
             @if(request()->hasAny(['search', 'status', 'actor', 'document_type_id', 'date_from', 'date_to']))
-                <a href="{{ route('admin.audit') }}" class="adm-btn adm-btn-secondary">Reset</a>
+                <a href="{{ route('admin.audit') }}" class="btn alt sm">Reset</a>
             @endif
-            <button type="submit" class="adm-btn adm-btn-primary">Filter</button>
         </div>
     </form>
 </div>
 
-<div class="adm-card adm-card-table">
-    @if($logs->isNotEmpty())
-        <div class="adm-table-wrap">
-            <table class="adm-table">
-                <thead>
+@if($logs->isEmpty())
+    <div class="admin-card empty-state">
+        <p><b>No activity matches this filter.</b></p>
+        <p class="sub">Try adjusting the date range, status, or search keywords.</p>
+    </div>
+@else
+    <div class="admin-card admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Status</th>
+                    <th>Action &amp; Details</th>
+                    <th>Actor</th>
+                    <th>Request &amp; Resident</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($logs as $log)
+                    @php($meta = \App\Models\DocRequest::statusMeta($log->status))
                     <tr>
-                        <th>Timestamp</th>
-                        <th>Status &amp; Action</th>
-                        <th>Actor</th>
-                        <th>Request &amp; Details</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($logs as $log)
-                        @php($meta = \App\Models\DocRequest::statusMeta($log->status))
-                        <tr>
-                            <td style="white-space:nowrap">
-                                <span class="adm-cell-main">{{ $log->created_at?->format('M j, Y') }}</span>
-                                <span class="adm-cell-sub">{{ $log->created_at?->format('g:i A') }}</span>
-                            </td>
-                            <td>
-                                <span class="pill sm {{ $meta['class'] }}">{{ $meta['label'] }}</span>
-                                <span class="adm-cell-main" style="margin-top:4px">{{ $log->action }}</span>
-                                @if($log->note)<span class="adm-cell-sub">{{ $log->note }}</span>@endif
-                            </td>
-                            <td>
-                                <span class="adm-cell-main">{{ $log->user->name ?? 'Resident / System' }}</span>
-                            </td>
-                            <td>
-                                @if($log->docRequest)
-                                    <a href="{{ route('admin.show', $log->docRequest) }}" style="font-weight:700;text-decoration:none">{{ $log->docRequest->reference_no }}</a>
-                                    @if($log->docRequest->resident)
-                                        <span class="adm-cell-sub">{{ $log->docRequest->resident->fullName() }} — {{ $log->docRequest->type?->name }}</span>
-                                    @endif
-                                @else
-                                    <span class="adm-cell-sub">—</span>
+                        <td data-label="Timestamp" class="table-nowrap">
+                            {{ $log->created_at?->format('M j, Y') }}
+                            <div class="table-meta">{{ $log->created_at?->format('g:i A') }}</div>
+                        </td>
+                        <td data-label="Status">
+                            <span class="pill sm {{ $meta['class'] }}">{{ $meta['label'] }}</span>
+                        </td>
+                        <td data-label="Action & Details">
+                            <b>{{ $log->action }}</b>
+                            @if($log->note)<div class="table-meta">{{ $log->note }}</div>@endif
+                        </td>
+                        <td data-label="Actor">
+                            {{ $log->user->name ?? 'Resident / System' }}
+                        </td>
+                        <td data-label="Request & Resident">
+                            @if($log->docRequest)
+                                <a href="{{ route('admin.show', $log->docRequest) }}" class="ref-code">{{ $log->docRequest->reference_no }}</a>
+                                @if($log->docRequest->resident)
+                                    <div class="table-meta">{{ $log->docRequest->resident->fullName() }} &mdash; {{ $log->docRequest->type?->name }}</div>
                                 @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @else
-        <div class="adm-empty">
-            <b>No activity matches this filter.</b>
-            <p class="sub" style="margin:0">Adjust your search criteria or date range to view historical audit entries.</p>
-        </div>
-    @endif
-</div>
+                            @else
+                                <span class="sub">&mdash;</span>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
 
-{{ $logs->links() }}
+    <div class="admin-pagination-wrap">
+        {{ $logs->links() }}
+    </div>
+@endif
 @endsection

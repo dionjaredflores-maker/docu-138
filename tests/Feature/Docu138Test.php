@@ -1000,27 +1000,10 @@ class Docu138Test extends TestCase
         ])->assertRedirect(route('admin.index'));
     }
 
-    public function test_track_removes_general_qr_and_admin_pages_share_consistent_back_buttons_and_design_system(): void
+    public function test_track_page_hides_general_qr_and_admin_super_admin_redesign_has_consistent_back_buttons(): void
     {
-        $trackResp = $this->get(route('track'));
-        $trackResp->assertOk()
-            ->assertDontSee('General Barangay 138 QR Code')
-            ->assertDontSee('general-qr-box', false)
-            ->assertSee('back-icon-btn', false)
-            ->assertSee('icons/arrow-left.svg', false);
-
-        $this->get(route('admin.login'))
-            ->assertOk()
-            ->assertSee('adm-auth-card', false)
-            ->assertSee('back-icon-btn', false);
-
-        $this->get(route('admin.password.request'))
-            ->assertOk()
-            ->assertSee('adm-auth-card', false)
-            ->assertSee('back-icon-btn', false);
-
         $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
-        $superAdmin = User::where('email', 'admin@docu138.test')->firstOrFail();
+        $admin = User::where('email', 'admin@docu138.test')->firstOrFail();
         $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
 
         $this->withSession($this->validCaptchaSession())
@@ -1028,39 +1011,58 @@ class Docu138Test extends TestCase
             ->assertRedirect(route('request.submitted'));
         $req = DocRequest::latest('id')->firstOrFail();
 
-        $this->actingAs($staff)->get(route('admin.index'))
+        // Track page removes General Barangay 138 QR Code and displays consistent icon back button
+        $this->get(route('track'))
             ->assertOk()
-            ->assertSee('adm-topbar', false)
-            ->assertSee('adm-kpi-grid', false)
-            ->assertSee('adm-quick-grid', false);
+            ->assertDontSee('General Barangay 138 QR Code')
+            ->assertDontSee('general-qr-box', false)
+            ->assertSee('class="back-icon-btn"', false)
+            ->assertSee('icons/arrow-left.svg', false);
 
+        // Staff pages render unified admin shell + consistent back button on sub-pages
         foreach ([
+            route('admin.index'),
             route('admin.requests'),
             route('admin.walkin'),
             route('admin.security'),
             route('admin.2fa.setup'),
             route('admin.show', $req),
-        ] as $staffUrl) {
-            $this->actingAs($staff)->get($staffUrl)
-                ->assertOk()
-                ->assertSee('adm-page-head', false)
-                ->assertSee('back-icon-btn', false)
-                ->assertSee('icons/arrow-left.svg', false)
+        ] as $url) {
+            $resp = $this->actingAs($staff)->get($url);
+            $resp->assertOk()
+                ->assertSee('docu138.css?v=24', false)
+                ->assertSee('class="admin-shell"', false)
                 ->assertDontSee('&larr; Back to requests', false);
+
+            if ($url !== route('admin.index')) {
+                $resp->assertSee('class="back-icon-btn"', false)
+                    ->assertSee('icons/arrow-left.svg', false);
+            }
         }
 
+        // Super Admin pages render unified admin shell + consistent back button
         foreach ([
             route('admin.documents'),
             route('admin.users'),
             route('admin.reports'),
             route('admin.audit'),
-        ] as $superUrl) {
-            $this->actingAs($superAdmin)->get($superUrl)
+        ] as $url) {
+            $this->actingAs($admin)->get($url)
                 ->assertOk()
-                ->assertSee('adm-page-head', false)
-                ->assertSee('back-icon-btn', false)
-                ->assertSee('icons/arrow-left.svg', false)
-                ->assertDontSee('&larr; Back to requests', false);
+                ->assertSee('docu138.css?v=24', false)
+                ->assertSee('class="admin-shell"', false)
+                ->assertSee('class="back-icon-btn"', false)
+                ->assertSee('icons/arrow-left.svg', false);
+        }
+
+        // Auth pages include consistent back button
+        auth()->logout();
+        $this->flushSession();
+        foreach ([route('admin.login'), route('admin.password.request')] as $authUrl) {
+            $this->get($authUrl)
+                ->assertOk()
+                ->assertSee('class="back-icon-btn"', false)
+                ->assertSee('icons/arrow-left.svg', false);
         }
     }
 }
