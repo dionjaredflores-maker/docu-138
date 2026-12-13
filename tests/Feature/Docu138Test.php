@@ -1069,4 +1069,91 @@ class Docu138Test extends TestCase
                 ->assertSee('icons/arrow-left.svg', false);
         }
     }
+
+    public function test_rejected_and_released_requests_are_automatically_removed_from_active_requests_queue_but_kept_in_reports_and_audit(): void
+    {
+        $clearance = DocumentType::where('slug', 'barangay-clearance')->firstOrFail();
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+        $admin = User::where('email', 'admin@docu138.test')->firstOrFail();
+
+        // 1. Active request
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.50.1'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload(['first_name' => 'ActiveResident']))
+            ->assertRedirect(route('request.submitted'));
+        $activeReq = DocRequest::latest('id')->firstOrFail();
+
+        // 2. Request that will be Rejected
+        $this->flushSession();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.50.2'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload(['first_name' => 'RejectedResident']))
+            ->assertRedirect(route('request.submitted'));
+        $rejectedReq = DocRequest::latest('id')->firstOrFail();
+
+        // 3. Request that will be Released
+        $this->flushSession();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.50.3'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $clearance), $this->basePayload(['first_name' => 'ReleasedResident']))
+            ->assertRedirect(route('request.submitted'));
+        $releasedReq = DocRequest::latest('id')->firstOrFail();
+
+        // Reject #2 -> redirects to active queue
+        $this->actingAs($staff)->post(route('admin.verify', $rejectedReq), [
+            'decision' => 'reject',
+            'note' => 'Incomplete residency proof.',
+        ])->assertRedirect(route('admin.requests'));
+
+        // Approve -> Generate PDF -> Release #3 -> redirects to active queue
+        $this->actingAs($staff)->post(route('admin.verify', $releasedReq), [
+            'decision' => 'approve',
+            'proof_type' => 'Government-issued ID',
+        ])->assertRedirect();
+        $this->actingAs($staff)->get(route('admin.generate', $releasedReq))->assertOk();
+        $this->actingAs($staff)->post(route('admin.release', $releasedReq), [
+            'released_to' => 'ReleasedResident Dela Cruz',
+        ])->assertRedirect(route('admin.requests'));
+
+        // Following redirect shows confirmation notice; subsequent clean load has neither archived ref anywhere on page
+        $this->actingAs($staff)->get(route('admin.requests'))
+            ->assertOk()
+            ->assertSee('released and removed from the active requests list.');
+
+        // Active queue shows only the active request (All (1)), excludes Released & Rejected tabs and rows
+        $listResp = $this->actingAs($staff)->get(route('admin.requests'));
+        $listResp->assertOk()
+            ->assertSee('All (1)')
+            ->assertSee($activeReq->reference_no)
+            ->assertDontSee($rejectedReq->reference_no)
+            ->assertDontSee($releasedReq->reference_no)
+            ->assertDontSee('status=Released', false)
+            ->assertDontSee('status=Rejected', false);
+
+        // Searching for rejected or released reference in active queue yields empty state
+        $this->actingAs($staff)->get(route('admin.requests', ['search' => $rejectedReq->reference_no]))
+            ->assertOk()
+            ->assertSee('No requests match this filter.')
+            ->assertDontSee('RejectedResident');
+
+        $this->actingAs($staff)->get(route('admin.requests', ['search' => $releasedReq->reference_no]))
+            ->assertOk()
+            ->assertSee('No requests match this filter.')
+            ->assertDontSee('ReleasedResident');
+
+        // Direct detail access, Reports, Audit Log, and Resident QR Tracking still preserve both archived records
+        $this->actingAs($staff)->get(route('admin.show', $rejectedReq))->assertOk()->assertSee('Rejected');
+        $this->actingAs($staff)->get(route('admin.show', $releasedReq))->assertOk()->assertSee('Released');
+
+        $this->actingAs($admin)->get(route('admin.reports'))->assertOk()->assertSee('Document Requests Report');
+        $this->actingAs($admin)->get(route('admin.audit'))
+            ->assertOk()
+            ->assertSee($rejectedReq->reference_no)
+            ->assertSee($releasedReq->reference_no);
+
+        auth()->logout();
+        $this->flushSession();
+        $this->get(route('track.qr', $rejectedReq->qr_token))->assertOk()->assertSee('status-rejected', false);
+        $this->get(route('track.qr', $releasedReq->qr_token))->assertOk()->assertSee('status-released', false);
+    }
 }

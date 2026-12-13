@@ -27,6 +27,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminController extends Controller
 {
+    private const QUEUE_EXCLUDED_STATUSES = ['Released', 'Rejected'];
+
     public function loginForm(): View|RedirectResponse
     {
         if (Auth::check()) {
@@ -264,6 +266,7 @@ class AdminController extends Controller
 
         $flaggedPendingCount = DocRequest::where('is_flagged', true)
             ->where('flag_status', 'pending_review')
+            ->whereNotIn('status', self::QUEUE_EXCLUDED_STATUSES)
             ->count();
 
         return view('admin.index', [
@@ -276,7 +279,9 @@ class AdminController extends Controller
     {
         DocRequest::expireOverdueRequests();
 
-        $q = DocRequest::with(['resident', 'type'])->latest('id');
+        $q = DocRequest::with(['resident', 'type'])
+            ->whereNotIn('status', self::QUEUE_EXCLUDED_STATUSES)
+            ->latest('id');
 
         if ($r->filled('status')) {
             $q->where('status', $r->input('status'));
@@ -298,17 +303,21 @@ class AdminController extends Controller
             });
         }
 
-        $counts = DocRequest::selectRaw('status, count(*) as c')
+        $counts = DocRequest::whereNotIn('status', self::QUEUE_EXCLUDED_STATUSES)
+            ->selectRaw('status, count(*) as c')
             ->groupBy('status')
             ->pluck('c', 'status');
 
-        $flaggedTotalCount = DocRequest::where('is_flagged', true)->count();
+        $flaggedTotalCount = DocRequest::where('is_flagged', true)
+            ->whereNotIn('status', self::QUEUE_EXCLUDED_STATUSES)
+            ->count();
 
         return view('admin.requests', [
             'requests' => $q->paginate(15)->withQueryString(),
             'counts' => $counts,
             'documentTypes' => DocumentType::orderBy('id')->get(),
             'flaggedTotalCount' => $flaggedTotalCount,
+            'queueStatuses' => array_values(array_diff(DocRequest::STATUSES, self::QUEUE_EXCLUDED_STATUSES)),
         ]);
     }
 
@@ -378,6 +387,11 @@ class AdminController extends Controller
         };
 
         $req->setStatus($status, $action, $d['note'] ?? null);
+
+        if ($d['decision'] === 'reject') {
+            return redirect()->route('admin.requests')
+                ->with('ok', "Request {$req->reference_no} rejected and removed from the active requests list.");
+        }
 
         return back()->with('ok', "Status updated to {$status}.");
     }
@@ -461,7 +475,8 @@ class AdminController extends Controller
         ]);
         $req->setStatus('Released', "Physical copy released in person to {$req->released_to}");
 
-        return back()->with('ok', 'Release recorded.');
+        return redirect()->route('admin.requests')
+            ->with('ok', "Document {$req->reference_no} released and removed from the active requests list.");
     }
 
     public function walkInForm(): View

@@ -10,7 +10,7 @@
         </div>
         <div class="admin-head-title">
             <h1>Resident Requests</h1>
-            <p class="sub">Search, filter by status, validate IDs, and generate Barangay 138 documents.</p>
+            <p class="sub">Active resident requests. Released and rejected requests are automatically removed from this list and archived in Reports &amp; Audit Log.</p>
         </div>
     </div>
     <div class="admin-head-actions">
@@ -48,7 +48,7 @@
     <a href="{{ route('admin.requests') }}" aria-pressed="{{ !request('status') && !request('flagged') ? 'true' : 'false' }}">
         All ({{ $counts->sum() }})
     </a>
-    @foreach(\App\Models\DocRequest::STATUSES as $s)
+    @foreach($queueStatuses as $s)
         <a href="{{ route('admin.requests', ['status' => $s]) }}" aria-pressed="{{ request('status') === $s ? 'true' : 'false' }}">
             {{ $s }} ({{ $counts[$s] ?? 0 }})
         </a>
