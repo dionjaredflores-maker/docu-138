@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\PasswordResetCodeMail;
 use App\Models\DocRequest;
 use App\Models\DocumentType;
 use App\Models\SecurityFlag;
@@ -10,6 +11,8 @@ use App\Services\TotpService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class Docu138Test extends TestCase
@@ -872,5 +875,128 @@ class Docu138Test extends TestCase
         $this->actingAs($staff)->get(route('admin.requests', ['status' => 'Released']))
             ->assertOk()
             ->assertSee('No requests match this filter.');
+    }
+
+    public function test_staff_and_super_admin_forgot_password_email_code_flow(): void
+    {
+        Mail::fake();
+
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+        $admin = User::where('email', 'admin@docu138.test')->firstOrFail();
+
+        // Login page shows Forgot password? link and reset page rejects direct access without verifying code
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertSee('Forgot password?')
+            ->assertSee(route('admin.password.request'), false);
+
+        $this->get(route('admin.password.request'))->assertOk()->assertSee('Send verification code');
+        $this->get(route('admin.password.reset.form'))->assertRedirect(route('admin.password.request'));
+
+        // Super Admin can update staff email to a Gmail address
+        $this->actingAs($admin)->post(route('admin.users.email', $staff), [
+            'email' => 'Secretary138@Gmail.COM',
+        ])->assertRedirect();
+        $staff->refresh();
+        $this->assertSame('secretary138@gmail.com', $staff->email);
+        auth()->logout();
+        $this->flushSession();
+
+        // Unknown email redirects smoothly without leaking existence or sending email
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.30.1'])
+            ->post(route('admin.password.send'), ['email' => 'nobody@gmail.com'])
+            ->assertRedirect(route('admin.password.verify.form'));
+        Mail::assertNothingSent();
+
+        // Valid staff email (case-insensitive) sends 6-digit code
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.30.2'])
+            ->post(route('admin.password.send'), ['email' => 'SECRETARY138@GMAIL.COM'])
+            ->assertRedirect(route('admin.password.verify.form'));
+
+        $sentCode = '';
+        Mail::assertSent(PasswordResetCodeMail::class, function (PasswordResetCodeMail $mail) use (&$sentCode) {
+            $sentCode = $mail->code;
+            $rendered = $mail->render();
+
+            return $mail->hasTo('secretary138@gmail.com')
+                && preg_match('/^\d{6}$/', $mail->code) === 1
+                && str_contains($rendered, $mail->code);
+        });
+        $this->assertSame(6, strlen($sentCode));
+        $this->assertDatabaseHas('password_reset_tokens', ['email' => 'secretary138@gmail.com']);
+
+        // Too many failed verification attempts invalidate token and log SecurityFlag
+        for ($i = 0; $i < 5; $i++) {
+            $resp = $this->withServerVariables(['REMOTE_ADDR' => '10.0.31.' . ($i + 1)])
+                ->post(route('admin.password.verify'), ['code' => '000000']);
+            if ($i < 4) {
+                $resp->assertSessionHasErrors(['code']);
+            } else {
+                $resp->assertRedirect(route('admin.password.request'));
+            }
+        }
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'secretary138@gmail.com']);
+        $this->assertDatabaseHas('security_flags', ['event_type' => 'admin_password_reset_failed']);
+
+        // Expired token (>10 mins) is rejected
+        Cache::flush();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.30.3'])
+            ->post(route('admin.password.send'), ['email' => 'secretary138@gmail.com'])
+            ->assertRedirect(route('admin.password.verify.form'));
+
+        DB::table('password_reset_tokens')
+            ->where('email', 'secretary138@gmail.com')
+            ->update(['created_at' => now()->subMinutes(11)]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.30.4'])
+            ->post(route('admin.password.verify'), ['code' => '123456'])
+            ->assertRedirect(route('admin.password.request'));
+
+        // Fresh code verification + Super Admin reset flow + login with new password
+        Cache::flush();
+        Mail::fake();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.30.5'])
+            ->post(route('admin.password.send'), ['email' => 'admin@docu138.test'])
+            ->assertRedirect(route('admin.password.verify.form'));
+
+        $adminCode = '';
+        Mail::assertSent(PasswordResetCodeMail::class, function (PasswordResetCodeMail $mail) use (&$adminCode) {
+            $adminCode = $mail->code;
+            return $mail->hasTo('admin@docu138.test');
+        });
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.30.6'])
+            ->post(route('admin.password.verify'), ['code' => $adminCode])
+            ->assertRedirect(route('admin.password.reset.form'));
+
+        $this->get(route('admin.password.reset.form'))
+            ->assertOk()
+            ->assertSee('Set a new password');
+
+        // Mismatched confirmation rejected
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.30.7'])
+            ->post(route('admin.password.update'), [
+                'password' => 'NewSecret123!',
+                'password_confirmation' => 'Mismatch123!',
+            ])
+            ->assertSessionHasErrors(['password']);
+
+        // Matching password succeeds and updates login credentials
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.30.8'])
+            ->post(route('admin.password.update'), [
+                'password' => 'NewSecret123!',
+                'password_confirmation' => 'NewSecret123!',
+            ])
+            ->assertRedirect(route('admin.login'));
+
+        $this->post('/admin/login', [
+            'email' => 'admin@docu138.test',
+            'password' => 'dionjared11',
+        ])->assertSessionHasErrors(['email']);
+
+        $this->post('/admin/login', [
+            'email' => 'admin@docu138.test',
+            'password' => 'NewSecret123!',
+        ])->assertRedirect(route('admin.index'));
     }
 }

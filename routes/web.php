@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController as A;
+use App\Http\Controllers\Admin\PasswordResetController as P;
 use App\Http\Controllers\Admin\SuperAdminController as S;
 use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\RequestController;
@@ -62,6 +63,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('2fa.verify')
         ->middleware('throttle:8,1');
 
+    // Forgot Password via 6-digit email verification code
+    Route::get('forgot-password', [P::class, 'requestForm'])->name('password.request');
+    Route::post('forgot-password', [P::class, 'sendCode'])
+        ->name('password.send')
+        ->middleware('throttle:5,1');
+    Route::get('forgot-password/verify', [P::class, 'verifyForm'])->name('password.verify.form');
+    Route::post('forgot-password/verify', [P::class, 'verifyCode'])
+        ->name('password.verify')
+        ->middleware('throttle:8,1');
+    Route::post('forgot-password/resend', [P::class, 'resendCode'])
+        ->name('password.resend')
+        ->middleware('throttle:5,1');
+    Route::get('forgot-password/reset', [P::class, 'resetForm'])->name('password.reset.form');
+    Route::post('forgot-password/reset', [P::class, 'updatePassword'])
+        ->name('password.update')
+        ->middleware('throttle:8,1');
+
     Route::middleware(['auth', 'role:staff,super_admin'])->group(function () {
         Route::post('logout', [A::class, 'logout'])->name('logout');
         Route::get('/', [A::class, 'index'])->name('index');
@@ -91,6 +109,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('documents/{type}', [S::class, 'updateDocument'])->name('documents.update');
             Route::get('users', [S::class, 'users'])->name('users');
             Route::post('users', [S::class, 'storeUser'])->name('users.store');
+            Route::post('users/{user}/email', [S::class, 'updateUserEmail'])->name('users.email');
             Route::post('users/{user}/toggle', [S::class, 'toggleUser'])->name('users.toggle');
             Route::post('users/{user}/reset-2fa', [S::class, 'resetUserTwoFactor'])->name('users.reset2fa');
             Route::get('reports', [S::class, 'reports'])->name('reports');

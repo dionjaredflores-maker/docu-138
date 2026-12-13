@@ -21,6 +21,14 @@
                 <span class="role {{ $u->isSuperAdmin() ? 'sa' : '' }}">{{ $u->isSuperAdmin() ? 'Super Admin' : 'Admin' }}</span>
                 <span class="pill {{ $u->hasTotpEnabled() ? 'ok' : 'no' }}">{{ $u->hasTotpEnabled() ? '2FA On' : '2FA Off' }}</span>
                 <span class="pill {{ $u->is_active ? 'ok' : 'no' }}">{{ $u->is_active ? 'Can log in' : 'Turned off' }}</span>
+                <details style="display:inline-block">
+                    <summary class="btn alt sm" style="list-style:none;cursor:pointer">Edit email</summary>
+                    <form method="post" action="{{ route('admin.users.email', $u) }}" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                        @csrf
+                        <input type="email" name="email" value="{{ $u->email }}" data-no-leading-special="1" maxlength="150" required style="width:auto;min-width:220px;padding:6px 10px">
+                        <button type="submit" class="btn sm">Save</button>
+                    </form>
+                </details>
                 @if($u->hasTotpEnabled())
                     <form method="post" action="{{ route('admin.users.reset2fa', $u) }}" style="margin:0">
                         @csrf

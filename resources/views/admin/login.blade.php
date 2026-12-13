@@ -19,10 +19,13 @@
                 @csrf
                 <div class="f">
                     <label for="email">Email address</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus>
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" data-no-leading-special="1" required autofocus>
                 </div>
                 <div class="f">
-                    <label for="password">Password</label>
+                    <div class="field-label-row">
+                        <label for="password">Password</label>
+                        <a href="{{ route('admin.password.request') }}" style="font-size:0.88rem;font-weight:600;color:var(--blue);text-decoration:none">Forgot password?</a>
+                    </div>
                     <input type="password" id="password" name="password" required>
                 </div>
                 <label class="chk">

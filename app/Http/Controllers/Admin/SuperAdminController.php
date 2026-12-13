@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -73,6 +74,27 @@ class SuperAdminController extends Controller
         ]);
 
         return back()->with('ok', 'Staff account created.');
+    }
+
+    public function updateUserEmail(Request $r, User $user): RedirectResponse
+    {
+        $d = $r->validate([
+            'email' => [
+                'required',
+                'email',
+                'max:150',
+                'regex:/^[A-Za-z0-9]/',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+        ], [
+            'email.regex' => 'Email address cannot start with a special character (must start with a letter or number).',
+        ]);
+
+        $user->update([
+            'email' => strtolower(trim($d['email'])),
+        ]);
+
+        return back()->with('ok', "Updated email address for {$user->name}.");
     }
 
     public function toggleUser(User $user): RedirectResponse
