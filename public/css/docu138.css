@@ -1393,6 +1393,7 @@ body.is-admin {
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  overflow-x: hidden;
   background: var(--bg);
   border-right: 1px solid var(--line-soft);
   padding: 20px 14px 28px;
@@ -2222,8 +2223,19 @@ a.kpi-card:hover {
   }
   .dside-profile {
     width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     border-radius: 12px;
-    padding: 8px 10px;
+    padding: 10px 12px;
+  }
+  .dside-profile .dwho-meta {
+    min-width: 0;
+    flex: 1 1 130px;
+  }
+  .dside-profile .dwho-meta small {
+    overflow-wrap: anywhere;
   }
   body.drawer-open {
     overflow: hidden;

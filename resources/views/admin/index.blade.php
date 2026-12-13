@@ -53,7 +53,7 @@
     <a href="{{ route('admin.requests', ['status' => 'Ready for Release']) }}" class="admin-card kpi-card kpi-green">
         <div class="kpi-top">
             <span class="kpi-ic">
-                <img src="{{ asset('images/icons/check.svg') }}" alt="" width="20" height="20" aria-hidden="true">
+                <img src="{{ asset('images/icons/shield-check.svg') }}" alt="" width="20" height="20" aria-hidden="true">
             </span>
             <span class="kpi-cue">View queue &rarr;</span>
         </div>
