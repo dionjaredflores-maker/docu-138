@@ -3587,6 +3587,22 @@ a.kpi-card:hover {
   border-bottom: 0 !important;
 }
 
+@media (max-width: 560px) {
+  .brand {
+    font-size: 1.08rem;
+    gap: 8px;
+  }
+  .brand .mark {
+    width: 30px;
+    height: 30px;
+  }
+  .burger {
+    padding: 0.4em 0.78em;
+    gap: 7px;
+    font-size: 0.92rem;
+  }
+}
+
 /* Google Sign-In Button & Divider */
 .auth-divider {
   display: flex;
