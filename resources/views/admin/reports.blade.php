@@ -105,7 +105,7 @@
                     @foreach($satisfactions as $sat)
                         <tr>
                             <td data-label="Rater (Document)"><b>{{ $sat->document_name }}</b></td>
-                            <td data-label="Rating">
+                            <td data-label="Rating" class="sat-rating-cell">
                                 <span class="sat-stars-inline" aria-label="{{ $sat->rating }} out of 5 stars">
                                     @for($i = 1; $i <= 5; $i++)
                                         <span class="{{ $i <= $sat->rating ? 'on' : '' }}">&#9733;</span>

@@ -2530,11 +2530,19 @@ a.kpi-card:hover {
   align-items: end;
 }
 
+.admin-filter-bar > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
 .admin-filter-bar label {
   display: block;
-  margin-bottom: 6px;
+  margin: 0 0 6px;
   font-weight: 600;
   font-size: 0.85rem;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .filter-actions {
@@ -3556,19 +3564,35 @@ a.kpi-card:hover {
   color: #FFFFFF !important;
 }
 
-@media (max-width: 460px) {
+@media (max-width: 560px) {
+  .bar {
+    gap: 8px;
+  }
   .brand {
-    font-size: 1.08rem;
-    gap: 7px;
+    font-size: 0.94rem;
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand .mark {
+    width: 26px;
+    height: 26px;
+  }
+  .header-right-tools {
+    gap: 5px;
+  }
+  .lang-switch {
+    padding: 2px;
+    gap: 1px;
   }
   .lang-opt {
-    padding: 5px 8px !important;
-    font-size: 0.72rem !important;
+    padding: 4px 7px !important;
+    font-size: 0.7rem !important;
   }
   .burger {
-    padding: 0.35em 0.65em;
-    gap: 6px;
-    font-size: 0.9rem;
+    padding: 6px 8px;
+    gap: 5px;
+    font-size: 0.8rem;
+    min-height: 36px;
   }
 }
 
@@ -3688,10 +3712,17 @@ a.kpi-card:hover {
   font-size: 0.9rem;
 }
 
+.sat-rating-cell {
+  white-space: nowrap;
+}
+
 .sat-stars-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  white-space: nowrap;
   color: var(--line);
-  font-size: 1.05rem;
-  letter-spacing: 1px;
+  font-size: 1.02rem;
 }
 
 .sat-stars-inline .on {

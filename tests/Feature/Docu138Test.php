@@ -1037,7 +1037,7 @@ class Docu138Test extends TestCase
         ] as $url) {
             $resp = $this->actingAs($staff)->get($url);
             $resp->assertOk()
-                ->assertSee('docu138.css?v=28', false)
+                ->assertSee('docu138.css?v=29', false)
                 ->assertSee('class="admin-shell"', false)
                 ->assertSee('id="staffClose"', false)
                 ->assertSee('class="dside-mobile-footer"', false)
@@ -1058,7 +1058,7 @@ class Docu138Test extends TestCase
         ] as $url) {
             $this->actingAs($admin)->get($url)
                 ->assertOk()
-                ->assertSee('docu138.css?v=28', false)
+                ->assertSee('docu138.css?v=29', false)
                 ->assertSee('class="admin-shell"', false)
                 ->assertSee('id="staffClose"', false)
                 ->assertSee('class="dside-mobile-footer"', false)
