@@ -81,9 +81,9 @@ class Docu138Test extends TestCase
         $response->assertSee('/request');
         $response->assertSee('docu138-icon.svg', false);
         $response->assertSee('icons/step-request.svg', false);
-        $response->assertSee('Humiling ng Dokumento');
-        $response->assertSee('Tatlong Madaling Hakbang Lamang!');
-        $response->assertSee('May nakabinbin ka bang kahilingan?');
+        $response->assertSee('Mag-request ng Dokumento');
+        $response->assertSee('Tatlong simpleng steps lang!');
+        $response->assertSee('May pending request ka na ba?');
         $response->assertSee('data-mobile-carousel="how"', false);
         $response->assertSee('data-mcar-edge="next"', false);
         $response->assertDontSee('data-mcar-prev', false);
@@ -111,7 +111,7 @@ class Docu138Test extends TestCase
         $response->assertSee('id="extra-closure"', false);
         $response->assertSee('data-alpha-only="1"', false);
         $response->assertSee('data-digits-only="11"', false);
-        $response->assertSee('14 na araw', false);
+        $response->assertSee('14 days', false);
         $response->assertSee('data-mobile-carousel="docs"', false);
         $response->assertSee('data-mcar-edge="next"', false);
         $response->assertDontSee('data-mcar-prev', false);
@@ -124,7 +124,7 @@ class Docu138Test extends TestCase
         $response->assertDontSee('Free ·');
         $response->assertDontSee('Magpatuloy &rarr;', false);
         $response->assertSee('id="docConfirmModal"', false);
-        $response->assertSee('Sigurado ka na ba sa iyong napili?');
+        $response->assertSee('Sigurado ka na ba sa napili mo?');
 
         foreach ([
             'Barangay Clearance',
@@ -369,7 +369,7 @@ class Docu138Test extends TestCase
             $qrResp->assertOk()
                 ->assertSee($type->name)
                 ->assertSee('status-submitted', false)
-                ->assertSee('Naghihintay ng Pagsusuri ng Kawani');
+                ->assertSee('Hintayin ang Verification ng Staff');
 
             // Optional Reference + PIN lookup still works
             $this->post(route('track.show'), [
@@ -439,7 +439,7 @@ class Docu138Test extends TestCase
         $this->get(route('track.qr', $req->qr_token))
             ->assertOk()
             ->assertSee('status-returned', false)
-            ->assertSee('Isumite ang mga Pagwawasto');
+            ->assertSee('I-submit ang Corrections');
 
         $this->post(route('track.resubmit', $req), [
             'address' => '125 Updated Ampioco St. Barangay 138, Manila',
@@ -609,7 +609,7 @@ class Docu138Test extends TestCase
         $this->post(route('track.show'), [
             'reference_no' => $spacedRef,
             'pin' => " {$pin} ",
-        ])->assertOk()->assertSee('Natanggap ang kahilingan');
+        ])->assertOk()->assertSee('Natanggap na ang request');
 
         $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
@@ -1188,13 +1188,13 @@ class Docu138Test extends TestCase
 
     public function test_language_switcher_toggles_between_pure_tagalog_and_pure_english(): void
     {
-        // Default is pure Tagalog
+        // Default is natural conversational Tagalog
         $this->get('/')
             ->assertOk()
             ->assertSee('Barangay 138, Balut, Tondo, Manila')
-            ->assertSee('Humiling ng Dokumento')
-            ->assertSee('Tatlong Madaling Hakbang Lamang!')
-            ->assertDontSee('3 easy steps lang');
+            ->assertSee('Mag-request ng Dokumento')
+            ->assertSee('Tatlong simpleng steps lang!')
+            ->assertDontSee('Direksyong elektroniko');
 
         // Switch to pure English
         $this->from('/')->get(route('lang.switch', 'en'))->assertRedirect('/');
@@ -1204,7 +1204,7 @@ class Docu138Test extends TestCase
             ->assertSee('Three Simple Steps to Get Started')
             ->assertSee('Track Request')
             ->assertSee('Barangay 138, Balut, Tondo, Manila')
-            ->assertDontSee('Humiling ng Dokumento');
+            ->assertDontSee('Mag-request ng Dokumento');
 
         $this->get(route('request.index'))
             ->assertOk()
@@ -1212,12 +1212,12 @@ class Docu138Test extends TestCase
             ->assertSee('Choose a document to begin')
             ->assertDontSee('Piliin ang dokumentong ito');
 
-        // Switch back to pure Tagalog
+        // Switch back to Tagalog
         $this->from('/request')->get(route('lang.switch', 'tl'))->assertRedirect('/request');
         $this->get(route('request.index'))
             ->assertOk()
             ->assertSee('Piliin ang dokumentong ito')
-            ->assertSee('Sigurado ka na ba sa iyong napili?');
+            ->assertSee('Sigurado ka na ba sa napili mo?');
     }
 
     public function test_generated_pdf_synchronizes_reference_number_and_admin_history_is_below_time_frame(): void
