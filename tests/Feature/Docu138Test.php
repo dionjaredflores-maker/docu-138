@@ -85,6 +85,9 @@ class Docu138Test extends TestCase
         $response->assertSee('Tatlong Madaling Hakbang Lamang!');
         $response->assertSee('May nakabinbin ka bang kahilingan?');
         $response->assertSee('data-mobile-carousel="how"', false);
+        $response->assertSee('data-mcar-edge="next"', false);
+        $response->assertDontSee('data-mcar-prev', false);
+        $response->assertSee('class="nav-lang-item"', false);
         $response->assertDontSee('DOCU-<b>138</b>', false);
         $response->assertDontSee('id="services"', false);
         $response->assertDontSee('Anong dokumento ang kailangan mo?');
@@ -110,6 +113,8 @@ class Docu138Test extends TestCase
         $response->assertSee('data-digits-only="11"', false);
         $response->assertSee('14 na araw', false);
         $response->assertSee('data-mobile-carousel="docs"', false);
+        $response->assertSee('data-mcar-edge="next"', false);
+        $response->assertDontSee('data-mcar-prev', false);
         $response->assertSee('Piliin ang dokumentong ito');
         $response->assertDontSee('Napili na');
         $response->assertSee('icons/arrow-left.svg', false);
@@ -1037,7 +1042,7 @@ class Docu138Test extends TestCase
         ] as $url) {
             $resp = $this->actingAs($staff)->get($url);
             $resp->assertOk()
-                ->assertSee('docu138.css?v=30', false)
+                ->assertSee('docu138.css?v=31', false)
                 ->assertSee('class="admin-shell"', false)
                 ->assertSee('id="staffClose"', false)
                 ->assertSee('class="dside-mobile-footer"', false)
@@ -1058,7 +1063,7 @@ class Docu138Test extends TestCase
         ] as $url) {
             $this->actingAs($admin)->get($url)
                 ->assertOk()
-                ->assertSee('docu138.css?v=30', false)
+                ->assertSee('docu138.css?v=31', false)
                 ->assertSee('class="admin-shell"', false)
                 ->assertSee('id="staffClose"', false)
                 ->assertSee('class="dside-mobile-footer"', false)

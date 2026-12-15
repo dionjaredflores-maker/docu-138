@@ -24,29 +24,32 @@
             <h2>{{ __('ui.how_heading') }}</h2>
         </div>
         <div class="mobile-carousel mobile-carousel-on-dark" data-mobile-carousel="how">
-            <ol class="flow mcar-track">
-                <li class="mcar-slide">
-                    <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-request.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
-                    <h3>{{ __('ui.step1_title') }}</h3>
-                    <p>{{ __('ui.step1_desc') }}</p>
-                </li>
-                <li class="mcar-slide">
-                    <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-generate.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
-                    <h3>{{ __('ui.step2_title') }}</h3>
-                    <p>{{ __('ui.step2_desc') }}</p>
-                </li>
-                <li class="mcar-slide">
-                    <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-track.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
-                    <h3>{{ __('ui.step3_title') }}</h3>
-                    <p>{{ __('ui.step3_desc') }}</p>
-                </li>
-            </ol>
-            <div class="mcar-controls" aria-label="{{ __('ui.how_heading') }}">
-                <button type="button" class="mcar-btn" data-mcar-prev aria-label="{{ __('ui.carousel_prev') }}">&#8592;</button>
-                <div class="mcar-dots" data-mcar-dots></div>
-                <span class="mcar-count" data-mcar-count>1 / 3</span>
-                <button type="button" class="mcar-btn" data-mcar-next aria-label="{{ __('ui.carousel_next') }}">&#8594;</button>
+            <div class="mcar-stage">
+                <span class="mcar-side-arrow mcar-side-prev is-hidden" data-mcar-edge="prev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </span>
+                <ol class="flow mcar-track">
+                    <li class="mcar-slide">
+                        <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-request.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
+                        <h3>{{ __('ui.step1_title') }}</h3>
+                        <p>{{ __('ui.step1_desc') }}</p>
+                    </li>
+                    <li class="mcar-slide">
+                        <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-generate.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
+                        <h3>{{ __('ui.step2_title') }}</h3>
+                        <p>{{ __('ui.step2_desc') }}</p>
+                    </li>
+                    <li class="mcar-slide">
+                        <span class="n"><img class="flow-ic" src="{{ asset('images/icons/step-track.svg') }}" alt="" width="24" height="24" decoding="async" aria-hidden="true"></span>
+                        <h3>{{ __('ui.step3_title') }}</h3>
+                        <p>{{ __('ui.step3_desc') }}</p>
+                    </li>
+                </ol>
+                <span class="mcar-side-arrow mcar-side-next" data-mcar-edge="next" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+                </span>
             </div>
+            <div class="mcar-dots" data-mcar-dots aria-hidden="true"></div>
         </div>
     </div>
 </section>

@@ -62,42 +62,44 @@
             <fieldset class="f {{ $errors->has('document_slug') ? 'bad' : '' }}" id="f-doc" style="margin-bottom:0">
                 <legend style="margin-bottom:14px">{{ __('ui.choose_doc_legend') }}</legend>
                 <div class="mobile-carousel mobile-carousel-docs" data-mobile-carousel="docs">
-                    <div class="opts mcar-track">
-                        @foreach($types as $doc)
-                            @php($docDescKey = 'ui.docs.' . $doc->template . '.desc')
-                            @php($docDesc = __($docDescKey) !== $docDescKey ? __($docDescKey) : $doc->description)
-                            <label class="opt mcar-slide">
-                                <input
-                                    type="radio"
-                                    name="document_slug"
-                                    value="{{ $doc->slug }}"
-                                    data-template="{{ $doc->template }}"
-                                    data-name="{{ $doc->name }}"
-                                    data-icon="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2"
-                                    @checked($chosenSlug === $doc->slug)
-                                >
-                                <span>
-                                    <span class="opt-top">
-                                        <span class="opt-icon">
-                                            <img src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                    <div class="mcar-stage">
+                        <span class="mcar-side-arrow mcar-side-prev is-hidden" data-mcar-edge="prev" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </span>
+                        <div class="opts mcar-track">
+                            @foreach($types as $doc)
+                                @php($docDescKey = 'ui.docs.' . $doc->template . '.desc')
+                                @php($docDesc = __($docDescKey) !== $docDescKey ? __($docDescKey) : $doc->description)
+                                <label class="opt mcar-slide">
+                                    <input
+                                        type="radio"
+                                        name="document_slug"
+                                        value="{{ $doc->slug }}"
+                                        data-template="{{ $doc->template }}"
+                                        data-name="{{ $doc->name }}"
+                                        data-icon="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2"
+                                        @checked($chosenSlug === $doc->slug)
+                                    >
+                                    <span>
+                                        <span class="opt-top">
+                                            <span class="opt-icon">
+                                                <img src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                                            </span>
+                                        </span>
+                                        <b>{{ $doc->name }}</b>
+                                        <small>{{ $docDesc }}</small>
+                                        <span class="opt-btn" aria-hidden="true">
+                                            <span class="opt-btn-idle">{{ __('ui.choose_doc_btn') }}</span>
                                         </span>
                                     </span>
-                                    <b>{{ $doc->name }}</b>
-                                    <small>{{ $docDesc }}</small>
-                                    <span class="opt-btn" aria-hidden="true">
-                                        <span class="opt-btn-idle">{{ __('ui.choose_doc_btn') }}</span>
-                                    </span>
-                                </span>
-                            </label>
-                        @endforeach
+                                </label>
+                            @endforeach
+                        </div>
+                        <span class="mcar-side-arrow mcar-side-next" data-mcar-edge="next" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+                        </span>
                     </div>
-                    <div class="mcar-controls" aria-label="{{ __('ui.choose_doc_legend') }}">
-                        <button type="button" class="mcar-btn" data-mcar-prev aria-label="{{ __('ui.carousel_prev') }}">&#8592;</button>
-                        <div class="mcar-dots" data-mcar-dots></div>
-                        <span class="mcar-count" data-mcar-count>1 / {{ count($types) }}</span>
-                        <button type="button" class="mcar-btn" data-mcar-next aria-label="{{ __('ui.carousel_next') }}">&#8594;</button>
-                    </div>
-                    <p class="mcar-hint">{{ __('ui.carousel_swipe_hint') }}</p>
+                    <div class="mcar-dots" data-mcar-dots aria-hidden="true"></div>
                 </div>
                 <p class="msg" {{ $errors->has('document_slug') ? '' : 'hidden' }}>
                     {{ $errors->first('document_slug') ?: __('ui.choose_doc_err') }}

@@ -3508,32 +3508,26 @@ a.kpi-card:hover {
    ========================================================================== */
 
 /* Language Switcher (Pure Tagalog <-> Pure English) */
-.header-right-tools {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.compact .header-right-tools {
-  display: inline-flex;
-}
-
-.compact .nav-lang-desktop {
-  display: none !important;
-}
-
-.nav-lang-desktop {
+.nav-lang-item {
   display: flex;
   align-items: center;
   margin-left: 8px;
+}
+
+.nav-lang-label {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .lang-switch {
   display: inline-flex;
   align-items: center;
   background: var(--page-tint);
-  border: 1.5px solid var(--line-mid);
+  border: 1px solid var(--line-mid);
   border-radius: 999px;
   padding: 3px;
   gap: 2px;
@@ -3543,14 +3537,15 @@ a.kpi-card:hover {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  padding: 5px 11px !important;
+  padding: 5px 12px !important;
   border-radius: 999px !important;
-  font-size: 0.78rem !important;
-  font-weight: 700 !important;
-  line-height: 1.15 !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
   color: var(--muted) !important;
   text-decoration: none !important;
   border-bottom: 0 !important;
+  white-space: nowrap;
   transition: background-color .15s ease, color .15s ease;
 }
 
@@ -3562,42 +3557,34 @@ a.kpi-card:hover {
 .lang-opt.is-active {
   background: var(--blue) !important;
   color: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(2, 58, 169, 0.22);
 }
 
-@media (max-width: 560px) {
-  .bar {
-    gap: 8px;
-  }
-  .brand {
-    font-size: 0.94rem;
-    gap: 6px;
-    min-width: 0;
-  }
-  .brand .mark {
-    width: 26px;
-    height: 26px;
-  }
-  .header-right-tools {
-    gap: 6px;
-  }
-  .lang-switch {
-    padding: 2px;
-    gap: 1px;
-  }
-  .lang-opt {
-    padding: 4px 7px !important;
-    font-size: 0.7rem !important;
-  }
-  .burger {
-    padding: 0 10px;
-    gap: 0;
-    min-width: 40px;
-    min-height: 36px;
-    justify-content: center;
-  }
-  #burgerText {
-    display: none;
-  }
+.compact .bar nav li.nav-lang-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-left: 0;
+  margin-top: 6px;
+  padding: 16px 14px 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.compact .nav-lang-label {
+  display: inline-flex;
+}
+
+.compact .lang-switch {
+  padding: 3px;
+  background: #F4F7FE;
+  border: 1px solid var(--line-mid);
+}
+
+.compact .bar nav li.nav-lang-item a.lang-opt {
+  padding: 7px 14px !important;
+  font-size: 0.84rem !important;
+  border-bottom: 0 !important;
 }
 
 /* Google Sign-In Button & Divider */
@@ -3733,13 +3720,17 @@ a.kpi-card:hover {
   color: var(--focus);
 }
 
-/* Mobile-Only Carousels (Image 3: 3 Steps, Image 4: Mag-request Document Cards) */
-.mcar-controls,
-.mcar-hint {
+/* Mobile-Only Swipeable Carousels (Home 3 Steps & Request 7 Document Cards) */
+.mcar-side-arrow,
+.mcar-dots {
   display: none;
 }
 
 @media (max-width: 768px) {
+  .mobile-carousel .mcar-stage {
+    position: relative;
+  }
+
   .mobile-carousel .mcar-track {
     display: flex !important;
     flex-direction: row !important;
@@ -3748,9 +3739,10 @@ a.kpi-card:hover {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
     scrollbar-width: none;
-    padding: 4px 2px 10px;
-    margin: 0;
+    padding: 4px 18px 8px;
+    margin: 0 -4px;
   }
 
   .mobile-carousel .mcar-track::-webkit-scrollbar {
@@ -3766,85 +3758,71 @@ a.kpi-card:hover {
   }
 
   .mobile-carousel-docs .opt > span {
-    min-height: 220px;
+    min-height: 215px;
     justify-content: space-between;
   }
 
-  .mcar-controls {
+  /* Subtle transparent chevron indicators on the left/right edges (swipe-only, non-blocking) */
+  .mcar-side-arrow {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 14px;
-  }
-
-  .mcar-btn {
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 999px;
-    border: 1.5px solid var(--line-mid);
-    background: #FFFFFF;
-    color: var(--blue);
-    font-size: 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background-color .15s ease, border-color .15s ease;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 40px;
+    z-index: 3;
+    pointer-events: none;
+    user-select: none;
+    color: rgba(2, 58, 169, 0.34);
+    transition: opacity .2s ease;
   }
 
-  .mcar-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+  .mcar-side-arrow svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+
+  .mcar-side-prev {
+    left: -6px;
+  }
+
+  .mcar-side-next {
+    right: -6px;
+  }
+
+  .mcar-side-arrow.is-hidden {
+    opacity: 0;
   }
 
   .mcar-dots {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    flex-wrap: wrap;
-    flex: 1;
+    gap: 6px;
+    margin-top: 10px;
+    pointer-events: none;
   }
 
   .mcar-dot {
-    width: 9px;
-    height: 9px;
-    padding: 0;
-    border: 0;
+    display: inline-block;
+    width: 7px;
+    height: 7px;
     border-radius: 999px;
     background: var(--line);
-    cursor: pointer;
-    transition: width .18s ease, background-color .18s ease;
+    transition: width .2s ease, background-color .2s ease;
   }
 
   .mcar-dot.is-active {
-    width: 24px;
+    width: 22px;
     background: var(--blue);
   }
 
-  .mcar-count {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .mcar-hint {
-    display: block;
-    text-align: center;
-    font-size: 0.8rem;
-    color: var(--muted-soft);
-    margin-top: 6px;
-  }
-
   /* Dark blue variant for Home "3 Simple Steps" section */
-  .mobile-carousel-on-dark .mcar-btn {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.35);
-    color: #FFFFFF;
+  .mobile-carousel-on-dark .mcar-side-arrow {
+    color: rgba(255, 255, 255, 0.45);
   }
 
   .mobile-carousel-on-dark .mcar-dot {
@@ -3853,10 +3831,6 @@ a.kpi-card:hover {
 
   .mobile-carousel-on-dark .mcar-dot.is-active {
     background: #FFFFFF;
-  }
-
-  .mobile-carousel-on-dark .mcar-count {
-    color: rgba(255, 255, 255, 0.9);
   }
 }
 

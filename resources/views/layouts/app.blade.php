@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=30">
+    <link rel="stylesheet" href="{{ asset('css/docu138.css') }}?v=31">
 </head>
 <body @auth class="is-admin" @endauth @yield('body_attrs')>
 <a class="skip-link" href="#main-content">{{ __('ui.skip_to_content') }}</a>
@@ -217,24 +217,25 @@
                 <span>iAppsTondo-<b>MIS</b></span>
             </a>
 
-            <div class="header-right-tools">
-                <div class="lang-switch" role="group" aria-label="{{ __('ui.lang_label') }}">
-                    <a href="{{ route('lang.switch', 'tl') }}" class="lang-opt {{ $curLoc === 'tl' ? 'is-active' : '' }}" aria-current="{{ $curLoc === 'tl' ? 'true' : 'false' }}">{{ __('ui.lang_tl') }}</a>
-                    <a href="{{ route('lang.switch', 'en') }}" class="lang-opt {{ $curLoc === 'en' ? 'is-active' : '' }}" aria-current="{{ $curLoc === 'en' ? 'true' : 'false' }}">{{ __('ui.lang_en') }}</a>
-                </div>
-
-                <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
-                    <span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span id="burgerText">{{ __('ui.nav_menu') }}</span>
-                </button>
-            </div>
+            <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
+                <span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span id="burgerText">{{ __('ui.nav_menu') }}</span>
+            </button>
 
             <nav id="menu" aria-label="Main menu">
                 <ul>
                     <li><a href="{{ route('request.index') }}" class="{{ request()->routeIs('request.*') ? 'active' : '' }}">{{ __('ui.nav_request') }}</a></li>
                     <li><a href="{{ route('track') }}" class="{{ request()->routeIs('track*') ? 'active' : '' }}">{{ __('ui.nav_track') }}</a></li>
                     <li><a href="{{ route('home') }}#how">{{ __('ui.nav_how') }}</a></li>
-                    <li class="nav-lang-desktop">
+                    <li class="nav-lang-item">
+                        <span class="nav-lang-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="2" y1="12" x2="22" y2="12"/>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            </svg>
+                            <span>{{ __('ui.lang_label') }}</span>
+                        </span>
                         <div class="lang-switch" role="group" aria-label="{{ __('ui.lang_label') }}">
                             <a href="{{ route('lang.switch', 'tl') }}" class="lang-opt {{ $curLoc === 'tl' ? 'is-active' : '' }}" aria-current="{{ $curLoc === 'tl' ? 'true' : 'false' }}">{{ __('ui.lang_tl') }}</a>
                             <a href="{{ route('lang.switch', 'en') }}" class="lang-opt {{ $curLoc === 'en' ? 'is-active' : '' }}" aria-current="{{ $curLoc === 'en' ? 'true' : 'false' }}">{{ __('ui.lang_en') }}</a>
@@ -329,7 +330,7 @@
     ]);
 @endphp
 <script>window.IAPPSTONDO_I18N = @json($jsI18n);</script>
-<script src="{{ asset('js/docu138.js') }}?v=14" defer></script>
+<script src="{{ asset('js/docu138.js') }}?v=15" defer></script>
 @stack('scripts')
 </body>
 </html>

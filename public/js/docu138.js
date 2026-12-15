@@ -1154,54 +1154,48 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 12. Mobile-Only Carousels (Home 3 Steps & Request 7 Document Cards)
+  // 12. Mobile-Only Swipeable Carousels (Home 3 Steps & Request 7 Document Cards)
   document.querySelectorAll('[data-mobile-carousel]').forEach((wrap) => {
     const track = wrap.querySelector('.mcar-track');
     const slides = Array.from(wrap.querySelectorAll('.mcar-slide'));
-    const prevBtn = wrap.querySelector('[data-mcar-prev]');
-    const nextBtn = wrap.querySelector('[data-mcar-next]');
+    const prevEdge = wrap.querySelector('[data-mcar-edge="prev"]');
+    const nextEdge = wrap.querySelector('[data-mcar-edge="next"]');
     const dotsBox = wrap.querySelector('[data-mcar-dots]');
-    const countEl = wrap.querySelector('[data-mcar-count]');
     if (!track || slides.length < 2) return;
 
-    let activeIdx = 0;
     const dots = slides.map((_, idx) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'mcar-dot' + (idx === 0 ? ' is-active' : '');
-      b.setAttribute('aria-label', `${idx + 1} / ${slides.length}`);
-      b.addEventListener('click', () => scrollToSlide(idx));
-      if (dotsBox) dotsBox.appendChild(b);
-      return b;
+      const dot = document.createElement('span');
+      dot.className = 'mcar-dot' + (idx === 0 ? ' is-active' : '');
+      if (dotsBox) dotsBox.appendChild(dot);
+      return dot;
     });
 
     const syncUi = (idx) => {
-      activeIdx = Math.max(0, Math.min(slides.length - 1, idx));
+      const activeIdx = Math.max(0, Math.min(slides.length - 1, idx));
       dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIdx));
-      if (countEl) countEl.textContent = `${activeIdx + 1} / ${slides.length}`;
-      if (prevBtn) prevBtn.disabled = activeIdx === 0;
-      if (nextBtn) nextBtn.disabled = activeIdx === slides.length - 1;
+      if (prevEdge) prevEdge.classList.toggle('is-hidden', activeIdx === 0);
+      if (nextEdge) nextEdge.classList.toggle('is-hidden', activeIdx === slides.length - 1);
     };
 
-    const scrollToSlide = (idx) => {
-      const clamped = Math.max(0, Math.min(slides.length - 1, idx));
-      const slide = slides[clamped];
-      if (!slide) return;
-      track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
-      syncUi(clamped);
+    const detectNearestIndex = () => {
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let nearest = 0;
+      let bestDist = Infinity;
+      slides.forEach((slide, i) => {
+        const slideCenter = (slide.offsetLeft - track.offsetLeft) + slide.offsetWidth / 2;
+        const dist = Math.abs(slideCenter - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          nearest = i;
+        }
+      });
+      return nearest;
     };
 
-    if (prevBtn) prevBtn.addEventListener('click', () => scrollToSlide(activeIdx - 1));
-    if (nextBtn) nextBtn.addEventListener('click', () => scrollToSlide(activeIdx + 1));
-
-    let scrollDebounce = null;
+    let rafId = null;
     track.addEventListener('scroll', () => {
-      clearTimeout(scrollDebounce);
-      scrollDebounce = setTimeout(() => {
-        const slideW = slides[0].getBoundingClientRect().width || 1;
-        const idx = Math.round(track.scrollLeft / (slideW + 14));
-        syncUi(idx);
-      }, 60);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => syncUi(detectNearestIndex()));
     }, { passive: true });
 
     syncUi(0);
