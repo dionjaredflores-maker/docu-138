@@ -34,7 +34,7 @@ return [
     'home_title' => 'iAppsTondo-MIS · Barangay 138, Balut, Tondo, Manila Document Requests',
     'hero_h1_prefix' => 'Process your barangay documents ',
     'hero_h1_accent' => 'online!',
-    'hero_lead' => 'Request online for free with no long lines — simply pick up at Barangay 138, Balut, Tondo, Manila.',
+    'hero_lead' => 'Fast, easy, and free online service for Barangay 138, Balut, Tondo, Manila.',
     'hero_cta_request' => 'Request a Document',
     'hero_cta_track' => 'Track Request',
 
