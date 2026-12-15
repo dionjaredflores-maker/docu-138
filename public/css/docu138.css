@@ -1915,6 +1915,7 @@ a.kpi-card:hover {
   color: var(--blue);
   text-decoration: none;
   font-size: 0.88rem;
+  white-space: nowrap;
 }
 
 .ref-code:hover {
@@ -2527,6 +2528,13 @@ a.kpi-card:hover {
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
   gap: 12px;
   align-items: end;
+}
+
+.admin-filter-bar label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
 }
 
 .filter-actions {
