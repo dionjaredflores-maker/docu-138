@@ -22,7 +22,7 @@ class PasswordResetCodeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'DOCU-138 Password Reset Verification Code',
+            subject: 'iAppsTondo-MIS Password Reset Verification Code',
         );
     }
 

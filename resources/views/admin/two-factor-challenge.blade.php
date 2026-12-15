@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Google Authenticator Verification · DOCU-138')
+@section('title', 'Google Authenticator Verification · iAppsTondo-MIS')
 
 @section('main')
 <section class="auth-section">

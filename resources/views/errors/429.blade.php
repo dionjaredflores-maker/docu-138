@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Too Many Attempts · DOCU-138')
+@section('title', 'Too Many Attempts · iAppsTondo-MIS')
 
 @section('main')
 <section class="err-page">
@@ -9,7 +9,7 @@
             <span class="err-code">Please Wait</span>
             <h2>Too many requests in a short time</h2>
             <p class="lead" style="margin:12px auto 0">
-                To keep DOCU - 138 fast and safe for all Barangay 138 residents, please wait one minute before trying again.
+                To keep iAppsTondo-MIS fast and safe for all Barangay 138 residents, please wait one minute before trying again.
             </p>
             <div class="btns">
                 <a class="btn" href="{{ route('home') }}">Go to Home</a>

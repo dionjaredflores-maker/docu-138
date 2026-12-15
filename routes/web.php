@@ -1,13 +1,28 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController as A;
+use App\Http\Controllers\Admin\GoogleAuthController as G;
 use App\Http\Controllers\Admin\PasswordResetController as P;
 use App\Http\Controllers\Admin\SuperAdminController as S;
 use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\RequestController;
+use App\Http\Controllers\SatisfactionController;
 use App\Http\Controllers\TrackController;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+// Language switcher (Pure Tagalog <-> Pure English)
+Route::get('/lang/{locale}', function (Request $request, string $locale) {
+    if (! in_array($locale, SetLocale::SUPPORTED, true)) {
+        $locale = 'tl';
+    }
+    $request->session()->put('app_locale', $locale);
+
+    return redirect()->back(fallback: route('home'))
+        ->withCookie(cookie('app_locale', $locale, 60 * 24 * 365, '/', null, $request->isSecure(), false, false, 'Lax'));
+})->whereIn('locale', SetLocale::SUPPORTED)->name('lang.switch');
 
 // Availability & health check endpoint
 Route::get('/health', function () {
@@ -20,7 +35,7 @@ Route::get('/health', function () {
 
     return response()->json([
         'status' => $dbOk ? 'ok' : 'degraded',
-        'app' => 'DOCU - 138',
+        'app' => 'iAppsTondo-MIS',
         'database' => $dbOk ? 'ok' : 'degraded',
         'timestamp' => now()->toIso8601String(),
     ], $dbOk ? 200 : 503);
@@ -37,6 +52,9 @@ Route::post('/request/{type}', [RequestController::class, 'store'])
     ->name('request.store')
     ->middleware('throttle:12,1');
 Route::get('/request-submitted', [RequestController::class, 'submitted'])->name('request.submitted');
+Route::post('/satisfaction', [SatisfactionController::class, 'store'])
+    ->name('satisfaction.store')
+    ->middleware('throttle:10,1');
 
 // Tracking routes (QR primary + optional Reference No. lookup)
 Route::get('/track', [TrackController::class, 'form'])->name('track');
@@ -58,6 +76,8 @@ Route::get('/captcha/refresh', [CaptchaController::class, 'refresh'])
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [A::class, 'loginForm'])->name('login');
     Route::post('login', [A::class, 'login'])->middleware('throttle:8,1');
+    Route::get('auth/google', [G::class, 'redirect'])->name('google.redirect');
+    Route::get('auth/google/callback', [G::class, 'callback'])->name('google.callback');
     Route::get('2fa', [A::class, 'twoFactorForm'])->name('2fa');
     Route::post('2fa', [A::class, 'twoFactorVerify'])
         ->name('2fa.verify')

@@ -68,7 +68,7 @@ class DocumentGenerator
         }
     }
 
-    private function startOfficialPage(OfficialBarangayPdf $pdf, float $startY = 64.0): void
+    private function startOfficialPage(OfficialBarangayPdf $pdf, float $startY = 64.0, ?DocRequest $req = null): void
     {
         $pdf->AddPage();
         $bgPath = resource_path('templates/b138-bg.jpg');
@@ -87,10 +87,27 @@ class DocumentGenerator
             $pdf->SetY(18);
             $pdf->SetFont('ArialNarrow', 'B', 14);
             $pdf->Cell(0, 7, 'REPUBLIC OF THE PHILIPPINES - CITY OF MANILA', 0, 1, 'C');
-            $pdf->Cell(0, 7, 'BARANGAY 138 ZONE 12 DISTRICT 1', 0, 1, 'C');
+            $pdf->Cell(0, 7, 'BARANGAY 138, BALUT, TONDO, MANILA', 0, 1, 'C');
         }
 
         $pdf->SetMargins(25.4, 15.0, 25.4);
+
+        // Stamp synchronized Reference Number cleanly inside the official frame
+        if ($req && filled($req->reference_no)) {
+            $pdf->SetTextColor(35, 45, 65);
+            $pdf->SetFont('ArialNarrow', 'B', 8.5);
+            $pdf->SetXY(25.4, 56.2);
+            $pdf->Cell(159.2, 3.6, $this->enc('Ref. No.: ' . $req->reference_no), 0, 0, 'R');
+
+            $pdf->SetFont('ArialNarrow', '', 8.0);
+            $pdf->SetXY(25.4, 281.5);
+            $syncFooter = 'iAppsTondo-MIS | Barangay 138, Balut, Tondo, Manila | Ref. No.: ' . $req->reference_no;
+            if (filled($req->control_no)) {
+                $syncFooter .= ' | Control No.: ' . $req->control_no;
+            }
+            $pdf->Cell(159.2, 4.0, $this->enc($syncFooter), 0, 0, 'R');
+        }
+
         $pdf->SetX(25.4);
         $pdf->SetY($startY);
         $pdf->SetTextColor(0, 0, 0);
@@ -311,7 +328,7 @@ class DocumentGenerator
     private function renderIndigency(OfficialBarangayPdf $pdf, DocRequest $req): void
     {
         $res = $req->resident;
-        $this->startOfficialPage($pdf, 65.0);
+        $this->startOfficialPage($pdf, 65.0, $req);
         $this->renderEngravedTitle($pdf, 'BARANGAY INDIGENCY', null, 24.0, 'EngraversMT', 'ArialNarrow', 11.5, 9.0);
 
         $pdf->SetX(25.4);
@@ -374,7 +391,7 @@ class DocumentGenerator
     private function renderResidentCertification(OfficialBarangayPdf $pdf, DocRequest $req, string $heading): void
     {
         $res = $req->resident;
-        $this->startOfficialPage($pdf, 65.0);
+        $this->startOfficialPage($pdf, 65.0, $req);
         $this->renderEngravedTitle($pdf, $heading, null, 23.5, 'EngraversMT', 'ArialNarrow', 11.5, 9.5);
 
         $pdf->SetX(25.4);
@@ -431,7 +448,7 @@ class DocumentGenerator
         $dayOrd = now()->format('jS');
         $monthYear = now()->format('F, Y');
 
-        $this->startOfficialPage($pdf, 62.0);
+        $this->startOfficialPage($pdf, 62.0, $req);
         $this->renderEngravedTitle($pdf, "BARANGAY BUSINESS\nPERMIT", null, 22.0, 'EngraversMT', 'ArialNarrow', 11.5, 7.0);
 
         $pdf->SetX(25.4);
@@ -494,7 +511,7 @@ class DocumentGenerator
         $dayOrd = now()->format('jS');
         $monthYear = now()->format('F, Y');
 
-        $this->startOfficialPage($pdf, 63.0);
+        $this->startOfficialPage($pdf, 63.0, $req);
         $this->renderEngravedTitle($pdf, "BARANGAY BUILDING PERMIT\nCERTIFICATION", null, 20.0, 'EngraversMT', 'ArialNarrow', 11.5, 8.5);
 
         $pdf->SetX(25.4);
@@ -542,7 +559,7 @@ class DocumentGenerator
         $dayOrd = now()->format('jS');
         $monthYear = now()->format('F, Y');
 
-        $this->startOfficialPage($pdf, 65.0);
+        $this->startOfficialPage($pdf, 65.0, $req);
         $this->renderEngravedTitle($pdf, 'BARANGAY BUSINESS CLOSURE', null, 19.5, 'EngraversMT', 'ArialNarrow', 11.5, 9.0);
 
         $pdf->SetX(25.4);
@@ -595,7 +612,7 @@ class DocumentGenerator
         $monthYear = now()->format('F, Y');
 
         // Page 1: Barangay Certification (RA 11261) — matches Tahoma styling from FIRST_TIME_JOBSEEKER.docx
-        $this->startOfficialPage($pdf, 62.0);
+        $this->startOfficialPage($pdf, 62.0, $req);
         $this->renderEngravedTitle(
             $pdf,
             'BARANGAY CERTIFICATION',
@@ -678,7 +695,7 @@ class DocumentGenerator
         $pdf->Cell(0, 5.0, "Date: {$todayFull}", 0, 1);
 
         // Page 2: Oath of Undertaking (RA 11261)
-        $this->startOfficialPage($pdf, 60.0);
+        $this->startOfficialPage($pdf, 61.0, $req);
         $this->renderEngravedTitle(
             $pdf,
             'OATH OF UNDERTAKING',

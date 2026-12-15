@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Walk-In Request · DOCU-138')
+@section('title', 'Walk-In Request · iAppsTondo-MIS')
 
 @section('main')
 <div class="admin-head">
@@ -10,7 +10,7 @@
         </div>
         <div class="admin-head-title">
             <h1>Encode Walk-In Request</h1>
-            <p class="sub">For residents applying in person at Barangay 138 Hall (all documents are free of charge).</p>
+            <p class="sub">For residents applying in person at Barangay 138, Balut, Tondo, Manila Hall (all documents are free of charge).</p>
         </div>
     </div>
 </div>
@@ -94,7 +94,7 @@
             </div>
             <div class="f">
                 <label for="walkinPurpose">Purpose</label>
-                <input id="walkinPurpose" name="purpose" value="{{ old('purpose') }}" placeholder="e.g. Employment requirement, DSWD assistance">
+                <input id="walkinPurpose" name="purpose" value="{{ old('purpose') }}" maxlength="200" data-no-leading-special="1" placeholder="e.g. Employment requirement, DSWD assistance">
             </div>
 
             <div class="form-grid-2">
@@ -123,14 +123,14 @@
             </div>
             <div id="walkinExtraBldg" class="f" style="display:none">
                 <div class="form-grid-2">
-                    <div><label>Building description *</label><input name="building_description" value="{{ old('building_description') }}"></div>
-                    <div><label>Building location *</label><input name="building_location" value="{{ old('building_location') }}" data-no-leading-special="1"></div>
+                    <div><label>Building description *</label><input name="building_description" value="{{ old('building_description') }}" maxlength="200" data-no-leading-special="1"></div>
+                    <div><label>Building location *</label><input name="building_location" value="{{ old('building_location') }}" maxlength="255" data-no-leading-special="1"></div>
                 </div>
             </div>
             <div id="walkinExtraClosure" class="f" style="display:none">
                 <div class="form-grid-2">
-                    <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}" data-no-leading-special="1"></div>
-                    <div><label>Date business closed *</label><input type="date" name="closure_date" value="{{ old('closure_date') }}"></div>
+                    <div><label>Business name *</label><input name="business_name" value="{{ old('business_name') }}" maxlength="160" data-no-leading-special="1"></div>
+                    <div><label>Date business closed *</label><input type="date" name="closure_date" value="{{ old('closure_date') }}" max="{{ date('Y-m-d') }}"></div>
                 </div>
                 <div class="f" style="margin-bottom:0"><label>Business address *</label><input name="business_address" value="{{ old('business_address') }}" data-no-leading-special="1"></div>
             </div>

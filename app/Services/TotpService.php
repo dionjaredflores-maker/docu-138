@@ -11,7 +11,7 @@ class TotpService
         return $this->base32Encode(random_bytes($byteLength));
     }
 
-    public function provisioningUri(string $email, string $secret, string $issuer = 'DOCU-138'): string
+    public function provisioningUri(string $email, string $secret, string $issuer = 'iAppsTondo-MIS'): string
     {
         $label = rawurlencode($issuer . ':' . $email);
         $issuerEnc = rawurlencode($issuer);

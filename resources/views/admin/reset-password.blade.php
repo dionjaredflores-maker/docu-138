@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Set New Password · DOCU-138')
+@section('title', 'Set New Password · iAppsTondo-MIS')
 
 @section('main')
 <section class="auth-section">

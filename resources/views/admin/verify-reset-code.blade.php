@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Enter Verification Code · DOCU-138')
+@section('title', 'Enter Verification Code · iAppsTondo-MIS')
 
 @section('main')
 <section class="auth-section">

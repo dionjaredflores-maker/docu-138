@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard · DOCU-138 Staff')
+@section('title', 'Dashboard · iAppsTondo-MIS Staff')
 
 @section('main')
 @php($isSuper = auth()->user()->isSuperAdmin())

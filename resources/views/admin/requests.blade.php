@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Requests · DOCU-138 Staff')
+@section('title', 'Requests · iAppsTondo-MIS Staff')
 
 @section('main')
 <div class="admin-head">
@@ -77,7 +77,7 @@
             </thead>
             <tbody>
                 @foreach($requests as $q)
-                    @php($meta = \App\Models\DocRequest::statusMeta($q->status))
+                    @php($meta = \App\Models\DocRequest::statusMeta($q->status, 'en'))
                     <tr>
                         <td data-label="Reference">
                             <span class="ref-code">{{ $q->reference_no }}</span>

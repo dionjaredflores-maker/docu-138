@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Session Timed Out · DOCU-138')
+@section('title', 'Session Timed Out · iAppsTondo-MIS')
 
 @section('main')
 <section class="err-page">

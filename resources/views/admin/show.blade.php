@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', "{$req->reference_no} · DOCU-138")
+@section('title', "{$req->reference_no} · iAppsTondo-MIS")
 
 @section('main')
 @php($res = $req->resident)
-@php($meta = \App\Models\DocRequest::statusMeta($req->status))
+@php($meta = \App\Models\DocRequest::statusMeta($req->status, 'en'))
 
 <div class="admin-head">
     <div class="admin-head-main">
@@ -54,6 +54,21 @@
             <button type="submit" class="btn alt sm">Extend Validity (+14 Days)</button>
         </form>
     @endif
+</div>
+
+{{-- Request History & Audit Trail positioned right beneath Request Time Frame and above details/actions --}}
+<div class="admin-card" id="requestHistoryCard" style="margin-bottom:18px">
+    <h3 style="margin-bottom:14px">Request History &amp; Audit Trail</h3>
+    <ol class="steps">
+        @foreach($req->logs as $l)
+            @php($lMeta = \App\Models\DocRequest::statusMeta($l->status, 'en'))
+            <li class="done">
+                <span class="pill sm {{ $lMeta['class'] }}">{{ $lMeta['label'] }}</span> &middot; <b>{{ $l->action }}</b>
+                @if($l->note)<div class="sub">Note: {{ $l->note }}</div>@endif
+                <div class="sub">{{ $l->user->name ?? 'Resident' }} &middot; {{ $l->created_at->format('M j, Y g:i A') }}</div>
+            </li>
+        @endforeach
+    </ol>
 </div>
 
 <div class="admin-detail-grid">
@@ -124,7 +139,7 @@
                 </div>
                 <div class="f">
                     <label for="note">Note / Reason (required to return or reject)</label>
-                    <textarea id="note" name="note" rows="3" placeholder="Explain clearly if returning or rejecting...">{{ old('note') }}</textarea>
+                    <textarea id="note" name="note" rows="3" maxlength="500" data-no-leading-special="1" placeholder="Explain clearly if returning or rejecting...">{{ old('note') }}</textarea>
                 </div>
                 <div class="action-btn-stack">
                     <button type="submit" name="decision" value="approve" class="btn sm">Validate &amp; Approve</button>
@@ -147,7 +162,7 @@
                 @csrf
                 <div class="f" style="margin-bottom:12px">
                     <label for="released_to">Released to (claimant full name)</label>
-                    <input id="released_to" name="released_to" value="{{ old('released_to', $res->fullName()) }}" data-alpha-only="1" required>
+                    <input id="released_to" name="released_to" value="{{ old('released_to', $res->fullName()) }}" maxlength="150" data-alpha-only="1" required>
                 </div>
                 <button type="submit" class="btn sm" style="width:100%" data-confirm="Confirm that the physical document has been picked up?">Mark as picked up</button>
             </form>
@@ -162,7 +177,7 @@
 </div>
 
 @if($req->securityFlags->isNotEmpty())
-    <div class="admin-card" style="margin-bottom:18px">
+    <div class="admin-card" style="margin-top:18px">
         <h3 style="margin-bottom:12px">Linked Security Flags</h3>
         @foreach($req->securityFlags as $flag)
             <div class="srow">
@@ -178,7 +193,7 @@
                 @if($flag->status === 'pending_review')
                     <form method="post" action="{{ route('admin.security.review', $flag) }}" class="ra" style="width:100%;margin-top:8px">
                         @csrf
-                        <input name="review_note" placeholder="Optional verification note" class="flag-note-input">
+                        <input name="review_note" maxlength="300" data-no-leading-special="1" placeholder="Optional verification note" class="flag-note-input">
                         <button type="submit" name="decision" value="cleared" class="btn alt sm">Clear flag</button>
                         <button type="submit" name="decision" value="confirmed_malicious" class="btn red sm" data-confirm="Confirm this flag as malicious or abusive activity?">Confirm malicious</button>
                     </form>
@@ -187,18 +202,4 @@
         @endforeach
     </div>
 @endif
-
-<div class="admin-card">
-    <h3 style="margin-bottom:14px">Request History &amp; Audit Trail</h3>
-    <ol class="steps">
-        @foreach($req->logs as $l)
-            @php($lMeta = \App\Models\DocRequest::statusMeta($l->status))
-            <li class="done">
-                <span class="pill sm {{ $lMeta['class'] }}">{{ $lMeta['label'] }}</span> &middot; <b>{{ $l->action }}</b>
-                @if($l->note)<div class="sub">Note: {{ $l->note }}</div>@endif
-                <div class="sub">{{ $l->user->name ?? 'Resident' }} &middot; {{ $l->created_at->format('M j, Y g:i A') }}</div>
-            </li>
-        @endforeach
-    </ol>
-</div>
 @endsection

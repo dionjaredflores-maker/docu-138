@@ -1,33 +1,35 @@
 @php($chosenSlug = old('document_slug', $selectedType->slug ?? ''))
 @php($initialBirth = old('birthdate', ''))
 @php($birthParts = preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $initialBirth, $m) ? [$m[1], (int)$m[2], (int)$m[3]] : [old('birth_year'), old('birth_month'), old('birth_day')])
-@php($months = ['January','February','March','April','May','June','July','August','September','October','November','December'])
+@php($months = app()->getLocale() === 'tl'
+    ? ['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Setyembre','Oktubre','Nobyembre','Disyembre']
+    : ['January','February','March','April','May','June','July','August','September','October','November','December'])
 
 <div class="card req-card">
     <div class="wizard-top">
         <div class="stepper-labels" id="wizardStepper" aria-hidden="true">
-            <span class="st on" data-st="1"><b>1</b> Piliin</span>
-            <span class="st" data-st="2"><b>2</b> Details</span>
-            <span class="st" data-st="3"><b>3</b> Submit</span>
+            <span class="st on" data-st="1"><b>1</b> {{ __('ui.stepper_1') }}</span>
+            <span class="st" data-st="2"><b>2</b> {{ __('ui.stepper_2') }}</span>
+            <span class="st" data-st="3"><b>3</b> {{ __('ui.stepper_3') }}</span>
         </div>
         <div class="progress" id="wizardProgress" aria-hidden="true">
             <i class="on"></i><i></i><i></i>
         </div>
-        <p class="stepname" id="stepName" aria-live="polite" tabindex="-1">Step 1 of 3: Piliin ang document</p>
+        <p class="stepname" id="stepName" aria-live="polite" tabindex="-1">{{ __('ui.step_label_1') }}</p>
     </div>
 
     <div id="draftNotice" class="notice" role="status" hidden>
-        <span>Na-save namin ang huli mong sagot para di mo na ulitin.</span>
-        <button type="button" id="clearDraftBtn" class="btn alt sm">Ulitin mula umpisa</button>
+        <span>{{ __('ui.draft_saved') }}</span>
+        <button type="button" id="clearDraftBtn" class="btn alt sm">{{ __('ui.draft_clear') }}</button>
     </div>
 
     @if(!empty($securityError))
-        <div class="alert alert-err" role="alert"><strong>Paki-check:</strong> {{ $securityError }}</div>
+        <div class="alert alert-err" role="alert"><strong>{{ __('ui.check_first') }}</strong> {{ $securityError }}</div>
     @endif
 
     @if($errors->any())
         <div class="alert alert-err" role="alert">
-            <strong>Paki-check ang mga naka-highlight na field sa ibaba:</strong>
+            <strong>{{ __('ui.form_error_heading') }}</strong>
             <ul style="margin:6px 0 0;padding-left:20px">
                 @foreach($errors->all() as $err)
                     <li>{{ $err }}</li>
@@ -55,39 +57,50 @@
             <input type="text" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off">
         </div>
 
-        {{-- STEP 1: CHOOSE DOCUMENT --}}
+        {{-- STEP 1: CHOOSE DOCUMENT (Mobile-only carousel to eliminate long scrolling) --}}
         <div class="step" data-step="1">
             <fieldset class="f {{ $errors->has('document_slug') ? 'bad' : '' }}" id="f-doc" style="margin-bottom:0">
-                <legend style="margin-bottom:14px">Pumili ng document para magsimula</legend>
-                <div class="opts">
-                    @foreach($types as $doc)
-                        <label class="opt">
-                            <input
-                                type="radio"
-                                name="document_slug"
-                                value="{{ $doc->slug }}"
-                                data-template="{{ $doc->template }}"
-                                data-name="{{ $doc->name }}"
-                                data-icon="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2"
-                                @checked($chosenSlug === $doc->slug)
-                            >
-                            <span>
-                                <span class="opt-top">
-                                    <span class="opt-icon">
-                                        <img src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                <legend style="margin-bottom:14px">{{ __('ui.choose_doc_legend') }}</legend>
+                <div class="mobile-carousel mobile-carousel-docs" data-mobile-carousel="docs">
+                    <div class="opts mcar-track">
+                        @foreach($types as $doc)
+                            @php($docDescKey = 'ui.docs.' . $doc->template . '.desc')
+                            @php($docDesc = __($docDescKey) !== $docDescKey ? __($docDescKey) : $doc->description)
+                            <label class="opt mcar-slide">
+                                <input
+                                    type="radio"
+                                    name="document_slug"
+                                    value="{{ $doc->slug }}"
+                                    data-template="{{ $doc->template }}"
+                                    data-name="{{ $doc->name }}"
+                                    data-icon="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2"
+                                    @checked($chosenSlug === $doc->slug)
+                                >
+                                <span>
+                                    <span class="opt-top">
+                                        <span class="opt-icon">
+                                            <img src="{{ asset('images/icons/doc-' . $doc->template . '.svg') }}?v=2" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                                        </span>
+                                    </span>
+                                    <b>{{ $doc->name }}</b>
+                                    <small>{{ $docDesc }}</small>
+                                    <span class="opt-btn" aria-hidden="true">
+                                        <span class="opt-btn-idle">{{ __('ui.choose_doc_btn') }}</span>
                                     </span>
                                 </span>
-                                <b>{{ $doc->name }}</b>
-                                <small>{{ $doc->description }}</small>
-                                <span class="opt-btn" aria-hidden="true">
-                                    <span class="opt-btn-idle">Piliin ang dokumentong ito</span>
-                                </span>
-                            </span>
-                        </label>
-                    @endforeach
+                            </label>
+                        @endforeach
+                    </div>
+                    <div class="mcar-controls" aria-label="{{ __('ui.choose_doc_legend') }}">
+                        <button type="button" class="mcar-btn" data-mcar-prev aria-label="{{ __('ui.carousel_prev') }}">&#8592;</button>
+                        <div class="mcar-dots" data-mcar-dots></div>
+                        <span class="mcar-count" data-mcar-count>1 / {{ count($types) }}</span>
+                        <button type="button" class="mcar-btn" data-mcar-next aria-label="{{ __('ui.carousel_next') }}">&#8594;</button>
+                    </div>
+                    <p class="mcar-hint">{{ __('ui.carousel_swipe_hint') }}</p>
                 </div>
                 <p class="msg" {{ $errors->has('document_slug') ? '' : 'hidden' }}>
-                    {{ $errors->first('document_slug') ?: 'Pumili muna ng isang document.' }}
+                    {{ $errors->first('document_slug') ?: __('ui.choose_doc_err') }}
                 </p>
             </fieldset>
         </div>
@@ -97,31 +110,31 @@
             <div class="form-sec full-col">
                 <div class="form-sec-title">
                     <img src="{{ asset('images/icons/user.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-                    <span>Personal Details</span>
+                    <span>{{ __('ui.sec_personal') }}</span>
                 </div>
 
                 <fieldset class="f full-col {{ $errors->hasAny(['first_name', 'middle_name', 'last_name', 'suffix']) ? 'bad' : '' }}" id="f-name">
                     <div class="field-label-row">
-                        <legend id="nameLegend">Full name *</legend>
-                        <small class="field-rule">Letters only · starts with a letter</small>
+                        <legend id="nameLegend">{{ __('ui.full_name_legend') }}</legend>
+                        <small class="field-rule">{{ __('ui.letters_only_rule') }}</small>
                     </div>
                     <div class="namegrid">
                         <div>
-                            <label for="fn" class="sub" style="font-weight:600">First name *</label>
-                            <input id="fn" name="first_name" value="{{ old('first_name') }}" autocomplete="given-name" maxlength="50" data-alpha-only="1" placeholder="e.g. Juan" aria-required="true" class="{{ $errors->has('first_name') ? 'e' : '' }}">
+                            <label for="fn" class="sub" style="font-weight:600">{{ __('ui.first_name') }}</label>
+                            <input id="fn" name="first_name" value="{{ old('first_name') }}" autocomplete="given-name" maxlength="50" data-alpha-only="1" placeholder="{{ __('ui.first_name_ph') }}" aria-required="true" class="{{ $errors->has('first_name') ? 'e' : '' }}">
                         </div>
                         <div>
-                            <label for="mn" class="sub" style="font-weight:600">Middle name (optional)</label>
-                            <input id="mn" name="middle_name" value="{{ old('middle_name') }}" autocomplete="additional-name" maxlength="50" data-alpha-only="1" placeholder="e.g. Santos" class="{{ $errors->has('middle_name') ? 'e' : '' }}">
+                            <label for="mn" class="sub" style="font-weight:600">{{ __('ui.middle_name') }}</label>
+                            <input id="mn" name="middle_name" value="{{ old('middle_name') }}" autocomplete="additional-name" maxlength="50" data-alpha-only="1" placeholder="{{ __('ui.middle_name_ph') }}" class="{{ $errors->has('middle_name') ? 'e' : '' }}">
                         </div>
                         <div>
-                            <label for="ln" class="sub" style="font-weight:600">Last name *</label>
-                            <input id="ln" name="last_name" value="{{ old('last_name') }}" autocomplete="family-name" maxlength="50" data-alpha-only="1" placeholder="e.g. Dela Cruz" aria-required="true" class="{{ $errors->has('last_name') ? 'e' : '' }}">
+                            <label for="ln" class="sub" style="font-weight:600">{{ __('ui.last_name') }}</label>
+                            <input id="ln" name="last_name" value="{{ old('last_name') }}" autocomplete="family-name" maxlength="50" data-alpha-only="1" placeholder="{{ __('ui.last_name_ph') }}" aria-required="true" class="{{ $errors->has('last_name') ? 'e' : '' }}">
                         </div>
                         <div>
-                            <label for="sx" class="sub" style="font-weight:600">Suffix (optional)</label>
+                            <label for="sx" class="sub" style="font-weight:600">{{ __('ui.suffix') }}</label>
                             <select id="sx" name="suffix" autocomplete="honorific-suffix">
-                                <option value="">None</option>
+                                <option value="">{{ __('ui.none') }}</option>
                                 @foreach(['Jr.', 'Sr.', 'I', 'II', 'III', 'IV', 'V'] as $sfx)
                                     <option value="{{ $sfx }}" @selected(old('suffix') === $sfx)>{{ $sfx }}</option>
                                 @endforeach
@@ -129,36 +142,36 @@
                         </div>
                     </div>
                     <p class="msg" {{ $errors->hasAny(['first_name', 'middle_name', 'last_name']) ? '' : 'hidden' }}>
-                        {{ $errors->first('first_name') ?: $errors->first('middle_name') ?: $errors->first('last_name') ?: 'Dapat letter ang simula ng pangalan at walang special character sa unahan.' }}
+                        {{ $errors->first('first_name') ?: $errors->first('middle_name') ?: $errors->first('last_name') ?: __('ui.name_err') }}
                     </p>
                 </fieldset>
 
                 <fieldset class="f full-col {{ $errors->hasAny(['birthdate', 'sex']) ? 'bad' : '' }}" id="f-bday" style="margin-bottom:0">
-                    <legend id="bdayLegend">Sex *</legend>
+                    <legend id="bdayLegend">{{ __('ui.sex_legend') }}</legend>
                     <div class="bday-sex-grid" id="bdaySexGrid">
                         <div class="bday-cols" id="bdayCols" hidden>
                             <div>
-                                <label for="bm" class="sub" style="font-weight:600">Month</label>
+                                <label for="bm" class="sub" style="font-weight:600">{{ __('ui.month') }}</label>
                                 <select id="bm" name="birth_month" aria-required="true">
-                                    <option value="">Month</option>
+                                    <option value="">{{ __('ui.month') }}</option>
                                     @foreach($months as $idx => $monthName)
                                         <option value="{{ $idx + 1 }}" @selected((string)($birthParts[1] ?? '') === (string)($idx + 1))>{{ $monthName }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div>
-                                <label for="bd" class="sub" style="font-weight:600">Day</label>
+                                <label for="bd" class="sub" style="font-weight:600">{{ __('ui.day') }}</label>
                                 <select id="bd" name="birth_day" aria-required="true">
-                                    <option value="">Day</option>
+                                    <option value="">{{ __('ui.day') }}</option>
                                     @for($day = 1; $day <= 31; $day++)
                                         <option value="{{ $day }}" @selected((string)($birthParts[2] ?? '') === (string)$day)>{{ $day }}</option>
                                     @endfor
                                 </select>
                             </div>
                             <div>
-                                <label for="by" class="sub" style="font-weight:600">Year</label>
+                                <label for="by" class="sub" style="font-weight:600">{{ __('ui.year') }}</label>
                                 <select id="by" name="birth_year" aria-required="true">
-                                    <option value="">Year</option>
+                                    <option value="">{{ __('ui.year') }}</option>
                                     @for($yr = (int) date('Y') - 1; $yr >= 1910; $yr--)
                                         <option value="{{ $yr }}" @selected((string)($birthParts[0] ?? '') === (string)$yr)>{{ $yr }}</option>
                                     @endfor
@@ -166,16 +179,16 @@
                             </div>
                         </div>
                         <div class="sex-col" id="sexCol">
-                            <label for="sex" class="sub" style="font-weight:600">Sex</label>
+                            <label for="sex" class="sub" style="font-weight:600">{{ __('ui.sex') }}</label>
                             <select id="sex" name="sex" aria-required="true">
-                                <option value="">Piliin</option>
-                                <option value="Male" @selected(old('sex') === 'Male')>Male</option>
-                                <option value="Female" @selected(old('sex') === 'Female')>Female</option>
+                                <option value="">{{ __('ui.choose') }}</option>
+                                <option value="Male" @selected(old('sex') === 'Male')>{{ __('ui.male') }}</option>
+                                <option value="Female" @selected(old('sex') === 'Female')>{{ __('ui.female') }}</option>
                             </select>
                         </div>
                     </div>
                     <p class="msg" {{ $errors->hasAny(['birthdate', 'sex']) ? '' : 'hidden' }}>
-                        {{ $errors->first('birthdate') ?: $errors->first('sex') ?: 'Piliin ang hinihinging detalye.' }}
+                        {{ $errors->first('birthdate') ?: $errors->first('sex') ?: __('ui.bday_sex_err') }}
                     </p>
                 </fieldset>
             </div>
@@ -183,32 +196,32 @@
             <div class="form-sec full-col">
                 <div class="form-sec-title">
                     <img src="{{ asset('images/icons/pin-map.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-                    <span>Address &amp; Contact</span>
+                    <span>{{ __('ui.sec_address') }}</span>
                 </div>
 
                 <div class="form-grid-2">
                     <div class="f full-col {{ $errors->has('address') ? 'bad' : '' }}" id="f-addr">
-                        <label for="addr">Home address sa Barangay 138 *</label>
-                        <input id="addr" name="address" value="{{ old('address') }}" autocomplete="street-address" maxlength="255" data-no-leading-special="1" placeholder="e.g. 123 Ampioco St., Barangay 138, Balut, Tondo" aria-required="true">
-                        <p class="msg" {{ $errors->has('address') ? '' : 'hidden' }}>{{ $errors->first('address') ?: 'Ilagay ang kumpletong address sa Barangay 138.' }}</p>
+                        <label for="addr">{{ __('ui.home_address') }}</label>
+                        <input id="addr" name="address" value="{{ old('address') }}" autocomplete="street-address" maxlength="255" data-no-leading-special="1" placeholder="{{ __('ui.home_address_ph') }}" aria-required="true">
+                        <p class="msg" {{ $errors->has('address') ? '' : 'hidden' }}>{{ $errors->first('address') ?: __('ui.home_address_err') }}</p>
                     </div>
 
                     <div class="f {{ $errors->has('phone') ? 'bad' : '' }}" id="f-phone">
                         <div class="field-label-row">
-                            <label for="ph">Mobile number</label>
-                            <small id="phoneCounter" class="digit-counter">{{ strlen(preg_replace('/\D/', '', (string) old('phone', ''))) }} / 11 digits</small>
+                            <label for="ph">{{ __('ui.mobile_number') }}</label>
+                            <small id="phoneCounter" class="digit-counter">{{ strlen(preg_replace('/\D/', '', (string) old('phone', ''))) }} / 11 {{ __('ui.digits_label') }}</small>
                         </div>
                         <input id="ph" name="phone" type="tel" value="{{ old('phone') }}" inputmode="numeric" maxlength="11" pattern="09\d{9}" data-digits-only="11" data-counter-target="phoneCounter" autocomplete="tel" placeholder="09171234567">
-                        <p class="msg" {{ $errors->has('phone') ? '' : 'hidden' }}>{{ $errors->first('phone') ?: 'Dapat 11 digits ang mobile number starting with 09.' }}</p>
+                        <p class="msg" {{ $errors->has('phone') ? '' : 'hidden' }}>{{ $errors->first('phone') ?: __('ui.mobile_err') }}</p>
                     </div>
 
                     <div class="f {{ $errors->has('email') ? 'bad' : '' }}" id="f-email">
                         <div class="field-label-row">
-                            <label for="em">Email address</label>
-                            <small class="field-rule">Optional kung may mobile</small>
+                            <label for="em">{{ __('ui.email_address') }}</label>
+                            <small class="field-rule">{{ __('ui.email_opt_rule') }}</small>
                         </div>
-                        <input id="em" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="150" data-no-leading-special="1" placeholder="e.g. juan@email.com">
-                        <p class="msg" {{ $errors->has('email') ? '' : 'hidden' }}>{{ $errors->first('email') ?: 'Maglagay ng valid email address o mobile number.' }}</p>
+                        <input id="em" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="150" data-no-leading-special="1" placeholder="{{ __('ui.email_ph') }}">
+                        <p class="msg" {{ $errors->has('email') ? '' : 'hidden' }}>{{ $errors->first('email') ?: __('ui.email_err') }}</p>
                     </div>
                 </div>
             </div>
@@ -216,123 +229,115 @@
             <div class="form-sec full-col">
                 <div class="form-sec-title">
                     <img src="{{ asset('images/icons/file-text.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-                    <span id="docSecTitle">Purpose ng Request</span>
+                    <span id="docSecTitle">{{ __('ui.sec_purpose') }}</span>
                 </div>
 
                 <div id="extra-jobseeker" class="extra-doc-box" hidden>
                     <div class="f {{ $errors->has('years_of_residency') ? 'bad' : '' }}" id="f-years">
-                        <label for="years_of_residency">Ilang taon ka nang nakatira sa Barangay 138? *</label>
+                        <label for="years_of_residency">{{ __('ui.years_residency') }}</label>
                         <input type="text" inputmode="numeric" maxlength="3" data-digits-only="3" id="years_of_residency" name="years_of_residency" value="{{ old('years_of_residency', 1) }}">
-                        <p class="msg" {{ $errors->has('years_of_residency') ? '' : 'hidden' }}>{{ $errors->first('years_of_residency') ?: 'Ilagay ang 1 to 120 years (numbers only).' }}</p>
+                        <p class="msg" {{ $errors->has('years_of_residency') ? '' : 'hidden' }}>{{ $errors->first('years_of_residency') ?: __('ui.years_residency_err') }}</p>
                     </div>
                     <label class="chk" style="margin-bottom:0">
                         <input type="checkbox" id="oath_accepted" name="oath_accepted" value="1" @checked(old('oath_accepted'))>
-                        <span><b>RA 11261 Oath of Undertaking:</b> Kumpirmado kong first-time job seeker ako at pipirma ako sa oath sa Barangay 138 Hall.</span>
+                        <span><b>{{ __('ui.oath_title') }}</b> {{ __('ui.oath_text') }}</span>
                     </label>
-                    <p class="msg" id="oathMsg" {{ $errors->has('oath_accepted') ? '' : 'hidden' }}>{{ $errors->first('oath_accepted') ?: 'Paki-check ang Oath of Undertaking.' }}</p>
+                    <p class="msg" id="oathMsg" {{ $errors->has('oath_accepted') ? '' : 'hidden' }}>{{ $errors->first('oath_accepted') ?: __('ui.oath_err') }}</p>
                 </div>
 
                 <div id="extra-business" class="extra-doc-box" hidden>
                     <div class="form-grid-2">
                         <div class="f {{ $errors->has('business_name') ? 'bad' : '' }}" id="f-bizname">
-                            <label for="business_name">Business / Trade Name *</label>
+                            <label for="business_name">{{ __('ui.biz_name') }}</label>
                             <input id="business_name" name="business_name" value="{{ old('business_name') }}" maxlength="160" data-no-leading-special="1">
-                            <p class="msg" {{ $errors->has('business_name') ? '' : 'hidden' }}>{{ $errors->first('business_name') ?: 'Ilagay ang pangalan ng negosyo.' }}</p>
+                            <p class="msg" {{ $errors->has('business_name') ? '' : 'hidden' }}>{{ $errors->first('business_name') ?: __('ui.biz_name_err') }}</p>
                         </div>
                         <div class="f {{ $errors->has('owner_or_entity') ? 'bad' : '' }}" id="f-bizowner">
-                            <label for="owner_or_entity">Owner / Corporation (optional)</label>
-                            <input id="owner_or_entity" name="owner_or_entity" value="{{ old('owner_or_entity') }}" maxlength="160" data-no-leading-special="1" placeholder="Iwanang blank kung ikaw mismo ang owner">
-                            <p class="msg" {{ $errors->has('owner_or_entity') ? '' : 'hidden' }}>{{ $errors->first('owner_or_entity') ?: 'Hindi pwedeng magsimula sa special character.' }}</p>
+                            <label for="owner_or_entity">{{ __('ui.biz_owner') }}</label>
+                            <input id="owner_or_entity" name="owner_or_entity" value="{{ old('owner_or_entity') }}" maxlength="160" data-no-leading-special="1" placeholder="{{ __('ui.biz_owner_ph') }}">
+                            <p class="msg" {{ $errors->has('owner_or_entity') ? '' : 'hidden' }}>{{ $errors->first('owner_or_entity') ?: __('ui.biz_owner_err') }}</p>
                         </div>
                     </div>
                     <div class="f {{ $errors->has('business_address') ? 'bad' : '' }}" id="f-bizaddr" style="margin-bottom:0">
-                        <label for="business_address">Business Address sa Barangay 138 *</label>
+                        <label for="business_address">{{ __('ui.biz_address') }}</label>
                         <input id="business_address" name="business_address" value="{{ old('business_address') }}" maxlength="255" data-no-leading-special="1">
-                        <p class="msg" {{ $errors->has('business_address') ? '' : 'hidden' }}>{{ $errors->first('business_address') ?: 'Ilagay ang address ng negosyo.' }}</p>
+                        <p class="msg" {{ $errors->has('business_address') ? '' : 'hidden' }}>{{ $errors->first('business_address') ?: __('ui.biz_address_err') }}</p>
                     </div>
                 </div>
 
                 <div id="extra-building" class="extra-doc-box" hidden>
                     <div class="f {{ $errors->has('building_description') ? 'bad' : '' }}" id="f-blddesc">
-                        <label for="building_description">Project / Building Description *</label>
-                        <input id="building_description" name="building_description" value="{{ old('building_description') }}" maxlength="200" placeholder="e.g. Two-storey residential house renovation">
-                        <p class="msg" {{ $errors->has('building_description') ? '' : 'hidden' }}>{{ $errors->first('building_description') ?: 'I-describe ang ipapagawa o ire-renovate.' }}</p>
+                        <label for="building_description">{{ __('ui.bldg_desc') }}</label>
+                        <input id="building_description" name="building_description" value="{{ old('building_description') }}" maxlength="200" data-no-leading-special="1" placeholder="{{ __('ui.bldg_desc_ph') }}">
+                        <p class="msg" {{ $errors->has('building_description') ? '' : 'hidden' }}>{{ $errors->first('building_description') ?: __('ui.bldg_desc_err') }}</p>
                     </div>
                     <div class="f {{ $errors->has('building_location') ? 'bad' : '' }}" id="f-bldloc" style="margin-bottom:0">
-                        <label for="building_location">Construction Location sa Barangay 138 *</label>
+                        <label for="building_location">{{ __('ui.bldg_loc') }}</label>
                         <input id="building_location" name="building_location" value="{{ old('building_location') }}" maxlength="255" data-no-leading-special="1">
-                        <p class="msg" {{ $errors->has('building_location') ? '' : 'hidden' }}>{{ $errors->first('building_location') ?: 'Ilagay ang location ng construction.' }}</p>
+                        <p class="msg" {{ $errors->has('building_location') ? '' : 'hidden' }}>{{ $errors->first('building_location') ?: __('ui.bldg_loc_err') }}</p>
                     </div>
                 </div>
 
                 <div id="extra-closure" class="extra-doc-box" hidden>
                     <div class="form-grid-2">
                         <div class="f {{ $errors->has('business_name') ? 'bad' : '' }}" id="f-clsbiz">
-                            <label for="closure_business_name">Business Name *</label>
+                            <label for="closure_business_name">{{ __('ui.biz_name') }}</label>
                             <input id="closure_business_name" name="business_name" value="{{ old('business_name') }}" maxlength="160" data-no-leading-special="1" placeholder="e.g. J&E Enterprises">
-                            <p class="msg" {{ $errors->has('business_name') ? '' : 'hidden' }}>{{ $errors->first('business_name') ?: 'Ilagay ang pangalan ng negosyo.' }}</p>
+                            <p class="msg" {{ $errors->has('business_name') ? '' : 'hidden' }}>{{ $errors->first('business_name') ?: __('ui.biz_name_err') }}</p>
                         </div>
                         <div class="f {{ $errors->has('closure_date') ? 'bad' : '' }}" id="f-clsdate">
-                            <label for="closure_date">Date Business Closed *</label>
-                            <input type="date" id="closure_date" name="closure_date" value="{{ old('closure_date') }}">
-                            <p class="msg" {{ $errors->has('closure_date') ? '' : 'hidden' }}>{{ $errors->first('closure_date') ?: 'Piliin kung kailan nagsara ang negosyo.' }}</p>
+                            <label for="closure_date">{{ __('ui.closure_date') }}</label>
+                            <input type="date" id="closure_date" name="closure_date" value="{{ old('closure_date') }}" max="{{ date('Y-m-d') }}">
+                            <p class="msg" {{ $errors->has('closure_date') ? '' : 'hidden' }}>{{ $errors->first('closure_date') ?: __('ui.closure_date_err') }}</p>
                         </div>
                     </div>
                     <div class="f {{ $errors->has('business_address') ? 'bad' : '' }}" id="f-clsaddr" style="margin-bottom:0">
-                        <label for="closure_business_address">Business Address sa Barangay 138 *</label>
-                        <input id="closure_business_address" name="business_address" value="{{ old('business_address') }}" maxlength="255" data-no-leading-special="1" placeholder="e.g. 128-130 Nepa St., Balut, Tondo, Manila">
-                        <p class="msg" {{ $errors->has('business_address') ? '' : 'hidden' }}>{{ $errors->first('business_address') ?: 'Ilagay ang address ng negosyo.' }}</p>
+                        <label for="closure_business_address">{{ __('ui.biz_address') }}</label>
+                        <input id="closure_business_address" name="business_address" value="{{ old('business_address') }}" maxlength="255" data-no-leading-special="1" placeholder="128-130 Nepa St., Balut, Tondo, Manila">
+                        <p class="msg" {{ $errors->has('business_address') ? '' : 'hidden' }}>{{ $errors->first('business_address') ?: __('ui.biz_address_err') }}</p>
                     </div>
                 </div>
 
                 <div class="f {{ $errors->has('purpose') ? 'bad' : '' }}" id="f-purpose" style="margin-bottom:0">
-                    <label for="pur">Para saan ang document na ito? *</label>
-                    <div class="purpose-chips" role="group" aria-label="Common purposes">
-                        @php($purposePresets = [
-                            ['label' => 'Employment requirement', 'for' => 'clearance,certificate'],
-                            ['label' => 'Valid ID application', 'for' => 'clearance,certificate'],
-                            ['label' => 'School / Scholarship', 'for' => 'indigency,certificate'],
-                            ['label' => 'DSWD Medical / Financial Assistance', 'for' => 'indigency'],
-                            ['label' => 'Secure Zoning & Building Permit', 'for' => 'building'],
-                            ['label' => 'House renovation / repair', 'for' => 'building'],
-                            ['label' => 'Any legal purposes it may serve', 'for' => 'closure,clearance,certificate'],
-                            ['label' => 'BIR / DTI Business Closure', 'for' => 'closure'],
-                        ])
-                        @foreach($purposePresets as $preset)
+                    <label for="pur">{{ __('ui.purpose_label') }}</label>
+                    <div class="purpose-chips" role="group" aria-label="{{ __('ui.sec_purpose') }}">
+                        @foreach(__('ui.purpose_presets') as $preset)
                             <button type="button" class="purpose-chip" data-purpose="{{ $preset['label'] }}" data-for="{{ $preset['for'] }}">{{ $preset['label'] }}</button>
                         @endforeach
                     </div>
-                    <input id="pur" name="purpose" value="{{ old('purpose') }}" maxlength="200" placeholder="I-type o pumili ng purpose sa itaas" aria-required="true">
-                    <p class="msg" {{ $errors->has('purpose') ? '' : 'hidden' }}>{{ $errors->first('purpose') ?: 'Ilagay kung para saan gagamitin ang document.' }}</p>
+                    <input id="pur" name="purpose" value="{{ old('purpose') }}" maxlength="200" data-no-leading-special="1" placeholder="{{ __('ui.purpose_ph') }}" aria-required="true">
+                    <p class="msg" {{ $errors->has('purpose') ? '' : 'hidden' }}>{{ $errors->first('purpose') ?: __('ui.purpose_err') }}</p>
                 </div>
             </div>
 
             <div class="nav full-col" style="margin-top:24px">
-                <button class="btn alt" type="button" data-prev>Bumalik</button>
-                <button class="btn" type="button" data-next>I-review ang Details</button>
+                <button class="btn alt" type="button" data-prev>{{ __('ui.btn_back') }}</button>
+                <button class="btn" type="button" data-next>{{ __('ui.btn_review') }}</button>
             </div>
         </div>
 
         {{-- STEP 3: REVIEW & SEND --}}
         <div class="step" data-step="3" hidden>
-            <p class="sub"><strong>Double-check muna lahat ng details bago i-submit.</strong></p>
+            <p class="sub"><strong>{{ __('ui.review_intro') }}</strong></p>
             <dl id="reviewBox"></dl>
 
-            <p class="sub" style="margin-bottom:16px">Valid ito for <strong>14 days</strong> mula sa submission kapag na-validate na ng Barangay 138.</p>
+            <p class="sub" style="margin-bottom:16px">
+                {{ __('ui.validity_note_prefix') }}<strong>{{ __('ui.validity_note_bold') }}</strong>{{ __('ui.validity_note_suffix') }}
+            </p>
 
             @include('partials.captcha')
 
             <label class="chk">
                 <input type="checkbox" id="consent" name="consent" value="1" @checked(old('consent'))>
-                <span>Kumpirmado kong tama ang lahat ng details at pumapayag ako sa Data Privacy Act of 2012.</span>
+                <span>{{ __('ui.consent_text') }}</span>
             </label>
             <p class="msg" id="consentMsg" {{ $errors->has('consent') ? '' : 'hidden' }}>
-                {{ $errors->first('consent') ?: 'Paki-check muna ito bago mag-submit.' }}
+                {{ $errors->first('consent') ?: __('ui.consent_err') }}
             </p>
 
             <div class="nav">
-                <button class="btn alt" type="button" data-prev>I-edit</button>
-                <button class="btn red" type="submit" id="submitBtn">I-submit ang Request</button>
+                <button class="btn alt" type="button" data-prev>{{ __('ui.btn_edit') }}</button>
+                <button class="btn red" type="submit" id="submitBtn">{{ __('ui.btn_submit') }}</button>
             </div>
         </div>
     </form>
@@ -343,11 +348,11 @@
         <div class="doc-modal-icon">
             <img id="docConfirmIcon" src="{{ asset('images/icons/doc-clearance.svg') }}" alt="" width="28" height="28" aria-hidden="true">
         </div>
-        <h3 id="docConfirmTitle">Sure ka na ba sa napili mo?</h3>
-        <p class="sub" style="margin:8px 0 0">Ituloy ba natin ang request mo para sa <strong id="docConfirmName"></strong>?</p>
+        <h3 id="docConfirmTitle">{{ __('ui.confirm_title') }}</h3>
+        <p class="sub" style="margin:8px 0 0">{{ __('ui.confirm_body_prefix') }}<strong id="docConfirmName"></strong>?</p>
         <div class="doc-modal-actions">
-            <button type="button" class="btn alt" id="docConfirmNo">Hindi, palitan</button>
-            <button type="button" class="btn" id="docConfirmYes">Oo, ituloy na</button>
+            <button type="button" class="btn alt" id="docConfirmNo">{{ __('ui.confirm_no') }}</button>
+            <button type="button" class="btn" id="docConfirmYes">{{ __('ui.confirm_yes') }}</button>
         </div>
     </div>
 </div>

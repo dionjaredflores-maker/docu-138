@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Reports · DOCU-138')
+@section('title', 'Reports · iAppsTondo-MIS')
 
 @section('main')
 <div class="admin-head">
@@ -10,7 +10,7 @@
         </div>
         <div class="admin-head-title">
             <h1>Document Requests Report</h1>
-            <p class="sub">Summary counts, status breakdown, and CSV export across Barangay 138.</p>
+            <p class="sub">Summary counts, status breakdown, client satisfaction ratings, and CSV export across Barangay 138, Balut, Tondo, Manila.</p>
         </div>
     </div>
     <div class="admin-head-actions">
@@ -62,7 +62,7 @@
         <h3 style="margin-bottom:14px">Color-Coded Status Breakdown</h3>
         <div class="status-breakdown">
             @foreach(\App\Models\DocRequest::STATUSES as $st)
-                @php($meta = \App\Models\DocRequest::statusMeta($st))
+                @php($meta = \App\Models\DocRequest::statusMeta($st, 'en'))
                 <div class="srow">
                     <span class="pill sm {{ $meta['class'] }}">{{ $meta['label'] }}</span>
                     <b>{{ $statusCounts[$st] ?? 0 }}</b>
@@ -74,5 +74,52 @@
             </div>
         </div>
     </div>
+</div>
+
+<div class="admin-card" style="margin-top:18px">
+    <div class="card-head-row" style="margin-bottom:14px">
+        <div>
+            <h3>Client Satisfaction Ratings</h3>
+            <p class="sub" style="margin:2px 0 0">Identified by the requested document name to protect resident privacy.</p>
+        </div>
+        <div class="sat-summary-pill">
+            <strong>{{ number_format($satisfactionAvg ?? 0, 2) }} / 5.00</strong>
+            <span>({{ $satisfactionCount ?? 0 }} ratings)</span>
+        </div>
+    </div>
+
+    @if(empty($satisfactions) || $satisfactions->isEmpty())
+        <p class="sub">No client satisfaction ratings submitted in this period yet.</p>
+    @else
+        <div class="admin-table-wrap" style="border:0;box-shadow:none;padding:0">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Rater (Document Requested)</th>
+                        <th>Rating</th>
+                        <th>Feedback</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($satisfactions as $sat)
+                        <tr>
+                            <td data-label="Rater (Document)"><b>{{ $sat->document_name }}</b></td>
+                            <td data-label="Rating">
+                                <span class="sat-stars-inline" aria-label="{{ $sat->rating }} out of 5 stars">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <span class="{{ $i <= $sat->rating ? 'on' : '' }}">&#9733;</span>
+                                    @endfor
+                                </span>
+                                <small class="sub" style="margin-left:4px">({{ $sat->rating }}/5)</small>
+                            </td>
+                            <td data-label="Feedback">{{ $sat->comment ?: 'No comment provided.' }}</td>
+                            <td data-label="Date"><span class="table-meta">{{ $sat->created_at->format('M j, Y g:i A') }}</span></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 </div>
 @endsection

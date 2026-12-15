@@ -78,8 +78,15 @@ class TrackController extends Controller
         }
 
         $d = $r->validate([
-            'reference_no' => ['required', 'string', 'max:32'],
+            'reference_no' => ['required', 'string', 'max:32', 'regex:/^B138-\d{6}-[A-Z0-9]{4,8}$/'],
             'pin' => ['required', 'digits:6'],
+        ], [
+            'reference_no.regex' => app()->getLocale() === 'tl'
+                ? 'Hindi wasto ang format ng Bilang ng Sanggunian (hal. B138-261215-ABCDE).'
+                : 'Invalid Reference Number format (e.g., B138-261215-ABCDE).',
+            'pin.digits' => app()->getLocale() === 'tl'
+                ? 'Ang PIN ay dapat eksaktong 6 na bilang.'
+                : 'PIN must be exactly 6 digits.',
         ]);
 
         if ($requireCaptcha) {
@@ -164,10 +171,11 @@ class TrackController extends Controller
         }
 
         $d = $r->validate([
-            'address' => ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u'],
-            'purpose' => ['required', 'string', 'min:3', 'max:200'],
+            'address' => ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'],
+            'purpose' => ['required', 'string', 'min:3', 'max:200', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'],
         ], [
             'address.regex' => 'Home address cannot start with a special character (must start with a letter or number).',
+            'purpose.regex' => 'Purpose cannot start with a special character (must start with a letter or number).',
         ]);
 
         $req->resident->update(['address' => trim($d['address'])]);

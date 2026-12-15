@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Audit Log · DOCU-138')
+@section('title', 'Audit Log · iAppsTondo-MIS')
 
 @section('main')
 <div class="admin-head">
@@ -89,7 +89,7 @@
             </thead>
             <tbody>
                 @foreach($logs as $log)
-                    @php($meta = \App\Models\DocRequest::statusMeta($log->status))
+                    @php($meta = \App\Models\DocRequest::statusMeta($log->status, 'en'))
                     <tr>
                         <td data-label="Timestamp" class="table-nowrap">
                             {{ $log->created_at?->format('M j, Y') }}

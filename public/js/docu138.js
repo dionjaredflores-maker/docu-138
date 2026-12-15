@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const I18N = window.IAPPSTONDO_I18N || {};
+
   // 1. Offline / Online availability notice
   const offlineBar = document.getElementById('offlineBar');
   const syncOnlineState = () => {
@@ -19,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!menu || !burger) return;
     menu.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (burgerText) burgerText.textContent = open ? 'Close' : 'Menu';
+    if (burgerText) burgerText.textContent = open ? (I18N.nav_close || 'Close') : (I18N.nav_menu || 'Menu');
   };
 
   if (burger && menu) {
@@ -77,8 +79,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const brand = document.querySelector('.brand');
     const ul = menu ? menu.querySelector('ul') : null;
     if (bar && brand && ul) {
-      const need = brand.offsetWidth + ul.offsetWidth + 28;
-      if (need > bar.clientWidth) {
+      const need = brand.offsetWidth + ul.offsetWidth + 32;
+      if (need > bar.clientWidth || window.innerWidth <= 820) {
         h.classList.add('compact');
       } else {
         setMenu(false);
@@ -149,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
         inp.value = digits;
       }
       if (counterEl && maxLen > 0) {
-        counterEl.textContent = `${digits.length} / ${maxLen} digits`;
+        counterEl.textContent = `${digits.length} / ${maxLen} ${I18N.digits_label || 'digits'}`;
         counterEl.classList.toggle('is-full', digits.length === maxLen);
       }
     };
@@ -167,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       btn.disabled = true;
       const originalText = btn.textContent;
-      btn.textContent = 'Loading...';
+      btn.textContent = I18N.captcha_loading || 'Loading...';
 
       try {
         const res = await fetch('/captcha/refresh', {
@@ -197,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         await navigator.clipboard.writeText(el.textContent.trim());
         const old = btn.textContent;
-        btn.textContent = 'Copied!';
+        btn.textContent = I18N.copied || 'Copied!';
         setTimeout(() => { btn.textContent = old; }, 1800);
       } catch (_) {}
     });
@@ -214,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = btn.getAttribute('data-filename') || 'DOCU138-QR.svg';
+      a.download = btn.getAttribute('data-filename') || 'iAppsTondo-MIS-QR.svg';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -232,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const qrUrl = btn.getAttribute('data-qr-url') || '';
 
       const lines = [
-        'DOCU - 138 · BARANGAY 138 DOCUMENT REQUEST RECEIPT',
+        'iAppsTondo-MIS · BARANGAY 138, BALUT, TONDO, MANILA DOCUMENT REQUEST RECEIPT',
         'Barangay 138, Zone 12, District 1, Balut, Tondo, Manila',
         '======================================================',
         `Document Requested : ${docName} (Free of Charge)`,
@@ -250,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DOCU-138-${ref}.txt`;
+      a.download = `iAppsTondo-MIS-${ref}.txt`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -359,7 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
     qrUpload.addEventListener('change', async () => {
       const file = qrUpload.files && qrUpload.files[0];
       if (!file) return;
-      if (qrStatus) qrStatus.textContent = 'Binabasa ang QR Code image...';
+      if (qrStatus) qrStatus.textContent = I18N.qr_reading || 'Reading QR Code image...';
 
       try {
         const img = new Image();
@@ -368,18 +370,18 @@ document.addEventListener('DOMContentLoaded', () => {
           const decoded = await decodeImageData(img, img.naturalWidth || 400, img.naturalHeight || 400);
           URL.revokeObjectURL(objectUrl);
           if (decoded && navigateFromQrPayload(decoded)) {
-            if (qrStatus) qrStatus.textContent = 'QR Code nabasa! Binubuksan ang iyong status...';
+            if (qrStatus) qrStatus.textContent = I18N.qr_found || 'QR Code recognized! Opening your status...';
           } else if (qrStatus) {
-            qrStatus.textContent = 'Hindi nakita ang valid DOCU-138 QR Code sa larawan. Subukan muli o gamitin ang Reference Number.';
+            qrStatus.textContent = I18N.qr_not_found || 'No valid iAppsTondo-MIS QR Code found in this image.';
           }
         };
         img.onerror = () => {
           URL.revokeObjectURL(objectUrl);
-          if (qrStatus) qrStatus.textContent = 'Hindi mabasa ang file na napili.';
+          if (qrStatus) qrStatus.textContent = I18N.qr_file_err || 'Unable to read the selected file.';
         };
         img.src = objectUrl;
       } catch (_) {
-        if (qrStatus) qrStatus.textContent = 'Nagkaroon ng error sa pagbasa ng QR Code image.';
+        if (qrStatus) qrStatus.textContent = I18N.qr_read_err || 'Error reading QR Code image.';
       }
     });
   }
@@ -399,18 +401,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       qrVideoWrap.hidden = true;
       const lbl = startQrBtn.querySelector('span');
-      if (lbl) lbl.textContent = 'Buksan ang Camera';
+      if (lbl) lbl.textContent = I18N.open_camera || 'Open Camera';
     };
 
     startQrBtn.addEventListener('click', async () => {
       if (mediaStream) {
         stopScanner();
-        if (qrStatus) qrStatus.textContent = 'Isinara ang camera scanner.';
+        if (qrStatus) qrStatus.textContent = I18N.cam_closed || 'Camera scanner closed.';
         return;
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (qrStatus) qrStatus.textContent = 'Hindi supported ang live camera sa browser na ito. I-upload na lang ang QR screenshot.';
+        if (qrStatus) qrStatus.textContent = I18N.cam_unsupported || 'Live camera is not supported in this browser.';
         return;
       }
 
@@ -420,8 +422,8 @@ document.addEventListener('DOMContentLoaded', () => {
         await qrVideo.play();
         qrVideoWrap.hidden = false;
         const lbl = startQrBtn.querySelector('span');
-        if (lbl) lbl.textContent = 'Isara ang Camera';
-        if (qrStatus) qrStatus.textContent = 'Itapat ang iyong QR Code sa gitna ng camera...';
+        if (lbl) lbl.textContent = I18N.close_camera || 'Close Camera';
+        if (qrStatus) qrStatus.textContent = I18N.cam_aim || 'Center your QR Code inside the camera...';
 
         scanTimer = setInterval(async () => {
           if (qrVideo.readyState < 2) return;
@@ -432,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 450);
       } catch (_) {
         stopScanner();
-        if (qrStatus) qrStatus.textContent = 'Walang pahintulot sa camera. Puwede mong i-upload ang screenshot ng QR Code.';
+        if (qrStatus) qrStatus.textContent = I18N.cam_denied || 'Camera permission denied.';
       }
     });
   }
@@ -459,10 +461,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const draftNotice = document.getElementById('draftNotice');
     const clearDraftBtn = document.getElementById('clearDraftBtn');
 
-    const stepLabels = [
-      'Step 1 of 3: Piliin ang document',
-      'Step 2 of 3: Ilagay ang iyong details',
-      'Step 3 of 3: I-review at i-submit',
+    const stepLabels = I18N.step_labels || [
+      'Step 1 of 3: Choose a document',
+      'Step 2 of 3: Enter your details',
+      'Step 3 of 3: Review and submit',
     ];
 
     const getSelectedDoc = () => form.querySelector('input[name="document_slug"]:checked');
@@ -505,19 +507,19 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleGroup(sexCol, needsSex);
       if (bdayField) bdayField.hidden = !needsBirthdate && !needsSex;
       if (bdaySexGrid) bdaySexGrid.classList.toggle('sex-only', needsSex && !needsBirthdate);
-      if (bdayLegend) bdayLegend.textContent = needsBirthdate ? 'Birthdate & Sex *' : 'Sex *';
+      if (bdayLegend) bdayLegend.textContent = needsBirthdate ? (I18N.bday_sex_legend || 'Birthdate & Sex *') : (I18N.sex_legend || 'Sex *');
       if (nameLegend) {
         nameLegend.textContent = tpl === 'closure'
-          ? 'Owner Full Name *'
-          : (tpl === 'business' ? 'Applicant / Representative Name *' : 'Full name *');
+          ? (I18N.owner_name_legend || 'Owner Full Name *')
+          : (tpl === 'business' ? (I18N.rep_name_legend || 'Applicant / Representative Name *') : (I18N.full_name_legend || 'Full name *'));
       }
       if (docSecTitle) {
         docSecTitle.textContent = {
-          business: 'Business Permit Details',
-          building: 'Building Permit Details',
-          closure: 'Business Closure Details',
-          jobseeker: 'First Time Job Seeker Details',
-        }[tpl] || 'Purpose ng Request';
+          business: I18N.sec_business || 'Business Permit Details',
+          building: I18N.sec_building || 'Building Permit Details',
+          closure: I18N.sec_closure || 'Business Closure Details',
+          jobseeker: I18N.sec_jobseeker || 'First Time Job Seeker Details',
+        }[tpl] || (I18N.sec_purpose || 'Purpose of Request');
       }
 
       toggleGroup(document.getElementById('f-addr'), needsHomeAddress);
@@ -772,7 +774,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (n === 1) {
         if (!getSelectedDoc()) {
-          fail('f-doc', 'input[name="document_slug"]', 'Pumili ng isang dokumento bago magpatuloy.');
+          fail('f-doc', 'input[name="document_slug"]', I18N.val_choose_doc || 'Please select a document before continuing.');
         } else {
           setBad('f-doc', false);
         }
@@ -794,29 +796,35 @@ document.addEventListener('DOMContentLoaded', () => {
         lnEl.classList.toggle('e', lnBad);
 
         if (fnBad || mnBad || lnBad) {
-          fail('f-name', fnBad ? '#fn' : (mnBad ? '#mn' : '#ln'), 'Dapat letter ang simula ng pangalan at walang leading special character (minimum 2 letters para sa First & Last name).');
+          fail('f-name', fnBad ? '#fn' : (mnBad ? '#mn' : '#ln'), I18N.val_name || 'Name must start with a letter and contain alphabetical letters only.');
         } else {
           setBad('f-name', false);
         }
 
         const checked = getSelectedDoc();
         const tpl = checked ? checked.dataset.template : '';
+        let computedAge = null;
 
         if (tpl === 'jobseeker') {
           const bv = bm.value && bd.value && by.value;
           let bok = false;
           if (bv) {
             const dt = new Date(Number(by.value), Number(bm.value) - 1, Number(bd.value));
+            const today = new Date();
             bok = dt.getFullYear() === Number(by.value)
               && dt.getMonth() === Number(bm.value) - 1
               && dt.getDate() === Number(bd.value)
-              && dt < new Date();
+              && dt < today;
+            if (bok) {
+              computedAge = today.getFullYear() - dt.getFullYear()
+                - ((today.getMonth() < dt.getMonth() || (today.getMonth() === dt.getMonth() && today.getDate() < dt.getDate())) ? 1 : 0);
+            }
           }
           const sexEl = document.getElementById('sex');
           if (!bok || !sexEl.value) {
             const msg = !bok
-              ? (bv ? 'Hindi valid ang date na ito. Paki-check ang araw.' : 'Piliin ang birth date at sex mo.')
-              : 'Piliin kung Male o Female.';
+              ? (bv ? (I18N.val_bday_invalid || 'Invalid date.') : (I18N.val_bday_missing || 'Select birth date and sex.'))
+              : (I18N.val_sex || 'Select Male or Female.');
             fail('f-bday', !bok ? (bv ? '#bd' : '#bm') : '#sex', msg);
           } else {
             setBad('f-bday', false);
@@ -825,7 +833,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (tpl !== 'business') {
           const sexEl = document.getElementById('sex');
           if (!sexEl.value) {
-            fail('f-bday', '#sex', 'Piliin kung Male o Female.');
+            fail('f-bday', '#sex', I18N.val_sex || 'Select Male or Female.');
           } else {
             setBad('f-bday', false);
           }
@@ -834,8 +842,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (['clearance', 'certificate', 'indigency', 'jobseeker'].includes(tpl)) {
           const addrEl = document.getElementById('addr');
           const addrVal = addrEl.value.trim();
-          if (addrVal.length < 6 || !noLeadingSpecialRegex.test(addrVal)) {
-            fail('f-addr', '#addr', 'Ilagay ang kumpletong address sa Barangay 138 (hindi pwedeng magsimula sa special character).');
+          if (addrVal.length < 6 || !noLeadingSpecialRegex.test(addrVal) || /[<>]/.test(addrVal)) {
+            fail('f-addr', '#addr', I18N.val_addr || 'Enter a valid Barangay 138 address.');
           } else {
             setBad('f-addr', false);
           }
@@ -849,22 +857,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const em = emailEl.value.trim();
 
         if (!ph && !em) {
-          fail('f-phone', '#ph', 'Maglagay ng 11-digit mobile number o email address.');
+          fail('f-phone', '#ph', I18N.val_contact_one || 'Enter an 11-digit mobile number or email address.');
         } else if (ph && !/^09\d{9}$/.test(ph)) {
-          fail('f-phone', '#ph', 'Dapat 11 digits ang mobile number starting with 09 (e.g., 09171234567).');
+          fail('f-phone', '#ph', I18N.val_phone || 'Mobile number must be 11 digits starting with 09.');
         } else {
           setBad('f-phone', false);
         }
 
-        if (em && !/^[A-Za-z0-9][^\s@]*@[^\s@]+\.[^\s@]+$/.test(em)) {
-          fail('f-email', '#em', 'Maglagay ng valid email address (hindi pwedeng magsimula sa special character) or leave it blank.');
+        if (em && !/^[A-Za-z0-9][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(em)) {
+          fail('f-email', '#em', I18N.val_email || 'Enter a valid email address or leave blank.');
         } else {
           setBad('f-email', false);
         }
 
         if (!['jobseeker', 'business'].includes(tpl)) {
-          if (purposeInput.value.trim().length < 3) {
-            fail('f-purpose', '#pur', 'Pumili sa mga choices sa itaas o i-type kung para saan ang document.');
+          const pVal = purposeInput.value.trim();
+          if (pVal.length < 3 || !noLeadingSpecialRegex.test(pVal) || /[<>]/.test(pVal)) {
+            fail('f-purpose', '#pur', I18N.val_purpose || 'Enter a valid purpose.');
           } else {
             setBad('f-purpose', false);
           }
@@ -876,13 +885,14 @@ document.addEventListener('DOMContentLoaded', () => {
           const yrs = document.getElementById('years_of_residency');
           const oath = document.getElementById('oath_accepted');
           const yVal = Number(yrs.value);
-          if (!/^\d+$/.test(yrs.value) || yVal < 1 || yVal > 120) {
-            fail('f-years', '#years_of_residency', 'Ilagay ang 1 to 120 years (numbers only).');
+          const exceedsAge = computedAge !== null && yVal > Math.max(1, computedAge);
+          if (!/^\d+$/.test(yrs.value) || yVal < 1 || yVal > 120 || exceedsAge) {
+            fail('f-years', '#years_of_residency', I18N.val_years || 'Enter 1 to 120 years (not exceeding your age).');
           } else {
             setBad('f-years', false);
           }
           if (!oath.checked) {
-            fail('f-oath', '#oath_accepted', 'Paki-check ang Oath of Undertaking.', 'oathMsg');
+            fail('f-oath', '#oath_accepted', I18N.val_oath || 'Please check the Oath of Undertaking.', 'oathMsg');
           } else {
             const om = document.getElementById('oathMsg');
             if (om) om.hidden = true;
@@ -891,28 +901,29 @@ document.addEventListener('DOMContentLoaded', () => {
           const bn = document.getElementById('business_name');
           const bo = document.getElementById('owner_or_entity');
           const ba = document.getElementById('business_address');
-          if (bn.value.trim().length < 2 || !noLeadingSpecialRegex.test(bn.value.trim())) fail('f-bizname', '#business_name', 'Ilagay ang pangalan ng negosyo (hindi pwedeng magsimula sa special character).');
+          if (bn.value.trim().length < 2 || !noLeadingSpecialRegex.test(bn.value.trim()) || /[<>]/.test(bn.value)) fail('f-bizname', '#business_name', I18N.val_biz_name || 'Enter a valid business name.');
           else setBad('f-bizname', false);
-          if (bo && bo.value.trim() !== '' && !noLeadingSpecialRegex.test(bo.value.trim())) fail('f-bizowner', '#owner_or_entity', 'Hindi pwedeng magsimula sa special character ang Owner / Corporation name.');
+          if (bo && bo.value.trim() !== '' && (!noLeadingSpecialRegex.test(bo.value.trim()) || /[<>]/.test(bo.value))) fail('f-bizowner', '#owner_or_entity', I18N.val_biz_owner || 'Invalid owner name.');
           else setBad('f-bizowner', false);
-          if (ba.value.trim().length < 6 || !noLeadingSpecialRegex.test(ba.value.trim())) fail('f-bizaddr', '#business_address', 'Ilagay ang business address sa Barangay 138 (hindi pwedeng magsimula sa special character).');
+          if (ba.value.trim().length < 6 || !noLeadingSpecialRegex.test(ba.value.trim()) || /[<>]/.test(ba.value)) fail('f-bizaddr', '#business_address', I18N.val_biz_addr || 'Enter a valid business address.');
           else setBad('f-bizaddr', false);
         } else if (tpl === 'building') {
           const bdesc = document.getElementById('building_description');
           const bloc = document.getElementById('building_location');
-          if (bdesc.value.trim().length < 3) fail('f-blddesc', '#building_description', 'I-describe ang ipapagawa o ire-renovate.');
+          if (bdesc.value.trim().length < 3 || !noLeadingSpecialRegex.test(bdesc.value.trim()) || /[<>]/.test(bdesc.value)) fail('f-blddesc', '#building_description', I18N.val_bldg_desc || 'Enter a valid building description.');
           else setBad('f-blddesc', false);
-          if (bloc.value.trim().length < 6 || !noLeadingSpecialRegex.test(bloc.value.trim())) fail('f-bldloc', '#building_location', 'Ilagay ang location ng construction (hindi pwedeng magsimula sa special character).');
+          if (bloc.value.trim().length < 6 || !noLeadingSpecialRegex.test(bloc.value.trim()) || /[<>]/.test(bloc.value)) fail('f-bldloc', '#building_location', I18N.val_bldg_loc || 'Enter a valid construction location.');
           else setBad('f-bldloc', false);
         } else if (tpl === 'closure') {
           const cbn = document.getElementById('closure_business_name');
           const cdt = document.getElementById('closure_date');
           const cba = document.getElementById('closure_business_address');
-          if (cbn.value.trim().length < 2 || !noLeadingSpecialRegex.test(cbn.value.trim())) fail('f-clsbiz', '#closure_business_name', 'Ilagay ang pangalan ng negosyo (hindi pwedeng magsimula sa special character).');
+          const todayIso = new Date().toISOString().slice(0, 10);
+          if (cbn.value.trim().length < 2 || !noLeadingSpecialRegex.test(cbn.value.trim()) || /[<>]/.test(cbn.value)) fail('f-clsbiz', '#closure_business_name', I18N.val_biz_name || 'Enter a valid business name.');
           else setBad('f-clsbiz', false);
-          if (!cdt.value) fail('f-clsdate', '#closure_date', 'Piliin kung kailan nagsara ang negosyo.');
+          if (!cdt.value || cdt.value > todayIso) fail('f-clsdate', '#closure_date', I18N.val_closure_date || 'Select a valid closure date.');
           else setBad('f-clsdate', false);
-          if (cba.value.trim().length < 6 || !noLeadingSpecialRegex.test(cba.value.trim())) fail('f-clsaddr', '#closure_business_address', 'Ilagay ang business address sa Barangay 138 (hindi pwedeng magsimula sa special character).');
+          if (cba.value.trim().length < 6 || !noLeadingSpecialRegex.test(cba.value.trim()) || /[<>]/.test(cba.value)) fail('f-clsaddr', '#closure_business_address', I18N.val_biz_addr || 'Enter a valid business address.');
           else setBad('f-clsaddr', false);
         }
       }
@@ -920,7 +931,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (n === 3) {
         const cap = document.getElementById('captcha_code');
         if (cap && cap.value.trim().length !== 6) {
-          fail('f-captcha', '#captcha_code', 'I-type ang 6 characters na nakikita sa security box.');
+          fail('f-captcha', '#captcha_code', I18N.val_captcha || 'Type the 6 characters shown in the security box.');
         } else {
           setBad('f-captcha', false);
         }
@@ -930,7 +941,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (consent && !consent.checked) {
           ok = false;
           if (cm) {
-            cm.textContent = 'Paki-check muna ang Data Privacy agreement box.';
+            cm.textContent = I18N.val_consent || 'Please check the Data Privacy agreement box.';
             cm.hidden = false;
           }
           if (!firstBad) firstBad = consent;
@@ -946,44 +957,46 @@ document.addEventListener('DOMContentLoaded', () => {
     const populateReview = () => {
       if (!reviewEl) return;
       const docOpt = getSelectedDoc();
-      const docName = docOpt ? (docOpt.dataset.name || docOpt.value) : 'None';
+      const noneTxt = I18N.none || 'None';
+      const docName = docOpt ? (docOpt.dataset.name || docOpt.value) : noneTxt;
       const tpl = docOpt ? docOpt.dataset.template : '';
       const monthName = bm.options[bm.selectedIndex]?.text || '';
       const rows = [
-        ['Document', docName + ' (Free)'],
-        ['Full name', fullName()],
+        [I18N.review_doc || 'Document', `${docName} (${I18N.review_free || 'Free'})`],
+        [I18N.review_fullname || 'Full name', fullName()],
       ];
 
       if (tpl !== 'business') {
-        rows.push(['Sex', document.getElementById('sex')?.value || '']);
+        const sexSel = document.getElementById('sex');
+        rows.push([I18N.review_sex || 'Sex', sexSel?.options[sexSel.selectedIndex]?.text || sexSel?.value || '']);
       }
       if (tpl === 'jobseeker') {
-        rows.push(['Birthdate', `${monthName} ${bd.value}, ${by.value}`]);
-        rows.push(['Years in Barangay 138', (document.getElementById('years_of_residency')?.value || '') + ' year(s)']);
+        rows.push([I18N.review_bday || 'Birthdate', `${monthName} ${bd.value}, ${by.value}`]);
+        rows.push([I18N.review_years || 'Years in Barangay 138', `${document.getElementById('years_of_residency')?.value || ''} ${I18N.review_years_unit || 'year(s)'}`]);
       }
       if (['clearance', 'certificate', 'indigency', 'jobseeker'].includes(tpl)) {
-        rows.push(['Home address', document.getElementById('addr')?.value || '']);
+        rows.push([I18N.review_addr || 'Home address', document.getElementById('addr')?.value || '']);
       }
 
-      rows.push(['Mobile number', document.getElementById('ph')?.value || 'None']);
-      rows.push(['Email', document.getElementById('em')?.value || 'None']);
+      rows.push([I18N.review_mobile || 'Mobile number', document.getElementById('ph')?.value || noneTxt]);
+      rows.push([I18N.review_email || 'Email', document.getElementById('em')?.value || noneTxt]);
 
       if (tpl === 'business') {
-        rows.push(['Business name', document.getElementById('business_name')?.value || '']);
+        rows.push([I18N.review_biz_name || 'Business name', document.getElementById('business_name')?.value || '']);
         const own = document.getElementById('owner_or_entity')?.value?.trim();
-        if (own) rows.push(['Owner / Corporation', own]);
-        rows.push(['Business address', document.getElementById('business_address')?.value || '']);
+        if (own) rows.push([I18N.review_biz_owner || 'Owner / Corporation', own]);
+        rows.push([I18N.review_biz_addr || 'Business address', document.getElementById('business_address')?.value || '']);
       } else if (tpl === 'building') {
-        rows.push(['Building / project', document.getElementById('building_description')?.value || '']);
-        rows.push(['Site address', document.getElementById('building_location')?.value || '']);
+        rows.push([I18N.review_bldg_desc || 'Building / project', document.getElementById('building_description')?.value || '']);
+        rows.push([I18N.review_bldg_loc || 'Site address', document.getElementById('building_location')?.value || '']);
       } else if (tpl === 'closure') {
-        rows.push(['Business name', document.getElementById('closure_business_name')?.value || '']);
-        rows.push(['Date business closed', document.getElementById('closure_date')?.value || '']);
-        rows.push(['Business address', document.getElementById('closure_business_address')?.value || '']);
+        rows.push([I18N.review_biz_name || 'Business name', document.getElementById('closure_business_name')?.value || '']);
+        rows.push([I18N.review_closure_date || 'Date business closed', document.getElementById('closure_date')?.value || '']);
+        rows.push([I18N.review_biz_addr || 'Business address', document.getElementById('closure_business_address')?.value || '']);
       }
 
       if (!['jobseeker', 'business'].includes(tpl)) {
-        rows.push(['Purpose', purposeInput?.value || '']);
+        rows.push([I18N.review_purpose || 'Purpose', purposeInput?.value || '']);
       }
 
       reviewEl.innerHTML = rows.map(([k, v]) =>
@@ -1039,7 +1052,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (submitBtn) {
         submitBtn.classList.add('is-busy');
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending...';
+        submitBtn.textContent = I18N.btn_sending || 'Sending...';
       }
     });
 
@@ -1138,6 +1151,168 @@ document.addEventListener('DOMContentLoaded', () => {
         if (proofSel) proofSel.required = (dec === 'approve');
         if (noteBox) noteBox.required = (dec !== 'approve');
       });
+    });
+  }
+
+  // 12. Mobile-Only Carousels (Home 3 Steps & Request 7 Document Cards)
+  document.querySelectorAll('[data-mobile-carousel]').forEach((wrap) => {
+    const track = wrap.querySelector('.mcar-track');
+    const slides = Array.from(wrap.querySelectorAll('.mcar-slide'));
+    const prevBtn = wrap.querySelector('[data-mcar-prev]');
+    const nextBtn = wrap.querySelector('[data-mcar-next]');
+    const dotsBox = wrap.querySelector('[data-mcar-dots]');
+    const countEl = wrap.querySelector('[data-mcar-count]');
+    if (!track || slides.length < 2) return;
+
+    let activeIdx = 0;
+    const dots = slides.map((_, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mcar-dot' + (idx === 0 ? ' is-active' : '');
+      b.setAttribute('aria-label', `${idx + 1} / ${slides.length}`);
+      b.addEventListener('click', () => scrollToSlide(idx));
+      if (dotsBox) dotsBox.appendChild(b);
+      return b;
+    });
+
+    const syncUi = (idx) => {
+      activeIdx = Math.max(0, Math.min(slides.length - 1, idx));
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIdx));
+      if (countEl) countEl.textContent = `${activeIdx + 1} / ${slides.length}`;
+      if (prevBtn) prevBtn.disabled = activeIdx === 0;
+      if (nextBtn) nextBtn.disabled = activeIdx === slides.length - 1;
+    };
+
+    const scrollToSlide = (idx) => {
+      const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+      const slide = slides[clamped];
+      if (!slide) return;
+      track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      syncUi(clamped);
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', () => scrollToSlide(activeIdx - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => scrollToSlide(activeIdx + 1));
+
+    let scrollDebounce = null;
+    track.addEventListener('scroll', () => {
+      clearTimeout(scrollDebounce);
+      scrollDebounce = setTimeout(() => {
+        const slideW = slides[0].getBoundingClientRect().width || 1;
+        const idx = Math.round(track.scrollLeft / (slideW + 14));
+        syncUi(idx);
+      }, 60);
+    }, { passive: true });
+
+    syncUi(0);
+  });
+
+  // 13. Client Satisfaction Rating Pop-Up Modal (post-submission)
+  const satModal = document.getElementById('satisfactionModal');
+  const satForm = document.getElementById('satisfactionForm');
+  if (satModal && satForm) {
+    const satStars = Array.from(satModal.querySelectorAll('.sat-star'));
+    const satValInput = document.getElementById('satRatingValue');
+    const satLabel = document.getElementById('satRatingLabel');
+    const satErr = document.getElementById('satErrorMsg');
+    const satSkip = document.getElementById('satSkipBtn');
+    const satSubmit = document.getElementById('satSubmitBtn');
+    const openSatBtn = document.getElementById('openSatisfactionBtn');
+    const satBanner = document.getElementById('satThanksBanner');
+    const satLabels = I18N.sat_labels || { 1: '1/5', 2: '2/5', 3: '3/5', 4: '4/5', 5: '5/5' };
+    let selectedStar = 0;
+
+    const paintStars = (val, isHover = false) => {
+      satStars.forEach((btn) => {
+        const s = Number(btn.dataset.star);
+        btn.classList.toggle('is-active', !isHover && s <= selectedStar);
+        btn.classList.toggle('is-hover', isHover && s <= val);
+        btn.setAttribute('aria-checked', String(s === selectedStar));
+      });
+      if (satLabel) {
+        const showVal = isHover ? val : selectedStar;
+        satLabel.textContent = showVal > 0 ? (satLabels[showVal] || `${showVal} / 5`) : '\u00A0';
+      }
+    };
+
+    satStars.forEach((btn) => {
+      const s = Number(btn.dataset.star);
+      btn.addEventListener('mouseenter', () => paintStars(s, true));
+      btn.addEventListener('mouseleave', () => paintStars(0, false));
+      btn.addEventListener('click', () => {
+        selectedStar = s;
+        if (satValInput) satValInput.value = String(s);
+        if (satErr) satErr.hidden = true;
+        paintStars(s, false);
+      });
+    });
+
+    const openSat = () => {
+      satModal.hidden = false;
+      if (satStars[4]) satStars[4].focus();
+    };
+    const closeSat = () => {
+      satModal.hidden = true;
+    };
+
+    if (satSkip) satSkip.addEventListener('click', closeSat);
+    if (openSatBtn) openSatBtn.addEventListener('click', openSat);
+    satModal.addEventListener('click', (e) => {
+      if (e.target === satModal) closeSat();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !satModal.hidden) closeSat();
+    });
+
+    if (satModal.dataset.autoOpen === '1') {
+      setTimeout(openSat, 450);
+    }
+
+    satForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedStar || selectedStar < 1 || selectedStar > 5) {
+        if (satErr) {
+          satErr.textContent = I18N.sat_err_star || 'Please select 1 to 5 stars.';
+          satErr.hidden = false;
+        }
+        return;
+      }
+
+      if (satSubmit) satSubmit.disabled = true;
+      try {
+        const formData = new FormData(satForm);
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const res = await fetch(satForm.action, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrf,
+          },
+          body: formData,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          closeSat();
+          if (openSatBtn) openSatBtn.hidden = true;
+          if (satBanner) {
+            satBanner.textContent = data.message || I18N.sat_thanks || 'Thank you!';
+            satBanner.hidden = false;
+          }
+        } else {
+          const msg = data.message || Object.values(data.errors || {})[0]?.[0] || 'Unable to submit rating.';
+          if (satErr) {
+            satErr.textContent = msg;
+            satErr.hidden = false;
+          }
+        }
+      } catch (_) {
+        if (satErr) {
+          satErr.textContent = 'Connection error. Please try again.';
+          satErr.hidden = false;
+        }
+      } finally {
+        if (satSubmit) satSubmit.disabled = false;
+      }
     });
   }
 });

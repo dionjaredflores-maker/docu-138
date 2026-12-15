@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 
 class DocRequest extends Model
@@ -70,6 +71,11 @@ class DocRequest extends Model
     public function securityFlags(): HasMany
     {
         return $this->hasMany(SecurityFlag::class)->latest('id');
+    }
+
+    public function satisfaction(): HasOne
+    {
+        return $this->hasOne(ClientSatisfaction::class);
     }
 
     public function setStatus(string $status, string $action, ?string $note = null, ?string $ipHash = null): void
@@ -152,27 +158,39 @@ class DocRequest extends Model
 
     public function timeFrameLabel(): string
     {
+        $isTl = app()->getLocale() === 'tl';
+
         if ($this->status === 'Released') {
+            if ($isTl) {
+                return $this->released_at
+                    ? 'Nakuha noong ' . $this->released_at->format('M j, Y')
+                    : 'Tapos na at nakuha na';
+            }
+
             return $this->released_at
                 ? 'Picked up on ' . $this->released_at->format('M j, Y')
                 : 'Completed & picked up';
         }
 
         if ($this->status === 'Rejected') {
-            return 'Closed (Not approved)';
+            return $isTl ? 'Sarado (Hindi inaprubahan)' : 'Closed (Not approved)';
         }
 
         if (! $this->expires_at) {
-            return self::VALIDITY_DAYS . '-day validity';
+            return $isTl ? self::VALIDITY_DAYS . ' araw na bisa' : self::VALIDITY_DAYS . '-day validity';
         }
 
         if ($this->isExpired()) {
-            return 'Expired on ' . $this->expires_at->format('M j, Y');
+            return ($isTl ? 'Nagpaso noong ' : 'Expired on ') . $this->expires_at->format('M j, Y');
         }
 
         $days = $this->daysRemaining();
         if ($days === 0) {
-            return 'Expires today (' . $this->expires_at->format('M j, Y') . ')';
+            return ($isTl ? 'Magpapaso ngayong araw (' : 'Expires today (') . $this->expires_at->format('M j, Y') . ')';
+        }
+
+        if ($isTl) {
+            return "{$days} araw na natitira · May bisa hanggang " . $this->expires_at->format('M j, Y');
         }
 
         return "{$days} day(s) left · Valid until " . $this->expires_at->format('M j, Y');
@@ -196,63 +214,36 @@ class DocRequest extends Model
      *
      * @return array{class: string, label: string, tagalog: string, color_label: string}
      */
-    public static function statusMeta(string $status): array
+    public static function statusMeta(string $status, ?string $locale = null): array
     {
-        return match ($status) {
-            'Submitted' => [
-                'class' => 'status-submitted',
-                'label' => 'Submitted',
-                'tagalog' => 'Na-receive na ng Barangay 138 ang request mo. Hintayin lang ang staff validation.',
-                'color_label' => 'Blue',
-            ],
-            'Under Verification' => [
-                'class' => 'status-verifying',
-                'label' => 'Under Verification',
-                'tagalog' => 'Kasalukuyang chine-check ng Barangay 138 staff ang mga details mo.',
-                'color_label' => 'Amber',
-            ],
-            'Returned for Correction' => [
-                'class' => 'status-returned',
-                'label' => 'Returned for Correction',
-                'tagalog' => 'May kailangan i-update sa details mo. Paki-edit at i-resubmit sa form sa ibaba.',
-                'color_label' => 'Rose',
-            ],
-            'Approved' => [
-                'class' => 'status-approved',
-                'label' => 'Approved & Validated',
-                'tagalog' => 'Approved at validated na! Inihahanda na ang document para sa pirma at dry seal.',
-                'color_label' => 'Indigo',
-            ],
-            'Ready for Release' => [
-                'class' => 'status-ready',
-                'label' => 'Ready for Pickup',
-                'tagalog' => 'Ready na for pickup ang document mo! Pumunta sa Barangay 138 Hall dala ang valid ID.',
-                'color_label' => 'Green',
-            ],
-            'Released' => [
-                'class' => 'status-released',
-                'label' => 'Released',
-                'tagalog' => 'Na-claim na ang document sa Barangay 138 Hall. Salamat!',
-                'color_label' => 'Emerald',
-            ],
-            'Rejected' => [
-                'class' => 'status-rejected',
-                'label' => 'Rejected',
-                'tagalog' => 'Sorry, hindi na-approve ang request na ito.',
-                'color_label' => 'Red',
-            ],
-            'Expired' => [
-                'class' => 'status-expired',
-                'label' => 'Expired',
-                'tagalog' => 'Lumagpas na sa 14-day validity ang request na ito. Puwede kang mag-submit ulit ng bago.',
-                'color_label' => 'Gray',
-            ],
-            default => [
-                'class' => 'status-expired',
-                'label' => $status,
-                'tagalog' => 'Chine-check pa ang status ng request mo.',
-                'color_label' => 'Gray',
-            ],
-        };
+        $loc = $locale ?? app()->getLocale();
+        $isTl = $loc === 'tl';
+
+        $map = [
+            'Submitted' => ['class' => 'status-submitted', 'color_label' => 'Blue', 'en_label' => 'Submitted'],
+            'Under Verification' => ['class' => 'status-verifying', 'color_label' => 'Amber', 'en_label' => 'Under Verification'],
+            'Returned for Correction' => ['class' => 'status-returned', 'color_label' => 'Rose', 'en_label' => 'Returned for Correction'],
+            'Approved' => ['class' => 'status-approved', 'color_label' => 'Indigo', 'en_label' => 'Approved & Validated'],
+            'Ready for Release' => ['class' => 'status-ready', 'color_label' => 'Green', 'en_label' => 'Ready for Pickup'],
+            'Released' => ['class' => 'status-released', 'color_label' => 'Emerald', 'en_label' => 'Released'],
+            'Rejected' => ['class' => 'status-rejected', 'color_label' => 'Red', 'en_label' => 'Rejected'],
+            'Expired' => ['class' => 'status-expired', 'color_label' => 'Gray', 'en_label' => 'Expired'],
+        ];
+
+        $cfg = $map[$status] ?? ['class' => 'status-expired', 'color_label' => 'Gray', 'en_label' => $status];
+        $keyLabel = "ui.statuses.{$status}.label";
+        $keyDesc = "ui.statuses.{$status}.desc";
+
+        $translatedLabel = __($keyLabel, [], $loc);
+        $translatedDesc = __($keyDesc, [], $loc);
+
+        return [
+            'class' => $cfg['class'],
+            'label' => $translatedLabel !== $keyLabel ? $translatedLabel : $cfg['en_label'],
+            'tagalog' => $translatedDesc !== $keyDesc
+                ? $translatedDesc
+                : ($isTl ? 'Sinusuri pa ang katayuan ng iyong kahilingan.' : 'Checking the status of your request.'),
+            'color_label' => $cfg['color_label'],
+        ];
     }
 }

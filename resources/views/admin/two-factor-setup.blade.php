@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Google Authenticator 2FA · DOCU-138')
+@section('title', 'Google Authenticator 2FA · iAppsTondo-MIS')
 
 @section('main')
 <div class="admin-head">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Access Denied · DOCU-138')
+@section('title', 'Access Denied · iAppsTondo-MIS')
 
 @section('main')
 <section class="err-page">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClientSatisfaction;
 use App\Models\DocRequest;
 use App\Models\DocumentType;
 use App\Models\StatusLog;
@@ -27,9 +28,9 @@ class SuperAdminController extends Controller
     public function updateDocument(Request $r, DocumentType $type): RedirectResponse
     {
         $d = $r->validate([
-            'requirements' => ['required', 'string', 'max:500'],
+            'requirements' => ['required', 'string', 'min:5', 'max:500', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'],
             'processing_days' => ['required', 'integer', 'min:1', 'max:60'],
-            'validity_text' => ['required', 'string', 'max:120'],
+            'validity_text' => ['required', 'string', 'min:3', 'max:120', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'],
             'active' => ['nullable', 'boolean'],
         ]);
 
@@ -42,6 +43,7 @@ class SuperAdminController extends Controller
         ]);
 
         Cache::forget('docu138:active_types');
+        Cache::forget('docu138:active_types_v2');
 
         return back()->with('ok', "Updated {$type->name} settings.");
     }
@@ -56,9 +58,9 @@ class SuperAdminController extends Controller
     public function storeUser(Request $r): RedirectResponse
     {
         $d = $r->validate([
-            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
-            'email' => ['required', 'email', 'regex:/^[A-Za-z0-9]/', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8'],
+            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^\pL[\pL\s\.\-\']*$/u', 'not_regex:/[<>]/'],
+            'email' => ['required', 'email', 'max:150', 'regex:/^[A-Za-z0-9][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'max:128'],
             'role' => ['required', 'in:staff,super_admin'],
         ], [
             'name.regex' => 'Full name must start with a letter and contain alphabetical letters only.',
@@ -83,7 +85,7 @@ class SuperAdminController extends Controller
                 'required',
                 'email',
                 'max:150',
-                'regex:/^[A-Za-z0-9]/',
+                'regex:/^[A-Za-z0-9][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
         ], [
@@ -155,6 +157,14 @@ class SuperAdminController extends Controller
             }
         }])->orderBy('id')->get();
 
+        $satQuery = ClientSatisfaction::query();
+        if ($since) {
+            $satQuery->where('created_at', '>=', $since);
+        }
+        $satisfactionCount = (clone $satQuery)->count();
+        $satisfactionAvg = $satisfactionCount > 0 ? round((float) (clone $satQuery)->avg('rating'), 2) : 0.0;
+        $satisfactions = (clone $satQuery)->latest('id')->limit(25)->get();
+
         return view('admin.reports', compact(
             'range',
             'totalRequests',
@@ -165,7 +175,10 @@ class SuperAdminController extends Controller
             'rejectedCount',
             'flaggedCount',
             'statusCounts',
-            'byType'
+            'byType',
+            'satisfactionCount',
+            'satisfactionAvg',
+            'satisfactions'
         ));
     }
 
@@ -223,7 +236,7 @@ class SuperAdminController extends Controller
 
     public function exportCsv(): StreamedResponse
     {
-        $filename = 'docu138-requests-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'iappstondo-mis-requests-' . now()->format('Ymd-His') . '.csv';
 
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');

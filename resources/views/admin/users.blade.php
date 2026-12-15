@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Staff · DOCU-138')
+@section('title', 'Staff · iAppsTondo-MIS')
 
 @section('main')
 <div class="admin-head">

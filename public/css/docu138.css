@@ -3486,6 +3486,337 @@ a.kpi-card:hover {
   }
 }
 
+/* ==========================================================================
+   iAppsTondo-MIS Additions: Language Switcher, Google Login, Satisfaction,
+   and Mobile-Only Carousels (Zero Long Scrolling on Mobile)
+   ========================================================================== */
+
+/* Language Switcher (Pure Tagalog <-> Pure English) */
+.header-right-tools {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.compact .header-right-tools {
+  display: inline-flex;
+}
+
+.compact .nav-lang-desktop {
+  display: none !important;
+}
+
+.nav-lang-desktop {
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--page-tint);
+  border: 1.5px solid var(--line-mid);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.lang-opt {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  color: var(--muted) !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.lang-opt:hover {
+  color: var(--blue) !important;
+  background: rgba(2, 58, 169, 0.08) !important;
+}
+
+.lang-opt.is-active {
+  background: var(--blue) !important;
+  color: #FFFFFF !important;
+}
+
+@media (max-width: 460px) {
+  .brand {
+    font-size: 1.08rem;
+    gap: 7px;
+  }
+  .lang-opt {
+    padding: 5px 8px !important;
+    font-size: 0.72rem !important;
+  }
+  .burger {
+    padding: 0.35em 0.65em;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Google Sign-In Button & Divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--muted-soft);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+.google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #FFFFFF !important;
+  color: var(--ink) !important;
+  border: 1.5px solid var(--line-mid) !important;
+  box-shadow: 0 1px 3px rgba(11, 15, 26, 0.06);
+  font-weight: 600;
+}
+
+.google-btn:hover {
+  background: var(--page-tint) !important;
+  border-color: var(--blue) !important;
+  color: var(--blue) !important;
+}
+
+.google-ic {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Client Satisfaction Pop-Up Modal & Admin Summary */
+.sat-modal {
+  max-width: 460px;
+  text-align: center;
+}
+
+.sat-badge {
+  display: inline-block;
+  background: var(--tint);
+  color: var(--blue);
+  border: 1px solid var(--line-tint);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 0.82rem;
+  margin-bottom: 12px;
+}
+
+.sat-stars-wrap {
+  background: var(--page-tint);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  padding: 14px 12px 10px;
+  margin-bottom: 12px;
+}
+
+.sat-stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sat-star {
+  background: transparent;
+  border: 0;
+  padding: 4px 6px;
+  font-size: 2.15rem;
+  line-height: 1;
+  color: var(--line);
+  cursor: pointer;
+  border-radius: 10px;
+  transition: transform .12s ease, color .12s ease;
+}
+
+.sat-star:hover,
+.sat-star.is-hover,
+.sat-star.is-active {
+  color: var(--focus);
+  transform: scale(1.1);
+}
+
+.sat-rating-label {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--blue);
+  min-height: 1.3em;
+}
+
+.sat-summary-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--tint);
+  border: 1px solid var(--line-tint);
+  color: var(--blue);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.sat-stars-inline {
+  color: var(--line);
+  font-size: 1.05rem;
+  letter-spacing: 1px;
+}
+
+.sat-stars-inline .on {
+  color: var(--focus);
+}
+
+/* Mobile-Only Carousels (Image 3: 3 Steps, Image 4: Mag-request Document Cards) */
+.mcar-controls,
+.mcar-hint {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-carousel .mcar-track {
+    display: flex !important;
+    flex-direction: row !important;
+    grid-template-columns: none !important;
+    gap: 14px !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 2px 10px;
+    margin: 0;
+  }
+
+  .mobile-carousel .mcar-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-carousel .mcar-slide {
+    flex: 0 0 100%;
+    min-width: 100%;
+    max-width: 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .mobile-carousel-docs .opt > span {
+    min-height: 220px;
+    justify-content: space-between;
+  }
+
+  .mcar-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .mcar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line-mid);
+    background: #FFFFFF;
+    color: var(--blue);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+
+  .mcar-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .mcar-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .mcar-dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--line);
+    cursor: pointer;
+    transition: width .18s ease, background-color .18s ease;
+  }
+
+  .mcar-dot.is-active {
+    width: 24px;
+    background: var(--blue);
+  }
+
+  .mcar-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .mcar-hint {
+    display: block;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted-soft);
+    margin-top: 6px;
+  }
+
+  /* Dark blue variant for Home "3 Simple Steps" section */
+  .mobile-carousel-on-dark .mcar-btn {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #FFFFFF;
+  }
+
+  .mobile-carousel-on-dark .mcar-dot {
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  .mobile-carousel-on-dark .mcar-dot.is-active {
+    background: #FFFFFF;
+  }
+
+  .mobile-carousel-on-dark .mcar-count {
+    color: rgba(255, 255, 255, 0.9);
+  }
+}
+
 @media print {
   header, .dtop, .dside, footer, .no-print {
     display: none !important;

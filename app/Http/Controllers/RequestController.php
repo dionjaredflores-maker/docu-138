@@ -67,7 +67,7 @@ class RequestController extends Controller
 
         if (! $type) {
             return back()
-                ->withErrors(['document_slug' => 'Pumili ng isang dokumento bago magpatuloy (Please choose one document to request).'])
+                ->withErrors(['document_slug' => __('ui.choose_doc_err')])
                 ->withInput($r->except(['captcha_code']));
         }
 
@@ -154,22 +154,22 @@ class RequestController extends Controller
             );
 
             return back()
-                ->withErrors(['captcha_code' => 'Mali o nag-expire ang security verification code. Subukan muli.'])
+                ->withErrors(['captcha_code' => app()->getLocale() === 'tl' ? 'Mali o nagpaso na ang kodigo ng seguridad. Subukan muli.' : 'Incorrect or expired security verification code. Please try again.'])
                 ->withInput($r->except(['captcha_code']));
         }
 
         // 5. Strict template-tailored server-side field validation
         $tpl = $type->template;
         $rules = [
-            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
-            'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
-            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
-            'suffix' => ['nullable', 'string', 'max:15', 'regex:/^\pL[\pL\s\.\-]*$/u'],
+            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u', 'not_regex:/[<>]/'],
+            'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u', 'not_regex:/[<>]/'],
+            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u', 'not_regex:/[<>]/'],
+            'suffix' => ['nullable', 'string', 'max:15', 'in:Jr.,Sr.,I,II,III,IV,V'],
             'sex' => [$tpl === 'business' ? 'nullable' : 'required', 'in:Male,Female'],
             'birthdate' => [$tpl === 'jobseeker' ? 'required' : 'nullable', 'date', 'after:1900-01-01', 'before:today'],
-            'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u'],
-            'purpose' => [in_array($tpl, ['jobseeker', 'business'], true) ? 'nullable' : 'required', 'string', 'min:3', 'max:200'],
-            'email' => ['nullable', 'email', 'max:150', 'regex:/^[A-Za-z0-9]/', 'required_without:phone'],
+            'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'],
+            'purpose' => [in_array($tpl, ['jobseeker', 'business'], true) ? 'nullable' : 'required', 'string', 'min:3', 'max:200', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'],
+            'email' => ['nullable', 'email', 'max:150', 'regex:/^[A-Za-z0-9][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/', 'required_without:phone'],
             'phone' => ['nullable', 'digits:11', 'regex:/^09\d{9}$/'],
             'consent' => ['accepted'],
         ];
@@ -178,37 +178,50 @@ class RequestController extends Controller
             $rules['years_of_residency'] = ['required', 'integer', 'min:1', 'max:120'];
             $rules['oath_accepted'] = ['accepted'];
         } elseif ($tpl === 'business') {
-            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u'];
-            $rules['business_address'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u'];
-            $rules['owner_or_entity'] = ['nullable', 'string', 'max:160', 'regex:/^[\pL\pN]/u'];
+            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['business_address'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['owner_or_entity'] = ['nullable', 'string', 'max:160', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
         } elseif ($tpl === 'building') {
-            $rules['building_description'] = ['required', 'string', 'min:3', 'max:200'];
-            $rules['building_location'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u'];
+            $rules['building_description'] = ['required', 'string', 'min:3', 'max:200', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['building_location'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
         } elseif ($tpl === 'closure') {
-            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u'];
-            $rules['business_address'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u'];
-            $rules['closure_date'] = ['required', 'date', 'after:1950-01-01'];
+            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['business_address'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['closure_date'] = ['required', 'date', 'after:1950-01-01', 'before_or_equal:today'];
         }
 
         $d = $r->validate($rules, [
             'first_name.regex' => 'First name must start with a letter and contain alphabetical letters only (cannot start with special characters).',
             'middle_name.regex' => 'Middle name must start with a letter and contain alphabetical letters only (cannot start with special characters).',
             'last_name.regex' => 'Last name must start with a letter and contain alphabetical letters only (cannot start with special characters).',
-            'suffix.regex' => 'Suffix must start with a letter and contain valid characters only.',
+            'suffix.in' => 'Please select a valid suffix.',
             'address.regex' => 'Home address cannot start with a special character (must start with a letter or number).',
-            'email.regex' => 'Email address cannot start with a special character (must start with a letter or number).',
+            'purpose.regex' => 'Purpose cannot start with a special character (must start with a letter or number).',
+            'email.regex' => 'Email address cannot start with a special character and must have a valid domain.',
             'business_name.regex' => 'Business name cannot start with a special character (must start with a letter or number).',
             'business_address.regex' => 'Business address cannot start with a special character (must start with a letter or number).',
+            'building_description.regex' => 'Building description cannot start with a special character (must start with a letter or number).',
             'building_location.regex' => 'Building location cannot start with a special character (must start with a letter or number).',
             'owner_or_entity.regex' => 'Owner / Corporation name cannot start with a special character.',
+            'closure_date.before_or_equal' => 'Business closure date cannot be in the future.',
             'phone.digits' => 'Mobile number must be exactly 11 digits (e.g., 09171234567).',
             'phone.regex' => 'Mobile number must be an 11-digit Philippine number starting with 09 (e.g., 09171234567).',
-            'email.required_without' => 'Maglagay ng mobile number o email address upang ma-contact ka.',
+            'email.required_without' => __('ui.js.val_contact_one'),
             'birthdate.date' => 'Please choose a valid month, day, and year of birth.',
             'years_of_residency.integer' => 'Years of residency must be numbers only (1 to 120).',
             'oath_accepted.accepted' => 'You must confirm the RA 11261 Oath of Undertaking.',
             'consent.accepted' => 'You must agree to the Data Privacy Act of 2012 notice.',
         ]);
+
+        // Cross-field check: years of residency cannot exceed age when birthdate is provided
+        if ($tpl === 'jobseeker' && ! empty($d['birthdate']) && isset($d['years_of_residency'])) {
+            $age = \Carbon\Carbon::parse($d['birthdate'])->age;
+            if ((int) $d['years_of_residency'] > max(1, $age)) {
+                return back()
+                    ->withErrors(['years_of_residency' => 'Years of residency cannot exceed the applicant\'s age.'])
+                    ->withInput($r->except(['captcha_code']));
+            }
+        }
 
         $pin = (string) random_int(100000, 999999);
         $ipHash = $guard->hashIp($ip);
@@ -290,6 +303,7 @@ class RequestController extends Controller
 
         session()->flash('submitted_request_id', $req->id);
         session()->flash('submitted_pin', $pin);
+        session()->put('satisfaction_allowed_req_id', $req->id);
 
         return redirect()->route('request.submitted');
     }
@@ -303,7 +317,7 @@ class RequestController extends Controller
             return redirect()->route('home');
         }
 
-        $req = DocRequest::with(['type', 'resident'])->findOrFail($reqId);
+        $req = DocRequest::with(['type', 'resident', 'satisfaction'])->findOrFail($reqId);
         $trackQrUrl = $req->qr_token ? route('track.qr', $req->qr_token) : route('track');
 
         return view('public.submitted', [
@@ -311,6 +325,7 @@ class RequestController extends Controller
             'pin' => $pin,
             'trackQrUrl' => $trackQrUrl,
             'requestQrSvg' => $qr->makeSvg($trackQrUrl, 220),
+            'showSatisfactionPopup' => $req->satisfaction === null,
         ]);
     }
 

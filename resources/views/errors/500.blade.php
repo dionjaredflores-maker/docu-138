@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Something Went Wrong · DOCU-138')
+@section('title', 'Something Went Wrong · iAppsTondo-MIS')
 
 @section('main')
 <section class="err-page">

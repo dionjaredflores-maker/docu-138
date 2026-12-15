@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Page Not Found · DOCU-138')
+@section('title', 'Page Not Found · iAppsTondo-MIS')
 
 @section('main')
 <section class="err-page">

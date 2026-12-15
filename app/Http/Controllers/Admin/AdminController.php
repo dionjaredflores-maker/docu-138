@@ -41,8 +41,8 @@ class AdminController extends Controller
     public function login(Request $r): RedirectResponse
     {
         $credentials = $r->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'email', 'max:150', 'regex:/^[A-Za-z0-9]/'],
+            'password' => ['required', 'string', 'min:6', 'max:128'],
         ]);
 
         if (! Auth::attempt($credentials + ['is_active' => true], $r->boolean('remember'))) {
@@ -177,7 +177,7 @@ class AdminController extends Controller
                 $pendingSecret = $totp->generateSecret();
                 session(['2fa_setup_secret' => $pendingSecret]);
             }
-            $uri = $totp->provisioningUri($user->email, $pendingSecret, 'DOCU-138');
+            $uri = $totp->provisioningUri($user->email, $pendingSecret, 'iAppsTondo-MIS');
             $setupQrSvg = $qr->makeSvg($uri, 210);
         } else {
             $setupQrSvg = null;
@@ -363,8 +363,14 @@ class AdminController extends Controller
 
         $d = $r->validate([
             'decision' => ['required', 'in:approve,return,reject'],
-            'proof_type' => ['required_if:decision,approve', 'nullable', 'string', 'max:100'],
-            'note' => ['required_unless:decision,approve', 'nullable', 'string', 'max:500'],
+            'proof_type' => [
+                'required_if:decision,approve',
+                'nullable',
+                'string',
+                'max:100',
+                'in:Government-issued ID,Utility bill,Lease contract / Lot title,DTI / SEC Registration,Barangay record / In-person ID',
+            ],
+            'note' => ['required_unless:decision,approve', 'nullable', 'string', 'min:3', 'max:500', 'not_regex:/[<>]/'],
         ]);
 
         $updates = [
@@ -464,7 +470,7 @@ class AdminController extends Controller
         abort_unless($req->status === 'Ready for Release', 422);
 
         $d = $r->validate([
-            'released_to' => ['required', 'string', 'min:2', 'max:150', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
+            'released_to' => ['required', 'string', 'min:2', 'max:150', 'regex:/^\pL[\pL\s\.\-\']*$/u', 'not_regex:/[<>]/'],
         ], [
             'released_to.regex' => 'Claimant name must start with a letter and contain alphabetical letters only.',
         ]);
@@ -493,32 +499,32 @@ class AdminController extends Controller
         $tpl = $type->template;
         $rules = [
             'document_type_id' => ['required', 'exists:document_types,id'],
-            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
-            'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
-            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u'],
-            'suffix' => ['nullable', 'string', 'max:15', 'regex:/^\pL[\pL\s\.\-]*$/u'],
+            'first_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u', 'not_regex:/[<>]/'],
+            'middle_name' => ['nullable', 'string', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u', 'not_regex:/[<>]/'],
+            'last_name' => ['required', 'string', 'min:2', 'max:50', 'regex:/^\pL[\pL\s\.\-\']*$/u', 'not_regex:/[<>]/'],
+            'suffix' => ['nullable', 'string', 'max:15', 'regex:/^\pL[\pL\s\.\-]*$/u', 'not_regex:/[<>]/'],
             'sex' => [$tpl === 'business' ? 'nullable' : 'required', 'in:Male,Female'],
             'birthdate' => [$tpl === 'jobseeker' ? 'required' : 'nullable', 'date', 'after:1900-01-01', 'before:today'],
-            'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u'],
-            'purpose' => [in_array($tpl, ['jobseeker', 'business'], true) ? 'nullable' : 'required', 'string', 'min:3', 'max:200'],
-            'email' => ['nullable', 'email', 'max:150', 'regex:/^[A-Za-z0-9]/'],
+            'address' => [in_array($tpl, ['clearance', 'certificate', 'indigency', 'jobseeker'], true) ? 'required' : 'nullable', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'],
+            'purpose' => [in_array($tpl, ['jobseeker', 'business'], true) ? 'nullable' : 'required', 'string', 'min:3', 'max:200', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'],
+            'email' => ['nullable', 'email', 'max:150', 'regex:/^[A-Za-z0-9][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/'],
             'phone' => ['nullable', 'digits:11', 'regex:/^09\d{9}$/'],
-            'proof_type' => ['required', 'string', 'max:100'],
+            'proof_type' => ['required', 'string', 'max:100', 'not_regex:/[<>]/'],
         ];
 
         if ($tpl === 'jobseeker') {
             $rules['years_of_residency'] = ['required', 'integer', 'min:1', 'max:120'];
         } elseif ($tpl === 'business') {
-            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u'];
-            $rules['business_address'] = ['required', 'string', 'max:255', 'regex:/^[\pL\pN]/u'];
-            $rules['owner_or_entity'] = ['nullable', 'string', 'max:160', 'regex:/^[\pL\pN]/u'];
+            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['business_address'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['owner_or_entity'] = ['nullable', 'string', 'max:160', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
         } elseif ($tpl === 'building') {
-            $rules['building_description'] = ['required', 'string', 'max:200'];
-            $rules['building_location'] = ['required', 'string', 'max:255', 'regex:/^[\pL\pN]/u'];
+            $rules['building_description'] = ['required', 'string', 'min:3', 'max:200', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['building_location'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
         } elseif ($tpl === 'closure') {
-            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u'];
-            $rules['business_address'] = ['required', 'string', 'max:255', 'regex:/^[\pL\pN]/u'];
-            $rules['closure_date'] = ['required', 'date', 'after:1950-01-01'];
+            $rules['business_name'] = ['required', 'string', 'min:2', 'max:160', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['business_address'] = ['required', 'string', 'min:6', 'max:255', 'regex:/^[\pL\pN]/u', 'not_regex:/[<>]/'];
+            $rules['closure_date'] = ['required', 'date', 'after:1950-01-01', 'before_or_equal:today'];
         }
 
         $d = $r->validate($rules, [
@@ -641,7 +647,7 @@ class AdminController extends Controller
     {
         $d = $r->validate([
             'decision' => ['required', 'in:cleared,confirmed_malicious'],
-            'review_note' => ['nullable', 'string', 'max:300'],
+            'review_note' => ['nullable', 'string', 'max:300', 'not_regex:/[<>]/'],
         ]);
 
         $flag->update([

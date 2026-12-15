@@ -3,15 +3,18 @@
 namespace Tests\Feature;
 
 use App\Mail\PasswordResetCodeMail;
+use App\Models\ClientSatisfaction;
 use App\Models\DocRequest;
 use App\Models\DocumentType;
 use App\Models\SecurityFlag;
 use App\Models\User;
 use App\Services\TotpService;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -69,7 +72,8 @@ class Docu138Test extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('DOCU-<b>138</b>', false);
+        $response->assertSee('iAppsTondo-<b>MIS</b>', false);
+        $response->assertSee('Barangay 138, Balut, Tondo, Manila');
         $response->assertSee('Poppins', false);
         $response->assertSee('Inter', false);
         $response->assertSee('class="burger"', false);
@@ -77,9 +81,11 @@ class Docu138Test extends TestCase
         $response->assertSee('/request');
         $response->assertSee('docu138-icon.svg', false);
         $response->assertSee('icons/step-request.svg', false);
-        $response->assertSee('Mag-request ng Dokumento');
-        $response->assertSee('3 easy steps lang, ready na!');
-        $response->assertSee('May pending request ka na ba?');
+        $response->assertSee('Humiling ng Dokumento');
+        $response->assertSee('Tatlong Madaling Hakbang Lamang!');
+        $response->assertSee('May nakabinbin ka bang kahilingan?');
+        $response->assertSee('data-mobile-carousel="how"', false);
+        $response->assertDontSee('DOCU-<b>138</b>', false);
         $response->assertDontSee('id="services"', false);
         $response->assertDontSee('Anong dokumento ang kailangan mo?');
         $response->assertDontSee('I-scan para buksan ang Tracking Page');
@@ -102,7 +108,8 @@ class Docu138Test extends TestCase
         $response->assertSee('id="extra-closure"', false);
         $response->assertSee('data-alpha-only="1"', false);
         $response->assertSee('data-digits-only="11"', false);
-        $response->assertSee('14-Day', false);
+        $response->assertSee('14 na araw', false);
+        $response->assertSee('data-mobile-carousel="docs"', false);
         $response->assertSee('Piliin ang dokumentong ito');
         $response->assertDontSee('Napili na');
         $response->assertSee('icons/arrow-left.svg', false);
@@ -112,7 +119,7 @@ class Docu138Test extends TestCase
         $response->assertDontSee('Free ·');
         $response->assertDontSee('Magpatuloy &rarr;', false);
         $response->assertSee('id="docConfirmModal"', false);
-        $response->assertSee('Sure ka na ba sa napili mo?');
+        $response->assertSee('Sigurado ka na ba sa iyong napili?');
 
         foreach ([
             'Barangay Clearance',
@@ -311,7 +318,7 @@ class Docu138Test extends TestCase
             'building-permit' => [
                 'birthdate' => '',
                 'address' => '',
-                'building_description' => '(3) Three storey commercial building',
+                'building_description' => 'Three (3) storey commercial building',
                 'building_location' => '184 Nepa St. Balut, Tondo, Manila',
             ],
             'business-closure' => [
@@ -357,7 +364,7 @@ class Docu138Test extends TestCase
             $qrResp->assertOk()
                 ->assertSee($type->name)
                 ->assertSee('status-submitted', false)
-                ->assertSee('Pending Staff Validation');
+                ->assertSee('Naghihintay ng Pagsusuri ng Kawani');
 
             // Optional Reference + PIN lookup still works
             $this->post(route('track.show'), [
@@ -427,7 +434,7 @@ class Docu138Test extends TestCase
         $this->get(route('track.qr', $req->qr_token))
             ->assertOk()
             ->assertSee('status-returned', false)
-            ->assertSee('Submit Corrections');
+            ->assertSee('Isumite ang mga Pagwawasto');
 
         $this->post(route('track.resubmit', $req), [
             'address' => '125 Updated Ampioco St. Barangay 138, Manila',
@@ -575,7 +582,7 @@ class Docu138Test extends TestCase
         $health = $this->getJson('/health');
         $health->assertOk()->assertJson([
             'status' => 'ok',
-            'app' => 'DOCU - 138',
+            'app' => 'iAppsTondo-MIS',
             'database' => 'ok',
         ]);
 
@@ -597,7 +604,7 @@ class Docu138Test extends TestCase
         $this->post(route('track.show'), [
             'reference_no' => $spacedRef,
             'pin' => " {$pin} ",
-        ])->assertOk()->assertSee('Request received');
+        ])->assertOk()->assertSee('Natanggap ang kahilingan');
 
         $this->withSession($this->validCaptchaSession())
             ->post(route('request.store', $clearance), $this->basePayload([
@@ -1030,7 +1037,7 @@ class Docu138Test extends TestCase
         ] as $url) {
             $resp = $this->actingAs($staff)->get($url);
             $resp->assertOk()
-                ->assertSee('docu138.css?v=27', false)
+                ->assertSee('docu138.css?v=28', false)
                 ->assertSee('class="admin-shell"', false)
                 ->assertSee('id="staffClose"', false)
                 ->assertSee('class="dside-mobile-footer"', false)
@@ -1051,7 +1058,7 @@ class Docu138Test extends TestCase
         ] as $url) {
             $this->actingAs($admin)->get($url)
                 ->assertOk()
-                ->assertSee('docu138.css?v=27', false)
+                ->assertSee('docu138.css?v=28', false)
                 ->assertSee('class="admin-shell"', false)
                 ->assertSee('id="staffClose"', false)
                 ->assertSee('class="dside-mobile-footer"', false)
@@ -1155,5 +1162,267 @@ class Docu138Test extends TestCase
         $this->flushSession();
         $this->get(route('track.qr', $rejectedReq->qr_token))->assertOk()->assertSee('status-rejected', false);
         $this->get(route('track.qr', $releasedReq->qr_token))->assertOk()->assertSee('status-released', false);
+    }
+
+    private function extractPdfText(string $pdfBytes): string
+    {
+        $out = '';
+        if (preg_match_all('/\/Filter\s+\/FlateDecode\s+\/Length\s+(\d+)>>\r?\nstream\r?\n/s', $pdfBytes, $m, PREG_OFFSET_CAPTURE)) {
+            foreach ($m[0] as $i => $match) {
+                $len = (int) $m[1][$i][0];
+                $start = $match[1] + strlen($match[0]);
+                $decoded = @gzuncompress(substr($pdfBytes, $start, $len));
+                if ($decoded !== false) {
+                    $out .= "\n" . $decoded;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    public function test_language_switcher_toggles_between_pure_tagalog_and_pure_english(): void
+    {
+        // Default is pure Tagalog
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Barangay 138, Balut, Tondo, Manila')
+            ->assertSee('Humiling ng Dokumento')
+            ->assertSee('Tatlong Madaling Hakbang Lamang!')
+            ->assertDontSee('3 easy steps lang');
+
+        // Switch to pure English
+        $this->from('/')->get(route('lang.switch', 'en'))->assertRedirect('/');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Request a Document')
+            ->assertSee('Three Simple Steps to Get Started')
+            ->assertSee('Track Request')
+            ->assertSee('Barangay 138, Balut, Tondo, Manila')
+            ->assertDontSee('Humiling ng Dokumento');
+
+        $this->get(route('request.index'))
+            ->assertOk()
+            ->assertSee('Select this document')
+            ->assertSee('Choose a document to begin')
+            ->assertDontSee('Piliin ang dokumentong ito');
+
+        // Switch back to pure Tagalog
+        $this->from('/request')->get(route('lang.switch', 'tl'))->assertRedirect('/request');
+        $this->get(route('request.index'))
+            ->assertOk()
+            ->assertSee('Piliin ang dokumentong ito')
+            ->assertSee('Sigurado ka na ba sa iyong napili?');
+    }
+
+    public function test_generated_pdf_synchronizes_reference_number_and_admin_history_is_below_time_frame(): void
+    {
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+        $jobSeeker = DocumentType::where('slug', 'first-time-job-seeker')->firstOrFail();
+
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $jobSeeker), $this->basePayload([
+                'first_name' => 'Gabriel',
+                'last_name' => 'Ramos',
+                'birthdate' => '2001-04-12',
+                'years_of_residency' => 6,
+                'oath_accepted' => '1',
+                'purpose' => '',
+            ]))
+            ->assertRedirect(route('request.submitted'));
+
+        $req = DocRequest::latest('id')->firstOrFail();
+
+        // Admin request detail layout: Request History & Audit Trail directly beneath Request Time Frame and above details & Staff Validation
+        $showHtml = $this->actingAs($staff)->get(route('admin.show', $req))->assertOk()->getContent();
+        $posTimeFrame = strpos($showHtml, 'Request Time Frame');
+        $posHistory = strpos($showHtml, 'Request History &amp; Audit Trail');
+        $posDetails = strpos($showHtml, 'class="admin-detail-grid"');
+        $posActions = strpos($showHtml, 'Staff Validation &amp; Actions');
+
+        $this->assertNotFalse($posTimeFrame);
+        $this->assertNotFalse($posHistory);
+        $this->assertNotFalse($posDetails);
+        $this->assertNotFalse($posActions);
+        $this->assertLessThan($posHistory, $posTimeFrame);
+        $this->assertLessThan($posDetails, $posHistory);
+        $this->assertLessThan($posActions, $posHistory);
+
+        // Approve and generate PDF -> check synchronized Reference Number inside PDF streams
+        $this->actingAs($staff)->post(route('admin.verify', $req), [
+            'decision' => 'approve',
+            'proof_type' => 'Government-issued ID',
+        ])->assertRedirect();
+
+        $pdfResp = $this->actingAs($staff)->get(route('admin.generate', $req))->assertOk();
+        $pdfText = $this->extractPdfText($pdfResp->getContent());
+
+        $this->assertStringContainsString('Ref. No.: ' . $req->reference_no, $pdfText);
+        $this->assertStringContainsString('iAppsTondo-MIS | Barangay 138, Balut, Tondo, Manila', $pdfText);
+    }
+
+    public function test_client_satisfaction_popup_saves_document_name_as_rater_and_displays_in_reports(): void
+    {
+        $indigency = DocumentType::where('slug', 'barangay-indigency')->firstOrFail();
+        $admin = User::where('email', 'admin@docu138.test')->firstOrFail();
+
+        $this->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $indigency), $this->basePayload([
+                'first_name' => 'Clarissa',
+                'last_name' => 'Bautista',
+                'purpose' => 'Medical assistance',
+            ]))
+            ->assertRedirect(route('request.submitted'));
+
+        $req = DocRequest::latest('id')->firstOrFail();
+
+        // Confirmation page renders satisfaction modal with auto-open and document name as rater label
+        $this->get(route('request.submitted'))
+            ->assertOk()
+            ->assertSee('id="satisfactionModal"', false)
+            ->assertSee('data-auto-open="1"', false)
+            ->assertSee('Barangay Indigency');
+
+        // XSS comment rejected
+        $this->postJson(route('satisfaction.store'), [
+            'doc_request_id' => $req->id,
+            'rating' => 5,
+            'comment' => '<script>alert(1)</script>',
+        ])->assertStatus(422);
+
+        // Valid rating succeeds and stores requested document name as rater identifier
+        $this->postJson(route('satisfaction.store'), [
+            'doc_request_id' => $req->id,
+            'rating' => 5,
+            'comment' => 'Mabilis at maayos ang proseso.',
+        ])->assertOk()->assertJson(['ok' => true]);
+
+        $this->assertDatabaseHas('client_satisfactions', [
+            'doc_request_id' => $req->id,
+            'document_name' => 'Barangay Indigency',
+            'rating' => 5,
+        ]);
+
+        // Visible in Super Admin Reports
+        $this->actingAs($admin)->get(route('admin.reports'))
+            ->assertOk()
+            ->assertSee('Client Satisfaction Ratings')
+            ->assertSee('Rater (Document Requested)')
+            ->assertSee('Barangay Indigency')
+            ->assertSee('Mabilis at maayos ang proseso.');
+    }
+
+    public function test_staff_google_sign_in_flow_and_unauthorized_flagging(): void
+    {
+        $staff = User::where('email', 'staff@docu138.test')->firstOrFail();
+
+        // Login page includes Google Sign-In option
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertSee('Sign in with Google')
+            ->assertSee(route('admin.google.redirect'), false);
+
+        // When unconfigured, redirects back cleanly with informative message
+        config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
+        $this->get(route('admin.google.redirect'))
+            ->assertRedirect(route('admin.login'))
+            ->assertSessionHasErrors(['email']);
+
+        // Configure Google OAuth credentials and mock Google endpoints
+        config([
+            'services.google.client_id' => 'test-google-client-id',
+            'services.google.client_secret' => 'test-google-secret',
+            'services.google.redirect' => 'http://localhost/admin/auth/google/callback',
+        ]);
+
+        $redirect = $this->get(route('admin.google.redirect'));
+        $redirect->assertRedirect();
+        $location = (string) $redirect->headers->get('Location');
+        $this->assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth?', $location);
+        $state = (string) session('google_oauth_state');
+        $this->assertNotEmpty($state);
+
+        // Mock Google token + userinfo sequentially (1st: unauthorized intruder, 2nd: active staff)
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::sequence()
+                ->push(['access_token' => 'fake-token-1'], 200)
+                ->push(['access_token' => 'fake-token-2'], 200),
+            'https://openidconnect.googleapis.com/v1/userinfo' => Http::sequence()
+                ->push(['email' => 'intruder@gmail.com', 'email_verified' => true], 200)
+                ->push(['email' => $staff->email, 'email_verified' => true], 200),
+        ]);
+
+        // Unauthorized email is blocked and logged in security_flags
+        $this->get(route('admin.google.callback', ['state' => $state, 'code' => 'auth-code-1']))
+            ->assertRedirect(route('admin.login'))
+            ->assertSessionHasErrors(['email']);
+        $this->assertGuest();
+        $this->assertDatabaseHas('security_flags', ['event_type' => 'admin_google_unauthorized']);
+
+        // Registered active staff email signs in cleanly
+        $this->get(route('admin.google.redirect'));
+        $state2 = (string) session('google_oauth_state');
+
+        $this->get(route('admin.google.callback', ['state' => $state2, 'code' => 'auth-code-2']))
+            ->assertRedirect(route('admin.index'));
+        $this->assertAuthenticatedAs($staff);
+    }
+
+    public function test_additional_strict_validations_and_idempotent_demo_data_seeder(): void
+    {
+        $closure = DocumentType::where('slug', 'business-closure')->firstOrFail();
+        $jobSeeker = DocumentType::where('slug', 'first-time-job-seeker')->firstOrFail();
+        $building = DocumentType::where('slug', 'building-permit')->firstOrFail();
+
+        // Future business closure date rejected
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.60.1'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $closure), $this->basePayload([
+                'business_name' => 'Tondo Store',
+                'business_address' => '100 Nepa St., Barangay 138',
+                'closure_date' => now()->addDays(10)->toDateString(),
+            ]))
+            ->assertSessionHasErrors(['closure_date']);
+
+        // Years of residency exceeding age rejected
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.60.2'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $jobSeeker), $this->basePayload([
+                'birthdate' => now()->subYears(20)->toDateString(),
+                'years_of_residency' => 25,
+                'oath_accepted' => '1',
+                'purpose' => '',
+            ]))
+            ->assertSessionHasErrors(['years_of_residency']);
+
+        // Leading special character on building_description & purpose rejected
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.60.3'])
+            ->withSession($this->validCaptchaSession())
+            ->post(route('request.store', $building), $this->basePayload([
+                'building_description' => '(3) Three storey building',
+                'building_location' => '100 Nepa St., Barangay 138',
+                'purpose' => '-Permit application',
+            ]))
+            ->assertSessionHasErrors(['building_description', 'purpose']);
+
+        // Invalid reference format on track rejected strictly
+        $this->post(route('track.show'), [
+            'reference_no' => 'INVALID-REF',
+            'pin' => '123456',
+        ])->assertSessionHasErrors(['reference_no']);
+
+        // DemoDataSeeder creates 50 demo requests across all 8 statuses + security flags + satisfaction ratings (idempotent)
+        $this->seed(DemoDataSeeder::class);
+        $this->seed(DemoDataSeeder::class);
+
+        $demoRequests = DocRequest::where('reference_no', 'like', 'B138-261215-DM%')->get();
+        $this->assertCount(50, $demoRequests);
+
+        foreach (DocRequest::STATUSES as $status) {
+            $this->assertGreaterThanOrEqual(6, $demoRequests->where('status', $status)->count(), "Expected >= 6 demo requests in status {$status}");
+        }
+
+        $this->assertGreaterThanOrEqual(12, SecurityFlag::count());
+        $this->assertGreaterThanOrEqual(10, ClientSatisfaction::count());
     }
 }
