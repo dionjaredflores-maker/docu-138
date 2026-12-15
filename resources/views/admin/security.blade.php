@@ -50,8 +50,8 @@
             </select>
         </div>
         <div>
-            <label for="status">Review Status</label>
-            <select id="status" name="status">
+            <label for="flag_status">Review Status</label>
+            <select id="flag_status" name="status">
                 <option value="">All statuses</option>
                 <option value="pending_review" @selected(request('status') === 'pending_review')>Pending Review</option>
                 <option value="cleared" @selected(request('status') === 'cleared')>Cleared</option>

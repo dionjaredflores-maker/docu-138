@@ -3578,7 +3578,7 @@ a.kpi-card:hover {
     height: 26px;
   }
   .header-right-tools {
-    gap: 5px;
+    gap: 6px;
   }
   .lang-switch {
     padding: 2px;
@@ -3589,10 +3589,14 @@ a.kpi-card:hover {
     font-size: 0.7rem !important;
   }
   .burger {
-    padding: 6px 8px;
-    gap: 5px;
-    font-size: 0.8rem;
+    padding: 0 10px;
+    gap: 0;
+    min-width: 40px;
     min-height: 36px;
+    justify-content: center;
+  }
+  #burgerText {
+    display: none;
   }
 }
 
